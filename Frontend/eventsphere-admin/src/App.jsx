@@ -1,22 +1,21 @@
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-} from "react-router-dom";
-import Adminlayout from "./assets/admin/Adminlayout";
-import AdminContext from "./assets/admin/";
+import {BrowserRouter, Routes, Route} from "react-router-dom";
+
+import Layout from "./Layouts/Layout";
+import Home from "./Pages/Home";
+
 function App() {
   return (
     <BrowserRouter>
       <Routes>
 
-        {/* <Route element={<Layout />}>
-          
-        </Route> */}
+        {/* Public Website */}
+        <Route element={<Layout />}>
+          <Route index element={<Home />} />
+        </Route>
 
-        {/* Admin */}
-        <Route path="/admin" element={<Adminlayout />}>
-        <Route path="/" element={<AdminContext />}></Route>
+        {/* Admin Section - coming later */}
+        <Route path="/admin">
+          {/* Admin layout will go here */}
         </Route>
 
       </Routes>
@@ -25,6 +24,3 @@ function App() {
 }
 
 export default App;
-
-
-

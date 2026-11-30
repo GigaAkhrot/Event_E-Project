@@ -1,0 +1,13 @@
+/* ================= MAIN LAYOUT ================= */
+
+.site-wrapper {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #0a0a14;
+}
+
+.site-main {
+  flex: 1;
+  width: 100%;
+}
