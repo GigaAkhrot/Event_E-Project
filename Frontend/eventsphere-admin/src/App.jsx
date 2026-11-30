@@ -3,19 +3,20 @@ import {
   Routes,
   Route,
 } from "react-router-dom";
-
+import Adminlayout from "./assets/admin/Adminlayout";
+import AdminContext from "./assets/admin/";
 function App() {
   return (
     <BrowserRouter>
       <Routes>
 
-        <Route element={<Layout />}>
+        {/* <Route element={<Layout />}>
           
-        </Route>
+        </Route> */}
 
         {/* Admin */}
-        <Route path="/admin" element={<LayoutAdmin />}>
-
+        <Route path="/admin" element={<Adminlayout />}>
+        <Route path="/" element={<AdminContext />}></Route>
         </Route>
 
       </Routes>
@@ -24,3 +25,6 @@ function App() {
 }
 
 export default App;
+
+
+
