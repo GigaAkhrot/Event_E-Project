@@ -1,7 +1,7 @@
-
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
+const authRoutes = require("./routes/register");
 
 const app = express();
 
@@ -9,7 +9,8 @@ app.use(cors());
 app.use(express.json());
 
 // MongoDB Connection
-mongoose.connect("mongodb+srv://zaha:zaha@cluster0.swpubmf.mongodb.net/Event")
+mongoose
+  .connect("mongodb+srv://zaha:zaha@cluster0.swpubmf.mongodb.net/Event")
   .then(() => {
     console.log("MongoDB Connected Successfully!");
   })
@@ -21,6 +22,9 @@ mongoose.connect("mongodb+srv://zaha:zaha@cluster0.swpubmf.mongodb.net/Event")
 app.get("/", (req, res) => {
   res.send("Event Sphere Backend Running!");
 });
+
+// Auth Routes (/api/auth/register & /api/auth/login)
+app.use("/api/auth", authRoutes);
 
 // Server
 const PORT = 5000;
