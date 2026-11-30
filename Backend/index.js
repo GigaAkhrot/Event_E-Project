@@ -7,7 +7,7 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
-
+app.use("/api", require("./routes/login"));
 // MongoDB Connection
 mongoose.connect("mongodb+srv://zaha:zaha@cluster0.swpubmf.mongodb.net/Event")
   .then(() => {
