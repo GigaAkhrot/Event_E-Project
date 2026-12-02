@@ -7,7 +7,17 @@
 
 .home-page {
   width: 100%;
-  background: #0a0a14;
+  background-color: #0a0a14;
+  background-image:
+    linear-gradient(
+      rgba(10, 10, 20, 0.72),
+      rgba(10, 10, 20, 0.82)
+    ),
+    var(--cosmic-bg);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
   overflow: hidden;
 }
 

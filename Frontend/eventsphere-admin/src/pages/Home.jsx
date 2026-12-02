@@ -8,6 +8,7 @@ import gaming from "../assets/gaming.jpg";
 import auto from "../assets/auto.jpg";
 import health from "../assets/health.jpg";
 import popculture from "../assets/popculture.jpg";
+import cosmicBg from "../assets/cosmic.jpg";
 
 /* ---------- DATA (edit text here) ---------- */
 
@@ -38,9 +39,27 @@ const stats = [
 ];
 
 const featured = [
-  { img: fashion, tag: "FASHION & DESIGN", title: "Couture & Culture Expo", info: "Mar 12–15, 2027 · Main Hall", from: "left" },
-  { img: tech, tag: "TECHNOLOGY & AI", title: "FutureTech Summit", info: "Apr 02–05, 2027 · Hall B", from: "up" },
-  { img: auto, tag: "AUTOMOTIVE", title: "AutoTech Expo", info: "May 20–23, 2027 · Hall A", from: "right" },
+  {
+    img: fashion,
+    tag: "FASHION & DESIGN",
+    title: "Couture & Culture Expo",
+    info: "Mar 12–15, 2027 · Main Hall",
+    from: "left",
+  },
+  {
+    img: tech,
+    tag: "TECHNOLOGY & AI",
+    title: "FutureTech Summit",
+    info: "Apr 02–05, 2027 · Hall B",
+    from: "up",
+  },
+  {
+    img: auto,
+    tag: "AUTOMOTIVE",
+    title: "AutoTech Expo",
+    info: "May 20–23, 2027 · Hall A",
+    from: "right",
+  },
 ];
 
 const categories = [
@@ -53,10 +72,22 @@ const categories = [
 ];
 
 const steps = [
-  { n: "01", title: "Discover", text: "Browse exhibitions across every industry." },
+  {
+    n: "01",
+    title: "Discover",
+    text: "Browse exhibitions across every industry.",
+  },
   { n: "02", title: "Register", text: "Reserve your place in a few clicks." },
-  { n: "03", title: "Explore", text: "Walk the floor plan and find your booths." },
-  { n: "04", title: "Connect", text: "Message exhibitors and build relationships." },
+  {
+    n: "03",
+    title: "Explore",
+    text: "Walk the floor plan and find your booths.",
+  },
+  {
+    n: "04",
+    title: "Connect",
+    text: "Message exhibitors and build relationships.",
+  },
 ];
 
 /* ---------- HELPERS ---------- */
@@ -100,9 +131,12 @@ function getGlowColor(src, onDone) {
       const boost = 255 / Math.max(r, g, b, 1);
       onDone(
         "rgb(" +
-          Math.round(r * boost) + ", " +
-          Math.round(g * boost) + ", " +
-          Math.round(b * boost) + ")"
+          Math.round(r * boost) +
+          ", " +
+          Math.round(g * boost) +
+          ", " +
+          Math.round(b * boost) +
+          ")",
       );
     } catch (error) {
       // if the photo can't be read, the backup colour is used
@@ -125,7 +159,7 @@ function Reveal({ children, from = "up", delay = 0 }) {
           observer.disconnect();
         }
       },
-      { threshold: 0.15 }
+      { threshold: 0.15 },
     );
     observer.observe(ref.current);
     return () => observer.disconnect();
@@ -164,7 +198,7 @@ function Counter({ end, suffix }) {
           requestAnimationFrame(tick);
         }
       },
-      { threshold: 0.4 }
+      { threshold: 0.4 },
     );
     observer.observe(ref.current);
     return () => observer.disconnect();
@@ -208,7 +242,7 @@ function Home() {
   }, [paused]);
 
   return (
-    <div className="home-page">
+    <div className="home-page" style={{ "--cosmic-bg": `url("${cosmicBg}")` }}>
 
       {/* HERO */}
       <section className="hero-section" style={{ "--glow": glows[active] }}>
@@ -224,8 +258,8 @@ function Home() {
           </h1>
 
           <p className="hero-description">
-            Discover exhibitions, connect with innovators,
-            and experience opportunities beyond boundaries.
+            Discover exhibitions, connect with innovators, and experience
+            opportunities beyond boundaries.
           </p>
 
           <div className="hero-buttons">
@@ -375,7 +409,6 @@ function Home() {
           </Reveal>
         </div>
       </section>
-
     </div>
   );
 }
