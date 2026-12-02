@@ -25,7 +25,7 @@ mongoose
   });
 
 app.use("/register", registerRoutes);
-app.use("/login", loginRoutes);
+app.use("/", loginRoutes);
 
 const PORT = process.env.PORT || 5000;
 
