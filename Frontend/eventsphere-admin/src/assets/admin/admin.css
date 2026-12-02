@@ -72,3 +72,8 @@
 .es-bar-fill {
   transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
+@media (min-width: 768px) {
+  .admin-main-content {
+    margin-left: 230px;
+  }
+}

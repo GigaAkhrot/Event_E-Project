@@ -1,7 +1,9 @@
 import {BrowserRouter, Routes, Route} from "react-router-dom";
 
-import Layout from "./Layouts/Layout";
-import Home from "./Pages/Home";
+import Adminlayout from "./assets/admin/Adminlayout";
+import AdminDashboard from "./assets/admin/AdminContext";
+import Layout from "./layouts/layout";
+import Home from "./pages/Home";
 
 function App() {
   return (
@@ -14,9 +16,12 @@ function App() {
         </Route>
 
         {/* Admin Section - coming later */}
-        <Route path="/admin">
-          {/* Admin layout will go here */}
+     
+            <Route path="/admin"  element={<Adminlayout />}>
+          <Route index element={<AdminDashboard />} />
         </Route>
+          {/* Admin layout will go here */}
+        
 
       </Routes>
     </BrowserRouter>
