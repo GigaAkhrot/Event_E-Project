@@ -15,6 +15,8 @@ const MONGO_URI =
   process.env.MONGO_URI ||
   "mongodb+srv://zaha:zaha@cluster0.swpubmf.mongodb.net/Event";
 
+
+
 mongoose
   .connect(MONGO_URI)
   .then(() => {
@@ -24,10 +26,16 @@ mongoose
     console.log("MongoDB Error:", error.message);
   });
 
+
 app.use("/register", registerRoutes);
 app.use("/", loginRoutes);
 
-const PORT = process.env.PORT || 5000;
+
+
+
+// Server
+const PORT = 5000;
+
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
