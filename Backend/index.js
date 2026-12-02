@@ -2,9 +2,9 @@ require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
-
 const registerRoutes = require("./routes/register");
-// const loginRoutes = require("./routes/login");
+  
+const loginRoutes = require("./routes/login");
 
 const app = express();
 
@@ -26,11 +26,7 @@ mongoose
     console.log("MongoDB Error:", error.message);
   });
 
-<<<<<<< Updated upstream
-=======
-app.use("/register", registerRoutes);
-// app.use("/login", loginRoutes);
->>>>>>> Stashed changes
+
 
 app.use("/register", registerRoutes);
 app.use("/", loginRoutes);

@@ -430,3 +430,35 @@
     animation: none;
   }
 }
+
+/* Account type dropdown */
+.account-type-label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.account-type-select {
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid rgba(174, 133, 255, 0.35);
+  border-radius: 9px;
+  background: #151020;
+  color: #eee5ff;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.account-type-select:focus {
+  border-color: #b58aff;
+  box-shadow: 0 0 12px rgba(160, 110, 255, 0.25);
+}
+
+.account-type-select option {
+  background: #151020;
+  color: #eee5ff;
+}
+

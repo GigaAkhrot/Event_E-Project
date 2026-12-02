@@ -1,3 +1,4 @@
+
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import "./pages.css";
@@ -10,9 +11,8 @@ import health from "../assets/health.jpg";
 import popculture from "../assets/popculture.jpg";
 import cosmicBg from "../assets/cosmic.jpg";
 
-/* ---------- DATA (edit text here) ---------- */
+/* ---------- DATA ---------- */
 
-// "glow" is only a backup colour. The page picks the real colour from the photo.
 const slides = [
   { img: fashion, name: "Fashion & Design", glow: "#e11d48" },
   { img: tech, name: "Technology & AI", glow: "#22d3ee" },
@@ -20,9 +20,7 @@ const slides = [
   { img: auto, name: "Automotive", glow: "#3b82f6" },
 ];
 
-// the soft bubbles floating out of the ring
-// s = size, left/top = where they start, x/y = where they float to,
-// t = how long one float takes, d = start delay
+// Existing hero bubbles
 const bubbles = [
   { s: 0.09, left: "2%", top: "20%", x: -0.12, y: -0.08, t: "9s", d: "0s" },
   { s: 0.06, left: "6%", top: "70%", x: -0.1, y: 0.1, t: "12s", d: "-4s" },
@@ -30,6 +28,24 @@ const bubbles = [
   { s: 0.07, left: "22%", top: "90%", x: -0.05, y: 0.12, t: "10s", d: "-2s" },
   { s: 0.05, left: "-2%", top: "45%", x: -0.15, y: -0.02, t: "8s", d: "-5s" },
   { s: 0.1, left: "50%", top: "94%", x: 0.02, y: 0.1, t: "13s", d: "-9s" },
+];
+
+// Homepage bubbles, separate from the hero
+const homepageBubbles = [
+  { left: "4%", size: 7, duration: "24s", delay: "-4s" },
+  { left: "9%", size: 12, duration: "30s", delay: "-17s" },
+  { left: "15%", size: 5, duration: "22s", delay: "-9s" },
+  { left: "22%", size: 9, duration: "28s", delay: "-21s" },
+  { left: "29%", size: 6, duration: "25s", delay: "-12s" },
+  { left: "36%", size: 13, duration: "32s", delay: "-6s" },
+  { left: "43%", size: 7, duration: "26s", delay: "-19s" },
+  { left: "50%", size: 5, duration: "23s", delay: "-11s" },
+  { left: "57%", size: 10, duration: "29s", delay: "-24s" },
+  { left: "64%", size: 6, duration: "25s", delay: "-7s" },
+  { left: "71%", size: 12, duration: "31s", delay: "-15s" },
+  { left: "78%", size: 5, duration: "22s", delay: "-3s" },
+  { left: "85%", size: 9, duration: "27s", delay: "-20s" },
+  { left: "92%", size: 7, duration: "30s", delay: "-13s" },
 ];
 
 const stats = [
@@ -92,7 +108,6 @@ const steps = [
 
 /* ---------- HELPERS ---------- */
 
-// Looks at a photo and finds its most colourful tone
 function getGlowColor(src, onDone) {
   const img = new Image();
   img.crossOrigin = "anonymous";
@@ -115,8 +130,8 @@ function getGlowColor(src, onDone) {
       for (let i = 0; i < pixels.length; i += 4) {
         const max = Math.max(pixels[i], pixels[i + 1], pixels[i + 2]);
         const min = Math.min(pixels[i], pixels[i + 1], pixels[i + 2]);
-        // colourful pixels count more than grey ones
         const weight = (max - min) * (max - min) + 1;
+
         r += pixels[i] * weight;
         g += pixels[i + 1] * weight;
         b += pixels[i + 2] * weight;
@@ -127,8 +142,8 @@ function getGlowColor(src, onDone) {
       g = g / total;
       b = b / total;
 
-      // make the colour bright so it glows
       const boost = 255 / Math.max(r, g, b, 1);
+
       onDone(
         "rgb(" +
           Math.round(r * boost) +
@@ -139,14 +154,14 @@ function getGlowColor(src, onDone) {
           ")",
       );
     } catch (error) {
-      // if the photo can't be read, the backup colour is used
+      // The backup colour is used if the photo cannot be read.
     }
   };
 
   img.src = src;
 }
 
-// Slides content in when it scrolls into view
+// Scroll reveal
 function Reveal({ children, from = "up", delay = 0 }) {
   const ref = useRef(null);
   const [show, setShow] = useState(false);
@@ -161,6 +176,7 @@ function Reveal({ children, from = "up", delay = 0 }) {
       },
       { threshold: 0.15 },
     );
+
     observer.observe(ref.current);
     return () => observer.disconnect();
   }, []);
@@ -176,13 +192,14 @@ function Reveal({ children, from = "up", delay = 0 }) {
   );
 }
 
-// Number that counts up when it scrolls into view
+// Number counter
 function Counter({ end, suffix }) {
   const [value, setValue] = useState(0);
   const ref = useRef(null);
 
   useEffect(() => {
     let started = false;
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting && !started) {
@@ -193,13 +210,16 @@ function Counter({ end, suffix }) {
           const tick = (now) => {
             const progress = Math.min((now - startTime) / duration, 1);
             setValue(Math.floor(progress * end));
+
             if (progress < 1) requestAnimationFrame(tick);
           };
+
           requestAnimationFrame(tick);
         }
       },
       { threshold: 0.4 },
     );
+
     observer.observe(ref.current);
     return () => observer.disconnect();
   }, [end]);
@@ -219,7 +239,7 @@ function Home() {
   const [paused, setPaused] = useState(false);
   const [glows, setGlows] = useState(slides.map((slide) => slide.glow));
 
-  // pick the glow colour from each photo
+  // Pick the glow colour from each photo
   useEffect(() => {
     slides.forEach((slide, index) => {
       getGlowColor(slide.img, (color) => {
@@ -232,17 +252,34 @@ function Home() {
     });
   }, []);
 
-  // change the hero photo every 4.5 seconds (stops while hovering)
+  // Change the hero photo every 4.5 seconds
   useEffect(() => {
     if (paused) return;
+
     const timer = setInterval(() => {
       setActive((previous) => (previous + 1) % slides.length);
     }, 4500);
+
     return () => clearInterval(timer);
   }, [paused]);
 
   return (
     <div className="home-page" style={{ "--cosmic-bg": `url("${cosmicBg}")` }}>
+
+      {/* HOMEPAGE BACKGROUND BUBBLES */}
+      <div className="homepage-bubbles" aria-hidden="true">
+        {homepageBubbles.map((bubble, index) => (
+          <span
+            key={index}
+            style={{
+              "--bubble-left": bubble.left,
+              "--bubble-size": bubble.size + "px",
+              "--bubble-duration": bubble.duration,
+              "--bubble-delay": bubble.delay,
+            }}
+          />
+        ))}
+      </div>
 
       {/* HERO */}
       <section className="hero-section" style={{ "--glow": glows[active] }}>
@@ -277,7 +314,7 @@ function Home() {
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
         >
-          {/* soft bubbles floating out of the ring */}
+          {/* Existing soft bubbles floating out of the ring */}
           {bubbles.map((b, index) => (
             <span
               key={index}
@@ -297,6 +334,7 @@ function Home() {
           <div className="ring-orbit">
             <span className="ring-dot"></span>
           </div>
+
           <div className="ring-dashed"></div>
 
           <div className="ring-photo">

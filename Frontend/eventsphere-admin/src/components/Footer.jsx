@@ -2,11 +2,37 @@
 import { Link } from "react-router-dom";
 import "./Components.css";
 
+const footerBubbles = [
+  { left: "5%", size: "120px", duration: "11s", delay: "-3s" },
+  { left: "18%", size: "85px", duration: "13s", delay: "-8s" },
+  { left: "32%", size: "140px", duration: "12s", delay: "-5s" },
+  { left: "47%", size: "95px", duration: "15s", delay: "-11s" },
+  { left: "62%", size: "130px", duration: "12s", delay: "-6s" },
+  { left: "77%", size: "90px", duration: "14s", delay: "-9s" },
+  { left: "91%", size: "115px", duration: "13s", delay: "-4s" },
+];
+
 function Footer() {
   return (
     <footer className="main-footer">
 
+      {/* FOOTER EDGE LIGHT */}
       <div className="footer-top-line"></div>
+
+      {/* FOOTER BUBBLES */}
+      <div className="footer-bubbles" aria-hidden="true">
+        {footerBubbles.map((bubble, index) => (
+          <span
+            key={index}
+            style={{
+              "--bubble-left": bubble.left,
+              "--bubble-size": bubble.size,
+              "--bubble-duration": bubble.duration,
+              "--bubble-delay": bubble.delay,
+            }}
+          />
+        ))}
+      </div>
 
       <div className="footer-content">
 

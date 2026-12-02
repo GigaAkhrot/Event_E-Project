@@ -1,3 +1,4 @@
+
 /* lets the glow colour fade smoothly */
 @property --glow {
   syntax: "<color>";
@@ -6,6 +7,8 @@
 }
 
 .home-page {
+  position: relative;
+  isolation: isolate;
   width: 100%;
   background-color: #0a0a14;
   background-image:
@@ -19,6 +22,93 @@
   background-repeat: no-repeat;
   background-attachment: fixed;
   overflow: hidden;
+}
+
+/* ================= HOMEPAGE BUBBLES ================= */
+
+/* This layer covers the homepage, not the hero or footer.
+   It sits behind the homepage sections and their content. */
+
+.homepage-bubbles {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.homepage-bubbles span {
+  position: absolute;
+  left: var(--bubble-left);
+  bottom: 0;
+  width: var(--bubble-size);
+  height: var(--bubble-size);
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle at 30% 25%,
+    rgba(255, 255, 255, 0.9),
+    rgba(220, 207, 255, 0.65) 25%,
+    rgba(185, 160, 238, 0.35) 60%,
+    rgba(214, 179, 106, 0.12)
+  );
+
+  border: 1px solid rgba(220, 207, 255, 0.3);
+
+  box-shadow:
+    0 0 8px rgba(185, 160, 238, 0.25),
+    inset 0 0 5px rgba(255, 255, 255, 0.3);
+
+  opacity: 0;
+
+  animation: homepageBubbleRise
+    var(--bubble-duration)
+    linear
+    infinite;
+
+  animation-delay: var(--bubble-delay);
+}
+
+/* Bubbles rise from the bottom of the page.
+   They disappear below the stats strip. */
+
+@keyframes homepageBubbleRise {
+  0% {
+    bottom: 0;
+    opacity: 0;
+    transform: translateX(0) scale(0.65);
+  }
+
+  10% {
+    opacity: 0.65;
+  }
+
+  30% {
+    transform: translateX(12px) scale(0.9);
+    opacity: 0.55;
+  }
+
+  55% {
+    transform: translateX(-10px) scale(1);
+    opacity: 0.4;
+  }
+
+  80% {
+    opacity: 0.18;
+  }
+
+  100% {
+    bottom: calc(100% - 100vh - 80px);
+    opacity: 0;
+    transform: translateX(8px) scale(1.1);
+  }
+}
+
+/* Keep homepage sections above the bubble layer */
+
+.home-page > section {
+  position: relative;
+  z-index: 1;
 }
 
 /* ================= HERO ================= */
@@ -101,6 +191,7 @@
 }
 
 /* black buttons with a glowing highlight */
+
 .btn-dark,
 .btn-ghost {
   display: inline-block;
@@ -152,7 +243,8 @@
   transform: scale(1.08);
 }
 
-/* soft blurry bubbles floating out of the ring */
+/* Existing soft bubbles floating out of the ring */
+
 .bubble {
   position: absolute;
   width: calc(var(--ring) * var(--s));
@@ -274,11 +366,13 @@
 /* ================= SECTIONS ================= */
 
 .section {
+  position: relative;
+  isolation: isolate;
   padding: 100px 7% 20px;
 }
 
 .section-eyebrow {
-  color: #b9a0ee;
+  color: #cbb5f4;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 4px;
@@ -294,6 +388,7 @@
 }
 
 /* scroll reveal */
+
 .reveal {
   opacity: 0;
   transition: opacity 0.9s ease, transform 0.9s ease;
@@ -334,8 +429,10 @@
 
 .event-card:hover {
   transform: translateY(-8px);
-  border-color: rgba(185, 160, 238, 0.5);
-  box-shadow: 0 20px 50px rgba(139, 92, 246, 0.25);
+  border-color: rgba(214, 179, 106, 0.4);
+  box-shadow:
+    0 20px 50px rgba(139, 92, 246, 0.22),
+    0 0 18px rgba(214, 179, 106, 0.07);
 }
 
 .card-img {
@@ -359,7 +456,7 @@
 }
 
 .card-tag {
-  color: #b9a0ee;
+  color: #d6b36a;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 3px;
@@ -395,7 +492,9 @@
 }
 
 .cat-tile:hover {
-  box-shadow: 0 0 35px rgba(139, 92, 246, 0.55);
+  box-shadow:
+    0 0 30px rgba(139, 92, 246, 0.4),
+    0 0 12px rgba(214, 179, 106, 0.12);
 }
 
 .cat-tile img {
@@ -430,7 +529,7 @@
 }
 
 .cat-text span {
-  color: #c3a9f5;
+  color: #d6b36a;
   font-size: 12px;
   letter-spacing: 2px;
 }
@@ -454,12 +553,14 @@
 
 .step:hover {
   transform: translateY(-6px);
-  border-color: rgba(185, 160, 238, 0.5);
-  box-shadow: 0 0 30px rgba(139, 92, 246, 0.25);
+  border-color: rgba(214, 179, 106, 0.4);
+  box-shadow:
+    0 0 25px rgba(139, 92, 246, 0.2),
+    0 0 12px rgba(214, 179, 106, 0.07);
 }
 
 .step-num {
-  color: #b9a0ee;
+  color: #d6b36a;
   font-size: 34px;
   font-weight: 700;
   margin-bottom: 14px;
@@ -556,7 +657,8 @@
 
 /* ================= RESPONSIVE ================= */
 
-/* smaller laptops: smaller ring so it never covers the text */
+/* smaller laptops */
+
 @media (max-width: 1100px) {
   .hero-ring {
     --ring: min(70vh, 48vw);
@@ -567,7 +669,8 @@
   }
 }
 
-/* tablets and phones: ring goes under the text */
+/* tablets and phones */
+
 @media (max-width: 900px) {
   .hero-section {
     flex-direction: column;
@@ -608,16 +711,24 @@
   .section {
     padding-top: 70px;
   }
+
+  .homepage-bubbles span {
+    opacity: 0;
+  }
 }
+
+/* ================= ACCESSIBILITY ================= */
 
 @media (prefers-reduced-motion: reduce) {
   .hero-content,
   .ring-orbit,
-  .ring-dashed {
+  .ring-dashed,
+  .bubble,
+  .homepage-bubbles span {
     animation: none;
   }
 
-  .bubble {
+  .homepage-bubbles {
     display: none;
   }
 

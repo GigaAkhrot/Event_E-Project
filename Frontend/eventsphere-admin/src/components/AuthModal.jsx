@@ -1,17 +1,68 @@
 
 import { useState } from "react";
+import axios from "axios";
 import "./Auth.css";
+
+const API_URL = "http://localhost:5000";
 
 function AuthModal({ onClose, initialMode = "login" }) {
   const [mode, setMode] = useState(initialMode);
   const [showPassword, setShowPassword] = useState(false);
+  const [accountType, setAccountType] = useState("attendee");
+
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const isLogin = mode === "login";
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setMessage("");
 
-    // Backend authentication will go here later.
+    if (!isLogin && password !== confirmPassword) {
+      setMessage("Passwords do not match.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      let response;
+
+      if (isLogin) {
+        response = await axios.post(`${API_URL}/login`, {
+          email,
+          password,
+        });
+      } else {
+        response = await axios.post(`${API_URL}/register/register`, {
+          name,
+          email,
+          password,
+          role: accountType,
+        });
+      }
+
+      const { token, user } = response.data;
+
+      localStorage.setItem("token", token);
+      localStorage.setItem("user", JSON.stringify(user));
+
+      alert(isLogin ? "Login successful!" : "Account created successfully!");
+
+      onClose();
+    } catch (error) {
+      setMessage(
+        error.response?.data?.message ||
+        "Something went wrong. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -51,10 +102,30 @@ function AuthModal({ onClose, initialMode = "login" }) {
 
             <form onSubmit={handleSubmit}>
               {!isLogin && (
-                <label>
-                  Full Name
-                  <input type="text" placeholder="Your name" required />
-                </label>
+                <>
+                  <label>
+                    Full Name
+                    <input
+                      type="text"
+                      placeholder="Your name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      required
+                    />
+                  </label>
+
+                  <label className="account-type-label">
+                    I want to join as
+                    <select
+                      className="account-type-select"
+                      value={accountType}
+                      onChange={(e) => setAccountType(e.target.value)}
+                    >
+                      <option value="attendee">Attendee</option>
+                      <option value="exhibitor">Exhibitor</option>
+                    </select>
+                  </label>
+                </>
               )}
 
               <label>
@@ -62,6 +133,8 @@ function AuthModal({ onClose, initialMode = "login" }) {
                 <input
                   type="email"
                   placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   required
                 />
               </label>
@@ -72,6 +145,8 @@ function AuthModal({ onClose, initialMode = "login" }) {
                   <input
                     type={showPassword ? "text" : "password"}
                     placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
                     required
                   />
 
@@ -90,6 +165,8 @@ function AuthModal({ onClose, initialMode = "login" }) {
                   <input
                     type="password"
                     placeholder="Confirm your password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
                     required
                   />
                 </label>
@@ -108,8 +185,22 @@ function AuthModal({ onClose, initialMode = "login" }) {
                 </div>
               )}
 
-              <button type="submit" className="auth-submit">
-                {isLogin ? "Log In" : "Create Account"}
+              {message && (
+                <p className="auth-message" role="alert">
+                  {message}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                className="auth-submit"
+                disabled={loading}
+              >
+                {loading
+                  ? "Please wait..."
+                  : isLogin
+                    ? "Log In"
+                    : "Create Account"}
               </button>
             </form>
 
@@ -119,7 +210,10 @@ function AuthModal({ onClose, initialMode = "login" }) {
                 : "Already have an account?"}
 
               <button
-                onClick={() => setMode(isLogin ? "register" : "login")}
+                onClick={() => {
+                  setMode(isLogin ? "register" : "login");
+                  setMessage("");
+                }}
               >
                 {isLogin ? "Create one" : "Log in"}
               </button>

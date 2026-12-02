@@ -10,15 +10,37 @@ function Header() {
   const [showAuth, setShowAuth] = useState(false);
   const [authMode, setAuthMode] = useState("login");
 
+  const [user, setUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("user"));
+    } catch {
+      return null;
+    }
+  });
+
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 40);
     };
 
+    const updateUser = () => {
+      try {
+        setUser(JSON.parse(localStorage.getItem("user")));
+      } catch {
+        setUser(null);
+      }
+    };
+
     handleScroll();
     window.addEventListener("scroll", handleScroll);
+    window.addEventListener("authChanged", updateUser);
+    window.addEventListener("storage", updateUser);
 
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("authChanged", updateUser);
+      window.removeEventListener("storage", updateUser);
+    };
   }, []);
 
   const openAuth = (mode) => {
@@ -27,41 +49,85 @@ function Header() {
     setMenuOpen(false);
   };
 
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    setUser(null);
+    setMenuOpen(false);
+    window.dispatchEvent(new Event("authChanged"));
+  };
+
   return (
     <>
       <header className={`main-header ${scrolled ? "scrolled" : ""}`}>
-        <Link to="/" className="brand-logo" onClick={() => setMenuOpen(false)}>
+        <div className="header-glow" aria-hidden="true"></div>
+
+        <Link
+          to="/"
+          className="brand-logo"
+          onClick={() => setMenuOpen(false)}
+        >
           EVENT<span>SPHERE</span>
           <small>WHERE CONNECTIONS HAPPEN</small>
         </Link>
 
         <nav className={`main-nav ${menuOpen ? "open" : ""}`}>
-          <NavLink to="/" end onClick={() => setMenuOpen(false)}>Home</NavLink>
-          <NavLink to="/events" onClick={() => setMenuOpen(false)}>Events</NavLink>
-          <NavLink to="/about" onClick={() => setMenuOpen(false)}>About</NavLink>
+          <NavLink to="/" end onClick={() => setMenuOpen(false)}>
+            Home
+          </NavLink>
+          <NavLink to="/events" onClick={() => setMenuOpen(false)}>
+            Events
+          </NavLink>
+          <NavLink to="/about" onClick={() => setMenuOpen(false)}>
+            About
+          </NavLink>
+          <NavLink to="/contact" onClick={() => setMenuOpen(false)}>
+            Contact
+          </NavLink>
 
-          <button
-            className="mobile-login"
-            onClick={() => openAuth("login")}
-          >
-            Login
-          </button>
+          {user ? (
+            <button className="mobile-login" onClick={handleLogout}>
+              Logout
+            </button>
+          ) : (
+            <button
+              className="mobile-login"
+              onClick={() => openAuth("login")}
+            >
+              Login
+            </button>
+          )}
         </nav>
 
         <div className="header-actions">
-          <button
-            className="login-link"
-            onClick={() => openAuth("login")}
-          >
-            Login
-          </button>
+          {user ? (
+            <>
+              <div className="welcome-user">
+                <span className="welcome-label">WELCOME</span>
+                <span className="welcome-name">{user.name}</span>
+              </div>
 
-          <button
-            className="register-btn"
-            onClick={() => openAuth("register")}
-          >
-            Join the Experience <span>↗</span>
-          </button>
+              <button className="logout-btn" onClick={handleLogout}>
+                Logout <span>↗</span>
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                className="login-link"
+                onClick={() => openAuth("login")}
+              >
+                Login
+              </button>
+
+              <button
+                className="register-btn"
+                onClick={() => openAuth("register")}
+              >
+                Join the Experience <span>↗</span>
+              </button>
+            </>
+          )}
 
           <button
             className={`menu-btn ${menuOpen ? "open" : ""}`}
