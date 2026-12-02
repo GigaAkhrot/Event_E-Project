@@ -24,7 +24,7 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: [true, "Password is required"],
       minlength: [8, "Password must be at least 8 characters"],
-      select: false, // Queries mein default taur par password return nahi hoga
+      select: false,
     },
     role: {
       type: String,
@@ -53,21 +53,17 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-// Password hash karne ka pre-save hook
-userSchema.pre("save", async function (next) {
-  if (!this.isModified("password")) return next();
+userSchema.pre("save", async function () {
+  if (!this.isModified("password")) return;
 
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
-  next();
 });
 
-// Login ke waqt password compare karne ka helper method
 userSchema.methods.comparePassword = async function (candidatePassword) {
   return bcrypt.compare(candidatePassword, this.password);
 };
 
-// JSON response se sensitive fields hide karne ke liye
 userSchema.methods.toJSON = function () {
   const userObj = this.toObject();
   delete userObj.password;
