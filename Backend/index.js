@@ -24,12 +24,8 @@ mongoose
     console.log("MongoDB Error:", error.message);
   });
 
-app.get("/", (req, res) => {
-  res.send("Event Sphere Backend Running!");
-});
-
-app.use("/", registerRoutes);
-app.use("/", loginRoutes);
+app.use("/register", registerRoutes);
+app.use("/login", loginRoutes);
 
 const PORT = process.env.PORT || 5000;
 
