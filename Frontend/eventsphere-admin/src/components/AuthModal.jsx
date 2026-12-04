@@ -1,11 +1,13 @@
-
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import "./Auth.css";
 
 const API_URL = "http://localhost:5000";
 
 function AuthModal({ onClose, initialMode = "login" }) {
+  const navigate = useNavigate();
+
   const [mode, setMode] = useState(initialMode);
   const [showPassword, setShowPassword] = useState(false);
   const [accountType, setAccountType] = useState("attendee");
@@ -51,10 +53,15 @@ function AuthModal({ onClose, initialMode = "login" }) {
 
       localStorage.setItem("token", token);
       localStorage.setItem("user", JSON.stringify(user));
+      window.dispatchEvent(new Event("storage"));
 
       alert(isLogin ? "Login successful!" : "Account created successfully!");
 
       onClose();
+
+      if (user?.role === "admin" || user?.role === "exhibitor") {
+        navigate("/admin");
+      }
     } catch (error) {
       setMessage(
         error.response?.data?.message ||
@@ -210,6 +217,7 @@ function AuthModal({ onClose, initialMode = "login" }) {
                 : "Already have an account?"}
 
               <button
+                type="button"
                 onClick={() => {
                   setMode(isLogin ? "register" : "login");
                   setMessage("");
