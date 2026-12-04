@@ -1,9 +1,11 @@
-import {BrowserRouter, Routes, Route} from "react-router-dom";
+
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Adminlayout from "./assets/admin/Adminlayout";
 import AdminDashboard from "./assets/admin/AdminContext";
 import Layout from "./layouts/layout";
 import Home from "./pages/Home";
+import About from "./pages/About";
 import RegisterUser from "./assets/admin/RegisterUser";
 
 function App() {
@@ -14,16 +16,14 @@ function App() {
         {/* Public Website */}
         <Route element={<Layout />}>
           <Route index element={<Home />} />
+          <Route path="/about" element={<About />} />
         </Route>
 
-        {/* Admin Section - coming later */}
-    
-            <Route path="/admin"  element={<Adminlayout />}>
+        {/* Admin Section */}
+        <Route path="/admin" element={<Adminlayout />}>
           <Route index element={<AdminDashboard />} />
-           <Route path="adduser" element={<RegisterUser />} />
+          <Route path="adduser" element={<RegisterUser />} />
         </Route>
-          {/* Admin layout will go here */}
-        
 
       </Routes>
     </BrowserRouter>
