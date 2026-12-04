@@ -10,7 +10,14 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
-
+const AUTH_CONFIG = {
+  CLIENT_URL: "http://localhost:5000",
+  SMTP_HOST: "smtp.gmail.com",
+  SMTP_PORT: 587,
+  SMTP_USER: "erum24085@gmail.com",
+  SMTP_PASS: "jnyg ezry cbih cjvb",
+  EMAIL_FROM: '"Event Sphere" erum24085@gmail.com',
+};
 const MONGO_URI =
   process.env.MONGO_URI ||
   "mongodb+srv://zaha:zaha@cluster0.swpubmf.mongodb.net/Event";
@@ -32,6 +39,10 @@ app.use("/register", registerRoutes);
 app.use("/", loginRoutes);
 app.use("/expos", expoRoutes);
 
+module.exports = { app, AUTH_CONFIG };
+
+const passwordResetRoutes = require("./routes/passwordReset");
+app.use("/", passwordResetRoutes);
 
 
 // Server
