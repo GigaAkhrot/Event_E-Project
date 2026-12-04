@@ -3,7 +3,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 const registerRoutes = require("./routes/register");
-  
+  const expoRoutes = require("./routes/expo");
 const loginRoutes = require("./routes/login");
 
 const app = express();
@@ -30,7 +30,7 @@ mongoose
 
 app.use("/register", registerRoutes);
 app.use("/", loginRoutes);
-
+app.use("/expos", expoRoutes);
 
 
 
