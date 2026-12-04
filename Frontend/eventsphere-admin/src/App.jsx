@@ -5,6 +5,8 @@ import AdminDashboard from "./assets/admin/AdminContext";
 import Layout from "./layouts/layout";
 import Home from "./pages/Home";
 import RegisterUser from "./assets/admin/RegisterUser";
+import ShowUser from "./assets/admin/ShowUser";
+import EditUser from "./assets/admin/EditUser";
 
 function App() {
   return (
@@ -21,6 +23,8 @@ function App() {
             <Route path="/admin"  element={<Adminlayout />}>
           <Route index element={<AdminDashboard />} />
            <Route path="adduser" element={<RegisterUser />} />
+              <Route path="showuser" element={<ShowUser/>} />
+              <Route path="edituser/:id" element={<EditUser />} />
         </Route>
           {/* Admin layout will go here */}
         
