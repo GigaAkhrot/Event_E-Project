@@ -1,4 +1,3 @@
-
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Adminlayout from "./assets/admin/Adminlayout";
@@ -7,6 +6,8 @@ import Layout from "./layouts/layout";
 import Home from "./pages/Home";
 import About from "./pages/About";
 import RegisterUser from "./assets/admin/RegisterUser";
+import PageEditor from "./assets/admin/PageEditor";
+import Login from "./pages/Login";
 
 function App() {
   return (
@@ -19,10 +20,14 @@ function App() {
           <Route path="/about" element={<About />} />
         </Route>
 
+        {/* Login Page */}
+        <Route path="/login" element={<Login />} />
+
         {/* Admin Section */}
         <Route path="/admin" element={<Adminlayout />}>
           <Route index element={<AdminDashboard />} />
           <Route path="adduser" element={<RegisterUser />} />
+          <Route path="page-editor" element={<PageEditor />} />
         </Route>
 
       </Routes>

@@ -5,11 +5,12 @@ const cors = require("cors");
 const registerRoutes = require("./routes/register");
   const expoRoutes = require("./routes/expo");
 const loginRoutes = require("./routes/login");
+const pageContentRoutes = require("./routes/pageContent");
 
 const app = express();
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "10mb" }));
 const AUTH_CONFIG = {
   CLIENT_URL: "http://localhost:5000",
   SMTP_HOST: "smtp.gmail.com",
@@ -38,6 +39,7 @@ mongoose
 app.use("/register", registerRoutes);
 app.use("/", loginRoutes);
 app.use("/expos", expoRoutes);
+app.use("/pages", pageContentRoutes);
 
 module.exports = { app, AUTH_CONFIG };
 
