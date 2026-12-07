@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import { useThemeMode } from "./Adminsidebar";
 
+const API_URL = "http://localhost:5000/register";
+
 const getAnimStyle = (baseStyle, isHovered, isActive, hoverShadow) => ({
   ...baseStyle,
   backgroundPosition: isHovered ? "100% 50%" : "0% 50%",
@@ -53,6 +55,7 @@ export default function RegisterUser() {
       ...prev,
       [name]: name === "isVerified" ? value === "true" : value,
     }));
+    if (error) setError("");
   };
 
   const handleReset = () => {
@@ -72,29 +75,67 @@ export default function RegisterUser() {
     setError("");
     setSuccess("");
 
+    const email = formData.email.trim().toLowerCase();
+    const parts = email.split("@");
+    const beforeAt = parts[0] || "";
+    const afterAt = parts[1] || "";
+    const afterDot = afterAt.split(".")[1] || "";
+
+    // 1. Incomplete Email Check (also catches incomplete @gmail.co)
+    if (
+      parts.length !== 2 ||
+      !beforeAt ||
+      !afterAt.includes(".") ||
+      afterDot.length < 2 ||
+      afterAt === "gmail.co"
+    ) {
+      setError("Please enter a complete email address (e.g., name@gmail.com).");
+      return;
+    }
+
     if (formData.password.length < 8) {
-      setError("Password kam az kam 8 characters ka hona chahiye.");
+      setError("Password must be at least 8 characters long.");
       return;
     }
 
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:5000/register/register", {
+      // 2. Duplicate Email Check
+      const checkRes = await fetch(API_URL);
+      if (checkRes.ok) {
+        const checkData = await checkRes.json();
+        const existingUsers = Array.isArray(checkData)
+          ? checkData
+          : checkData.users || checkData.data || [];
+
+        const alreadyExists = existingUsers.some(
+          (u) => u.email?.trim().toLowerCase() === email
+        );
+
+        if (alreadyExists) {
+          setError("This email is already registered. Please use a different email address.");
+          setLoading(false);
+          return;
+        }
+      }
+
+      // 3. Register User
+      const res = await fetch(`${API_URL}/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, email }),
       });
 
       const data = await res.json();
 
       if (!res.ok || !data.success) {
-        setError(data.message || "User add nahi ho saka.");
+        setError(data.message || "Unable to register user. This email may already exist.");
       } else {
-        setSuccess(data.message || "Naya user successfully add ho gaya!");
+        setSuccess(data.message || "User registered successfully!");
         navigate("/admin/showuser");
       }
     } catch (err) {
-      setError("Server se connect nahi ho saka. Backend check karein.");
+      setError("Unable to connect to the server. Please check your backend connection.");
     } finally {
       setLoading(false);
     }
