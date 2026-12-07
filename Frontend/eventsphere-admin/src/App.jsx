@@ -13,7 +13,9 @@ import Login from "./pages/Login";
 import ResetPassword from "./pages/ResetPassword";
 import Events from "./pages/Events";
 import Event from "./pages/Event";
-
+import Addexpo from "./assets/admin/AddExpo";
+import ShowExpo from "./assets/admin/ShowExpo";
+import EditExpo from "./assets/admin/EditExpo";
 function App() {
   return (
     <BrowserRouter>
@@ -40,6 +42,9 @@ function App() {
           <Route path="edituser/:id" element={<EditUser />} />
           <Route path="update-profile" element={<UpdateProfile />} />
           <Route path="page-editor" element={<PageEditor />} />
+          <Route path="addexpo" element={<Addexpo />} />
+          <Route path="showexpo" element={<ShowExpo/>} />
+          <Route path="editexpo/:id" element={<EditExpo />} />
         </Route>
       </Routes>
     </BrowserRouter>
