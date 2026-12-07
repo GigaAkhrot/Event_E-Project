@@ -12,11 +12,8 @@ const app = express();
 app.use(cors());
 app.use(express.json({ limit: "10mb" }));
 const AUTH_CONFIG = {
-<<<<<<< Updated upstream
   CLIENT_URL: "http://localhost:5731",
-=======
   CLIENT_URL: "http://localhost:5173",
->>>>>>> Stashed changes
   SMTP_HOST: "smtp.gmail.com",
   SMTP_PORT: 587,
   SMTP_USER: "erum24085@gmail.com",
@@ -26,8 +23,6 @@ const AUTH_CONFIG = {
 const MONGO_URI =
   process.env.MONGO_URI ||
   "mongodb+srv://zaha:zaha@cluster0.swpubmf.mongodb.net/Event";
-
-
 
 mongoose
   .connect(MONGO_URI)

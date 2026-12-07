@@ -85,6 +85,14 @@ export default function Adminsidebar() {
       end: false,
       icon: CalendarPlus,
     },
+  {
+      key: "pageeditor",
+      label: "Page Editor",
+      to: "/admin/page-editor",
+      end: false,
+      icon: CalendarPlus,
+  }
+    
   ];
 
   const surfaceBg = isDark ? "#0f172a" : "#ffffff";

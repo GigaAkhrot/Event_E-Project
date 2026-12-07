@@ -22,6 +22,13 @@ const expoSchema = new mongoose.Schema(
       trim: true,
       default: ""
     },
+
+    // Expo cover image (Base64)
+    coverImage: {
+      type: String,
+      default: ""
+    },
+
     startDate: {
       type: Date,
       required: [true, "Start date is required"]

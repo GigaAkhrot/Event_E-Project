@@ -662,23 +662,61 @@ export default function ShowExpo() {
                           {startIndex + idx + 1}
                         </td>
 
-                        <td style={{ maxWidth: "260px" }}>
-                          <div className="fw-semibold text-truncate" style={{ color: textMain }}>
-                            {expo.title}
-                          </div>
-                          {expo.theme && (
-                            <div
-                              className="d-flex align-items-center gap-1 text-truncate"
-                              style={{
-                                fontSize: "0.78rem",
-                                color: isDark ? "#a7f3d0" : "#0f766e",
-                              }}
-                            >
-                              <Sparkles size={11} />
-                              <span>{expo.theme}</span>
-                            </div>
-                          )}
-                        </td>
+                        
+<td style={{ maxWidth: "290px" }}>
+  <div className="d-flex align-items-center gap-3">
+    {expo.coverImage ? (
+      <img
+        src={expo.coverImage}
+        alt={expo.title}
+        style={{
+          width: "65px",
+          height: "48px",
+          objectFit: "cover",
+          borderRadius: "8px",
+          border: `1px solid ${borderCol}`,
+          flexShrink: 0,
+        }}
+      />
+    ) : (
+      <div
+        className="d-flex align-items-center justify-content-center"
+        style={{
+          width: "65px",
+          height: "48px",
+          borderRadius: "8px",
+          backgroundColor: subtleBg,
+          border: `1px solid ${borderCol}`,
+          color: textSub,
+          flexShrink: 0,
+          fontSize: "11px",
+        }}
+      >
+        No image
+      </div>
+    )}
+
+    <div className="min-w-0">
+      <div className="fw-semibold text-truncate" style={{ color: textMain }}>
+        {expo.title}
+      </div>
+
+      {expo.theme && (
+        <div
+          className="d-flex align-items-center gap-1 text-truncate"
+          style={{
+            fontSize: "0.78rem",
+            color: isDark ? "#a7f3d0" : "#0f766e",
+          }}
+        >
+          <Sparkles size={11} />
+          <span>{expo.theme}</span>
+        </div>
+      )}
+    </div>
+  </div>
+</td>
+
 
                         <td style={{ fontSize: "0.82rem" }}>
                           <div className="d-flex align-items-center gap-1" style={{ color: textMain }}>
@@ -805,12 +843,32 @@ export default function ShowExpo() {
                       overflow: "hidden",
                     }}
                   >
-                    <div
-                      style={{
-                        height: "4px",
-                        background: "linear-gradient(90deg, #a7f3d0 0%, #fed7aa 100%)",
-                      }}
-                    />
+                    {expo.coverImage ? (
+  <img
+    src={expo.coverImage}
+    alt={expo.title}
+    style={{
+      width: "100%",
+      height: "175px",
+      objectFit: "cover",
+      display: "block",
+    }}
+  />
+) : (
+  <div
+    className="d-flex align-items-center justify-content-center"
+    style={{
+      height: "175px",
+      background: isDark
+        ? "linear-gradient(135deg, #1e293b, #312e48)"
+        : "linear-gradient(135deg, #d1fae5, #ffedd5)",
+      color: textSub,
+      fontSize: "0.85rem",
+    }}
+  >
+    No cover image
+  </div>
+)}
                     <div className="card-body p-3 d-flex flex-column flex-grow-1">
                       <div className="d-flex align-items-center justify-content-between mb-2">
                         <span className="small fw-semibold" style={{ color: textSub }}>

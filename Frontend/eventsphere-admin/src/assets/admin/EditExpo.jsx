@@ -17,6 +17,7 @@ import {
   X,
   Sparkles,
   RefreshCw,
+  ImagePlus,
 } from "lucide-react";
 import { useThemeMode } from "./Adminsidebar";
 
@@ -249,6 +250,7 @@ export default function EditExpo() {
     endDate: "",
     status: "Draft",
     registrationOpen: false,
+    coverImage: "",
   });
 
   const [themeSuggestionIndex, setThemeSuggestionIndex] = useState(0);
@@ -334,6 +336,7 @@ export default function EditExpo() {
             endDate: toDateInputValue(data.expo.endDate),
             status: data.expo.status || "Draft",
             registrationOpen: Boolean(data.expo.registrationOpen),
+            coverImage: data.expo.coverImage || "",
           });
         }
       } catch (err) {
@@ -484,6 +487,50 @@ export default function EditExpo() {
     }
     setShowMapModal(false);
   };
+
+  const handleImageChange = (e) => {
+  const file = e.target.files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    setError("Please select a valid image file.");
+    e.target.value = "";
+    return;
+  }
+
+  if (file.size > 4 * 1024 * 1024) {
+    setError("Please choose an image smaller than 4MB.");
+    e.target.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onloadend = () => {
+    setFormData((prev) => ({
+      ...prev,
+      coverImage: reader.result,
+    }));
+    setError("");
+  };
+
+  reader.onerror = () => {
+    setError("Unable to read this image. Please try another one.");
+  };
+
+  reader.readAsDataURL(file);
+};
+
+const handleRemoveImage = () => {
+  setFormData((prev) => ({
+    ...prev,
+    coverImage: "",
+  }));
+
+  const imageInput = document.getElementById("expo-cover-image");
+  if (imageInput) imageInput.value = "";
+};
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -884,6 +931,82 @@ export default function EditExpo() {
                         </span>
                       </small>
                     )}
+                  </div>
+
+                                    {/* Expo Cover Image */}
+                  <div className="col-12">
+                    <label
+                      className="form-label small fw-semibold"
+                      style={{ color: textMain }}
+                    >
+                      Expo Cover Image
+                    </label>
+
+                    <div
+                      className="p-3 rounded-3"
+                      style={{
+                        backgroundColor: isDark ? "#1e293b" : "#f8fafc",
+                        border: `1px dashed ${borderCol}`,
+                      }}
+                    >
+                      <div className="d-flex flex-wrap align-items-center gap-3">
+                        <label
+                          htmlFor="expo-cover-image"
+                          className="btn btn-sm mb-0"
+                          style={{
+                            background: isDark
+                              ? "linear-gradient(135deg, rgba(167,243,208,0.2), rgba(254,215,170,0.2))"
+                              : "linear-gradient(135deg, #d1fae5, #ffedd5)",
+                            border: `1px solid ${borderCol}`,
+                            color: textMain,
+                            cursor: "pointer",
+                          }}
+                        >
+                          <ImagePlus size={15} className="me-1" />
+                          Choose Image
+                        </label>
+
+                        <input
+                          id="expo-cover-image"
+                          type="file"
+                          accept="image/*"
+                          onChange={handleImageChange}
+                          hidden
+                        />
+
+                        <small style={{ color: textSub }}>
+                          JPG, PNG or WebP. Maximum size: 4MB.
+                        </small>
+                      </div>
+
+                      {formData.coverImage && (
+                        <div className="mt-3">
+                          <img
+                            src={formData.coverImage}
+                            alt="Expo cover preview"
+                            style={{
+                              width: "100%",
+                              maxWidth: "420px",
+                              height: "200px",
+                              objectFit: "cover",
+                              borderRadius: "10px",
+                              border: `1px solid ${borderCol}`,
+                            }}
+                          />
+
+                          <div>
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-outline-danger mt-2"
+                              onClick={handleRemoveImage}
+                            >
+                              <X size={14} className="me-1" />
+                              Remove Image
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                   {/* Start Date (Past dates disabled) */}

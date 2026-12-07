@@ -12,19 +12,89 @@ import fashion from "../assets/fashion.jpg";
 import popculture from "../assets/popculture.jpg";
 import cosmicBg from "../assets/cosmic.jpg";
 
+
+const heroSlides = [
+  {
+    eyebrow: "THE EVENTSPHERE EXPERIENCE",
+    title: "Where ideas meet opportunity.",
+    description:
+      "Discover exhibitions, connect with innovators and explore experiences that bring industries to life.",
+    image: tech,
+    number: "01",
+  },
+  {
+    eyebrow: "A WORLD OF CREATIVITY",
+    title: "Discover something extraordinary.",
+    description:
+      "From bold creative visions to the latest innovations, find the experiences that inspire you.",
+    image: fashion,
+    number: "02",
+  },
+  {
+    eyebrow: "CONNECTIONS THAT MATTER",
+    title: "Find your people. Find your next.",
+    description:
+      "Meet exhibitors, explore new possibilities and turn a simple visit into something meaningful.",
+    image: gaming,
+    number: "03",
+  },
+];
+
+
 /* ---------- DEFAULT CONTENT ---------- */
 
 const defaultContent = {
-  introEyebrow: "A LITTLE ABOUT US",
+  introEyebrow: "WELCOME TO EVENTSPHERE",
   introTitle: "More than an exhibition.",
-  introHighlight: "A place to discover.",
+  introHighlight: "A world of possibilities.",
   introDescription:
-    "EventSphere brings people, ideas and industries together. From emerging technology to creative worlds, discover exhibitions that inspire curiosity, spark connections and open new possibilities.",
+    "Every great connection starts somewhere. EventSphere brings people, ideas and industries together through experiences that inspire curiosity, celebrate innovation and open doors to new possibilities.",
+
+  storyEyebrow: "OUR STORY",
+  storyTitle: "Where ideas find their people.",
+  storyDescription:
+    "We believe exhibitions should be more than places to walk through. They should be places where curiosity leads to discovery, conversations become connections and ideas find room to grow.",
+  storySecondDescription:
+    "EventSphere was created to bring that experience closer to everyone. By connecting attendees, exhibitors and organizers through one platform, we make discovering and participating in exhibitions simpler, more engaging and more meaningful.",
+
+  purposeEyebrow: "WHAT DRIVES US",
+  purposeTitle: "Built around possibilities.",
+  missionTitle: "Our Mission",
+  missionDescription:
+    "To make exhibitions easier to discover, access and experience by bringing people, businesses and ideas together through a connected digital platform.",
+  visionTitle: "Our Vision",
+  visionDescription:
+    "To create a world where every exhibition becomes an opportunity to discover something new, build meaningful connections and move great ideas forward.",
+
+  peopleEyebrow: "ONE PLATFORM. MANY POSSIBILITIES.",
+  peopleTitle: "There's a place for everyone.",
+  peopleDescription:
+    "Whether you're here to discover, showcase or organize, EventSphere helps you make the most of every opportunity.",
+  audiences: [
+    {
+      number: "01",
+      title: "Attendees",
+      description:
+        "Discover exhibitions that match your interests, explore new ideas and meet the people behind the things you love.",
+    },
+    {
+      number: "02",
+      title: "Exhibitors",
+      description:
+        "Showcase your brand, present your work and connect with audiences looking for something new.",
+    },
+    {
+      number: "03",
+      title: "Organizers",
+      description:
+        "Bring exhibitions to life with tools to manage events, coordinate spaces and create memorable experiences.",
+    },
+  ],
 
   industryEyebrow: "EXPLORE BY INDUSTRY",
   industryTitle: "Find your kind of extraordinary",
   industryDescription:
-    "Whatever catches your curiosity, there's a world waiting for you to explore.",
+    "From creative expression to tomorrow's technology, explore the industries bringing fresh ideas to life.",
 
   industries: [
     {
@@ -74,7 +144,7 @@ const defaultContent = {
   howEyebrow: "HOW IT WORKS",
   howTitle: "Your experience, made simple",
   howDescription:
-    "Getting started is easy. Here's how to make the most of your EventSphere experience.",
+    "A great experience is only a few steps away. Here's how to get started.",
 
   steps: [
     {
@@ -105,7 +175,8 @@ const defaultContent = {
 
   endingEyebrow: "YOUR NEXT EXPERIENCE STARTS HERE",
   endingTitle: "There's a world waiting for you.",
-  endingDescription: "Find something exciting. Meet your people. Step inside.",
+  endingDescription:
+    "Find something exciting. Meet your people. Discover what comes next.",
   endingButton: "Explore exhibitions →",
 };
 
@@ -113,9 +184,7 @@ const defaultContent = {
 
 function mergeContent(defaults, saved, fieldName = "") {
   if (Array.isArray(defaults)) {
-    if (!Array.isArray(saved)) {
-      return defaults;
-    }
+    if (!Array.isArray(saved)) return defaults;
 
     return defaults.map((item, index) =>
       mergeContent(item, saved[index] ?? item)
@@ -225,7 +294,7 @@ function IndustryGallery({ industry }) {
   return (
     <div
       className="industry-gallery"
-            onMouseEnter={() => setPaused(true)}
+      onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
       <Link to="/events" className="industry-image-wrap">
@@ -284,7 +353,18 @@ function IndustryGallery({ industry }) {
 function About() {
   const [content, setContent] = useState(defaultContent);
 
-  // Get About content from MongoDB
+
+const [activeSlide, setActiveSlide] = useState(0);
+
+useEffect(() => {
+  const timer = setInterval(() => {
+    setActiveSlide((previous) => (previous + 1) % heroSlides.length);
+  }, 6000);
+
+  return () => clearInterval(timer);
+}, []);
+
+
   useEffect(() => {
     const getAboutContent = async () => {
       try {
@@ -309,34 +389,165 @@ function About() {
 
   const industries = content.industries || [];
   const steps = content.steps || [];
+  const audiences = content.audiences || [];
 
   return (
     <div
       className="home-page about-page"
       style={{ "--cosmic-bg": `url("${cosmicBg}")` }}
     >
-      {/* ABOUT INTRO */}
-      <section className="about-intro">
-        <Reveal from="up">
-          <p className="section-eyebrow">{content.introEyebrow}</p>
+      {/* GRAND INTRODUCTION */}
+      
+{/* CINEMATIC HERO */}
+<section
+  className="about-hero"
+  style={{
+    backgroundImage: `
+      linear-gradient(90deg, rgba(8, 7, 18, 0.96) 0%, rgba(8, 7, 18, 0.72) 48%, rgba(8, 7, 18, 0.18) 100%),
+      linear-gradient(0deg, rgba(8, 7, 18, 0.9), transparent 55%),
+      url("${heroSlides[activeSlide].image}")
+    `,
+  }}
+>
+  <div className="about-hero-content" key={activeSlide}>
+    <p className="section-eyebrow">
+      {heroSlides[activeSlide].eyebrow}
+    </p>
 
-          <h1 className="about-intro-title">
-            {content.introTitle}
-            <br />
-            <span>{content.introHighlight}</span>
-          </h1>
+    <h1>
+      {heroSlides[activeSlide].title}
+    </h1>
 
-          <p className="about-intro-text">{content.introDescription}</p>
+    <p className="about-hero-description">
+      {heroSlides[activeSlide].description}
+    </p>
+
+    <Link to="/events" className="about-hero-button">
+      Explore exhibitions <span>→</span>
+    </Link>
+  </div>
+
+  <div className="about-hero-controls">
+    <span className="about-hero-count">
+      {heroSlides[activeSlide].number}
+      <span> / 03</span>
+    </span>
+
+    <div className="about-hero-dots">
+      {heroSlides.map((slide, index) => (
+        <button
+          key={slide.number}
+          type="button"
+          className={activeSlide === index ? "active" : ""}
+          onClick={() => setActiveSlide(index)}
+          aria-label={`Show slide ${index + 1}`}
+        />
+      ))}
+    </div>
+
+    <div className="about-hero-arrows">
+      <button
+        type="button"
+        onClick={() =>
+          setActiveSlide(
+            (activeSlide - 1 + heroSlides.length) % heroSlides.length
+          )
+        }
+        aria-label="Previous slide"
+      >
+        <ChevronLeft size={20} />
+      </button>
+
+      <button
+        type="button"
+        onClick={() =>
+          setActiveSlide((activeSlide + 1) % heroSlides.length)
+        }
+        aria-label="Next slide"
+      >
+        <ChevronRight size={20} />
+      </button>
+    </div>
+  </div>
+</section>
+
+
+      {/* OUR STORY */}
+      <section className="about-story">
+        <Reveal from="left">
+          <p className="section-eyebrow">{content.storyEyebrow}</p>
+          <h2 className="section-title">{content.storyTitle}</h2>
         </Reveal>
+
+        <div className="about-story-content">
+          <Reveal from="left">
+            <p>{content.storyDescription}</p>
+          </Reveal>
+
+          <Reveal from="right" delay={150}>
+            <p>{content.storySecondDescription}</p>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* MISSION AND VISION */}
+      <section className="about-purpose">
+        <Reveal from="up">
+          <p className="section-eyebrow">{content.purposeEyebrow}</p>
+          <h2 className="section-title">{content.purposeTitle}</h2>
+        </Reveal>
+
+        <div className="about-purpose-grid">
+          <Reveal from="left" delay={100}>
+            <div className="about-purpose-card">
+              <span>01</span>
+              <h3>{content.missionTitle}</h3>
+              <p>{content.missionDescription}</p>
+            </div>
+          </Reveal>
+
+          <Reveal from="right" delay={200}>
+            <div className="about-purpose-card">
+              <span>02</span>
+              <h3>{content.visionTitle}</h3>
+              <p>{content.visionDescription}</p>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* WHO WE BRING TOGETHER */}
+      <section className="about-people">
+        <Reveal from="up">
+          <p className="section-eyebrow">{content.peopleEyebrow}</p>
+          <h2 className="section-title">{content.peopleTitle}</h2>
+          <p className="about-section-text">
+            {content.peopleDescription}
+          </p>
+        </Reveal>
+
+        <div className="about-people-grid">
+          {audiences.map((person, index) => (
+            <Reveal
+              key={person.number}
+              from={index % 2 === 0 ? "left" : "right"}
+              delay={index * 120}
+            >
+              <div className="about-people-card">
+                <span>{person.number}</span>
+                <h3>{person.title}</h3>
+                <p>{person.description}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
       </section>
 
       {/* EXPLORE BY INDUSTRY */}
       <section className="about-industries">
         <Reveal from="left">
           <p className="section-eyebrow">{content.industryEyebrow}</p>
-
           <h2 className="section-title">{content.industryTitle}</h2>
-
           <p className="about-section-text">
             {content.industryDescription}
           </p>
@@ -362,7 +573,6 @@ function About() {
                   </p>
 
                   <h3>{industry.name}</h3>
-
                   <p>{industry.description}</p>
 
                   <Link to="/events" className="industry-link">
@@ -379,9 +589,7 @@ function About() {
       <section className="about-how">
         <Reveal from="right">
           <p className="section-eyebrow">{content.howEyebrow}</p>
-
           <h2 className="section-title">{content.howTitle}</h2>
-
           <p className="about-section-text">{content.howDescription}</p>
         </Reveal>
 
@@ -398,13 +606,11 @@ function About() {
         </div>
       </section>
 
-      {/* FINAL INVITATION */}
+      {/* GRAND FINALE */}
       <section className="about-ending">
         <Reveal from="up">
           <p className="section-eyebrow">{content.endingEyebrow}</p>
-
           <h2>{content.endingTitle}</h2>
-
           <p>{content.endingDescription}</p>
 
           <Link to="/events" className="about-ending-link">

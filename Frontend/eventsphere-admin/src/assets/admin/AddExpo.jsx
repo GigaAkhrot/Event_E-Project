@@ -11,12 +11,12 @@ import {
   DoorOpen,
   FileText,
   RotateCcw,
-  Map,
   Search,
   Check,
   X,
   Sparkles,
   RefreshCw,
+  ImagePlus,
 } from "lucide-react";
 import { useThemeMode } from "./Adminsidebar";
 
@@ -239,6 +239,7 @@ export default function AddExpo() {
     description: "",
     location: "",
     theme: "",
+    coverImage: "",
     startDate: "",
     endDate: "",
     status: "Draft",
@@ -306,6 +307,51 @@ export default function AddExpo() {
 
   const handleNextSuggestion = () => {
     setSuggestionIndex((prev) => prev + 1);
+  };
+
+  // Expo Cover Image Upload
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setError("Please select a valid image file.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 4 * 1024 * 1024) {
+      setError("Please choose an image smaller than 4MB.");
+      e.target.value = "";
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onloadend = () => {
+      setFormData((prev) => ({
+        ...prev,
+        coverImage: reader.result,
+      }));
+      setError("");
+    };
+
+    reader.onerror = () => {
+      setError("Unable to read this image. Please try another one.");
+    };
+
+    reader.readAsDataURL(file);
+  };
+
+  const handleRemoveImage = () => {
+    setFormData((prev) => ({
+      ...prev,
+      coverImage: "",
+    }));
+
+    const imageInput = document.getElementById("expo-cover-image");
+    if (imageInput) imageInput.value = "";
   };
 
   const reverseGeocode = async (lat, lng) => {
@@ -470,11 +516,16 @@ export default function AddExpo() {
       description: "",
       location: "",
       theme: "",
+      coverImage: "",
       startDate: "",
       endDate: "",
       status: "Draft",
       registrationOpen: false,
     });
+
+    const imageInput = document.getElementById("expo-cover-image");
+    if (imageInput) imageInput.value = "";
+
     setThemeSuggestionIndex(0);
     setSuggestionIndex(0);
     setPickedAddress("");
@@ -595,7 +646,7 @@ export default function AddExpo() {
       : "linear-gradient(135deg, #d1fae5 0%, #ffedd5 100%)",
     backgroundSize: "140% 140%",
     backgroundPosition: "0% 50%",
-    border: `1px solid ${isDark ? "rgba(167, 243, 208, 0.4)" : "#99f6e4"}`,
+    border: `1px solid ${isDark ? "rgba(167, 243, 208, 0.4)" : "#99f6e5"}`,
     color: isDark ? "#a7f3d0" : "#0f766e",
     fontWeight: 600,
     fontSize: "0.84rem",
@@ -857,6 +908,57 @@ export default function AddExpo() {
                         {currentThemeSuggestion}
                       </span>
                     </small>
+                  )}
+                </div>
+
+                {/* Expo Cover Image */}
+                <div className="col-md-8">
+                  <label className="form-label small fw-semibold" style={{ color: textMain }}>
+                    Expo Cover Image
+                  </label>
+
+                  <div className="input-group">
+                    <span className="input-group-text" style={peachAddonStyle}>
+                      <ImagePlus size={16} />
+                    </span>
+                    <input
+                      id="expo-cover-image"
+                      type="file"
+                      className="form-control"
+                      style={inputStyle}
+                      accept="image/*"
+                      onChange={handleImageChange}
+                    />
+                  </div>
+
+                  <small className="d-block mt-1" style={{ color: textSub }}>
+                    Upload an image for your exhibition. Maximum size: 4MB.
+                  </small>
+
+                  {formData.coverImage && (
+                    <div className="mt-3">
+                      <img
+                        src={formData.coverImage}
+                        alt="Expo cover preview"
+                        style={{
+                          width: "100%",
+                          maxWidth: "360px",
+                          height: "190px",
+                          objectFit: "cover",
+                          borderRadius: "10px",
+                          border: `1px solid ${borderCol}`,
+                        }}
+                      />
+
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline-danger d-block mt-2"
+                        onClick={handleRemoveImage}
+                      >
+                        <X size={14} className="me-1" />
+                        Remove Image
+                      </button>
+                    </div>
                   )}
                 </div>
 

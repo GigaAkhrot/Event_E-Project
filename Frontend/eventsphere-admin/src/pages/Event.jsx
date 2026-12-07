@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Search, MapPin, CalendarDays, ArrowUpDown } from "lucide-react";
 import "./pages.css";
