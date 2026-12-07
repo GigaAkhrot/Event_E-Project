@@ -7,6 +7,7 @@ import Home from "./pages/Home";
 import RegisterUser from "./assets/admin/RegisterUser";
 import ShowUser from "./assets/admin/ShowUser";
 import EditUser from "./assets/admin/EditUser";
+import UpdateProfile from "./assets/admin/UpdateProfile";
 
 function App() {
   return (
@@ -25,6 +26,8 @@ function App() {
            <Route path="adduser" element={<RegisterUser />} />
               <Route path="showuser" element={<ShowUser/>} />
               <Route path="edituser/:id" element={<EditUser />} />
+
+              <Route path="update-profile" element={<UpdateProfile />} />
         </Route>
           {/* Admin layout will go here */}
         

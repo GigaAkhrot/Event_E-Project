@@ -1,8 +1,8 @@
-
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   User,
+  UserPen,
   LogIn,
   LogOut,
   Shield,
@@ -98,6 +98,41 @@ export default function Adminheader() {
         : "none",
   };
 
+  const updateProfileBtnStyle = {
+    background:
+      hovered === "profile-update"
+        ? isDark
+          ? "linear-gradient(135deg, rgba(167, 243, 208, 0.26) 0%, rgba(254, 215, 170, 0.26) 100%)"
+          : "linear-gradient(135deg, #d1fae5 0%, #ffedd5 100%)"
+        : isDark
+        ? "rgba(30, 41, 59, 0.75)"
+        : "#f8fafc",
+    color: textMain,
+    border: `1px solid ${
+      hovered === "profile-update"
+        ? isDark
+          ? "rgba(167, 243, 208, 0.45)"
+          : "#99f6e4"
+        : borderCol
+    }`,
+    borderRadius: "8px",
+    padding: "7px 10px",
+    width: "100%",
+    fontWeight: 600,
+    fontSize: "0.85rem",
+    display: "flex",
+    alignItems: "center",
+    gap: "8px",
+    cursor: "pointer",
+    transition: "transform 0.18s ease, background 0.2s ease, border-color 0.2s ease",
+    transform:
+      pressed === "profile-update"
+        ? "scale(0.97)"
+        : hovered === "profile-update"
+        ? "translateX(2px)"
+        : "none",
+  };
+
   return (
     <header
       className="border-bottom px-3 px-md-4 py-2 d-flex align-items-center justify-content-between sticky-top"
@@ -163,7 +198,7 @@ export default function Adminheader() {
               <div
                 className="position-absolute end-0 mt-2 p-2 border shadow"
                 style={{
-                  width: "230px",
+                  width: "240px",
                   backgroundColor: surfaceBg,
                   borderColor: borderCol,
                   borderRadius: "12px",
@@ -195,39 +230,63 @@ export default function Adminheader() {
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  onMouseEnter={() => setHovered("logout")}
-                  onMouseLeave={() => setHovered(null)}
-                  style={{
-                    background:
-                      hovered === "logout"
-                        ? isDark
-                          ? "rgba(159, 18, 57, 0.35)"
-                          : "#ffe4e6"
-                        : isDark
-                        ? "rgba(159, 18, 57, 0.22)"
-                        : "#fff1f2",
-                    color: isDark ? "#fecdd3" : "#9f1239",
-                    border: isDark
-                      ? "1px solid rgba(251, 113, 133, 0.35)"
-                      : "1px solid #fecdd3",
-                    borderRadius: "8px",
-                    padding: "7px 10px",
-                    width: "100%",
-                    fontWeight: 600,
-                    fontSize: "0.85rem",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "7px",
-                    cursor: "pointer",
-                  }}
-                >
-                  <LogOut size={15} />
-                  <span>Logout</span>
-                </button>
+                <div className="d-flex flex-column gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpen(false);
+                      navigate("/admin/update-profile");
+                    }}
+                    onMouseEnter={() => setHovered("profile-update")}
+                    onMouseLeave={() => {
+                      setHovered(null);
+                      setPressed(null);
+                    }}
+                    onMouseDown={() => setPressed("profile-update")}
+                    onMouseUp={() => setPressed(null)}
+                    style={updateProfileBtnStyle}
+                  >
+                    <UserPen
+                      size={15}
+                      style={{ color: isDark ? "#a7f3d0" : "#0f766e", flexShrink: 0 }}
+                    />
+                    <span>Update Profile</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    onMouseEnter={() => setHovered("logout")}
+                    onMouseLeave={() => setHovered(null)}
+                    style={{
+                      background:
+                        hovered === "logout"
+                          ? isDark
+                            ? "rgba(159, 18, 57, 0.35)"
+                            : "#ffe4e6"
+                          : isDark
+                          ? "rgba(159, 18, 57, 0.22)"
+                          : "#fff1f2",
+                      color: isDark ? "#fecdd3" : "#9f1239",
+                      border: isDark
+                        ? "1px solid rgba(251, 113, 133, 0.35)"
+                        : "1px solid #fecdd3",
+                      borderRadius: "8px",
+                      padding: "7px 10px",
+                      width: "100%",
+                      fontWeight: 600,
+                      fontSize: "0.85rem",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "7px",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <LogOut size={15} />
+                    <span>Logout</span>
+                  </button>
+                </div>
               </div>
             )}
           </>
