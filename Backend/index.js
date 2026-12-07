@@ -6,7 +6,7 @@ const registerRoutes = require("./routes/register");
   const expoRoutes = require("./routes/expo");
 const loginRoutes = require("./routes/login");
 const pageContentRoutes = require("./routes/pageContent");
-
+const boothRoutes = require('./routes/boothRoutes');
 const app = express();
 
 app.use(cors());
@@ -40,7 +40,9 @@ app.use("/register", registerRoutes);
 app.use("/", loginRoutes);
 app.use("/expos", expoRoutes);
 app.use("/pages", pageContentRoutes);
-
+app.use('/booth', boothRoutes);
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ limit: '10mb', extended: true }));
 module.exports = { app, AUTH_CONFIG };
 
 const passwordResetRoutes = require("./routes/passwordReset");
