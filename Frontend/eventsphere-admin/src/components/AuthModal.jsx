@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -20,10 +21,33 @@ function AuthModal({ onClose, initialMode = "login" }) {
   const [loading, setLoading] = useState(false);
 
   const isLogin = mode === "login";
+  const isForgot = mode === "forgot";
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage("");
+
+    if (isForgot) {
+      try {
+        setLoading(true);
+
+        const response = await axios.post(
+          `${API_URL}/forgot-password`,
+          { email }
+        );
+
+        setMessage(response.data.message);
+      } catch (error) {
+        setMessage(
+          error.response?.data?.message ||
+          "Could not send reset email. Please try again."
+        );
+      } finally {
+        setLoading(false);
+      }
+
+      return;
+    }
 
     if (!isLogin && password !== confirmPassword) {
       setMessage("Passwords do not match.");
@@ -99,16 +123,24 @@ function AuthModal({ onClose, initialMode = "login" }) {
           <div className="auth-content">
             <p className="auth-eyebrow">EVENTSPHERE</p>
 
-            <h2>{isLogin ? "Welcome Back" : "Join the Experience"}</h2>
+            <h2>
+              {isForgot
+                ? "Forgot Password?"
+                : isLogin
+                  ? "Welcome Back"
+                  : "Join the Experience"}
+            </h2>
 
             <p className="auth-subtitle">
-              {isLogin
-                ? "Your next experience awaits."
-                : "Create your account and discover what's next."}
+              {isForgot
+                ? "Enter your email and we'll send you a password reset link."
+                : isLogin
+                  ? "Your next experience awaits."
+                  : "Create your account and discover what's next."}
             </p>
 
             <form onSubmit={handleSubmit}>
-              {!isLogin && (
+              {!isLogin && !isForgot && (
                 <>
                   <label>
                     Full Name
@@ -146,37 +178,41 @@ function AuthModal({ onClose, initialMode = "login" }) {
                 />
               </label>
 
-              <label>
-                Password
-                <div className="password-field">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Enter your password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                  />
+              {!isForgot && (
+                <>
+                  <label>
+                    Password
+                    <div className="password-field">
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        placeholder="Enter your password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                      />
 
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                  >
-                    {showPassword ? "Hide" : "Show"}
-                  </button>
-                </div>
-              </label>
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                      >
+                        {showPassword ? "Hide" : "Show"}
+                      </button>
+                    </div>
+                  </label>
 
-              {!isLogin && (
-                <label>
-                  Confirm Password
-                  <input
-                    type="password"
-                    placeholder="Confirm your password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    required
-                  />
-                </label>
+                  {!isLogin && (
+                    <label>
+                      Confirm Password
+                      <input
+                        type="password"
+                        placeholder="Confirm your password"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        required
+                      />
+                    </label>
+                  )}
+                </>
               )}
 
               {isLogin && (
@@ -186,7 +222,14 @@ function AuthModal({ onClose, initialMode = "login" }) {
                     Remember me
                   </label>
 
-                  <button type="button" className="forgot-password">
+                  <button
+                    type="button"
+                    className="forgot-password"
+                    onClick={() => {
+                      setMode("forgot");
+                      setMessage("");
+                    }}
+                  >
                     Forgot password?
                   </button>
                 </div>
@@ -205,25 +248,29 @@ function AuthModal({ onClose, initialMode = "login" }) {
               >
                 {loading
                   ? "Please wait..."
-                  : isLogin
-                    ? "Log In"
-                    : "Create Account"}
+                  : isForgot
+                    ? "Send Reset Link"
+                    : isLogin
+                      ? "Log In"
+                      : "Create Account"}
               </button>
             </form>
 
             <p className="auth-switch">
-              {isLogin
-                ? "Don't have an account?"
-                : "Already have an account?"}
+              {isForgot
+                ? "Remembered your password?"
+                : isLogin
+                  ? "Don't have an account?"
+                  : "Already have an account?"}
 
               <button
                 type="button"
                 onClick={() => {
-                  setMode(isLogin ? "register" : "login");
+                  setMode(isForgot ? "login" : isLogin ? "register" : "login");
                   setMessage("");
                 }}
               >
-                {isLogin ? "Create one" : "Log in"}
+                {isForgot ? "Back to Login" : isLogin ? "Create one" : "Log in"}
               </button>
             </p>
           </div>

@@ -84,7 +84,7 @@ router.post("/forgot-password", async (req, res) => {
 
 // POST /api/reset-password/:token
 router.post("/reset-password/:token", async (req, res) => {
-   res.send("Reset Password Page");
+
   try {
     const { token } = req.params;
     const { password } = req.body;

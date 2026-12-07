@@ -1,4 +1,3 @@
-
 const mongoose = require("mongoose");
 
 const pageContentSchema = new mongoose.Schema(
