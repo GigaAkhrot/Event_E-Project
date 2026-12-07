@@ -4,6 +4,7 @@ import {
   Sparkles,
   LayoutDashboard,
   UserPlus,
+  FileEdit,
   LogOut,
   Menu,
   X,
@@ -62,7 +63,7 @@ export default function Adminsidebar() {
     navigate("/login");
   };
 
-  const navItems = [
+    const navItems = [
     {
       key: "dashboard",
       label: "Dashboard",
@@ -76,6 +77,13 @@ export default function Adminsidebar() {
       to: "/admin/adduser",
       end: false,
       icon: UserPlus,
+    },
+    {
+      key: "pageeditor",
+      label: "Page Editor",
+      to: "/admin/page-editor",
+      end: false,
+      icon: FileEdit,
     },
   ];
 

@@ -7,20 +7,69 @@ import fashion from "../assets/fashion.jpg";
 import tech from "../assets/tech.jpg";
 import gaming from "../assets/gaming.jpg";
 import auto from "../assets/auto.jpg";
-import health from "../assets/health.jpg";
-import popculture from "../assets/popculture.jpg";
 import cosmicBg from "../assets/cosmic.jpg";
 
-/* ---------- DATA ---------- */
+/* ---------- DEFAULT CONTENT ---------- */
 
-const slides = [
-  { img: fashion, name: "Fashion & Design", glow: "#e11d48" },
-  { img: tech, name: "Technology & AI", glow: "#22d3ee" },
-  { img: gaming, name: "Gaming & Esports", glow: "#8b5cf6" },
-  { img: auto, name: "Automotive", glow: "#3b82f6" },
-];
+// These values appear until the admin saves content in MongoDB.
 
-// Existing hero bubbles
+const defaultContent = {
+  heroEyebrow: "DISCOVER · CONNECT · EXPERIENCE",
+  heroTitleFirst: "Where Industries",
+  heroTitleSecond: "Meet Their",
+  heroTitleHighlight: "Future.",
+  heroDescription:
+    "Discover exhibitions, connect with innovators, and experience opportunities beyond boundaries.",
+  heroPrimaryText: "Explore Events",
+  heroPrimaryLink: "/events",
+  heroSecondaryText: "Become an Exhibitor",
+  heroSecondaryLink: "/register",
+
+  heroSlides: [
+    { img: fashion, name: "Fashion & Design", glow: "#e11d48" },
+    { img: tech, name: "Technology & AI", glow: "#22d3ee" },
+    { img: gaming, name: "Gaming & Esports", glow: "#8b5cf6" },
+    { img: auto, name: "Automotive", glow: "#3b82f6" },
+  ],
+
+  stats: [
+    { end: 24, suffix: "+", label: "EXHIBITIONS" },
+    { end: 350, suffix: "+", label: "EXHIBITORS" },
+    { end: 12000, suffix: "+", label: "VISITORS" },
+  ],
+
+  featured: [
+    {
+      img: fashion,
+      tag: "FASHION & DESIGN",
+      title: "Couture & Culture Expo",
+      info: "Mar 12–15, 2027 · Main Hall",
+      from: "left",
+    },
+    {
+      img: tech,
+      tag: "TECHNOLOGY & AI",
+      title: "FutureTech Summit",
+      info: "Apr 02–05, 2027 · Hall B",
+      from: "up",
+    },
+    {
+      img: auto,
+      tag: "AUTOMOTIVE",
+      title: "AutoTech Expo",
+      info: "May 20–23, 2027 · Hall A",
+      from: "right",
+    },
+  ],
+
+  ctaTitle: "Ready to be part of something bigger?",
+  ctaDescription: "Discover your next opportunity with EventSphere.",
+  ctaButtonText: "Explore Exhibitions",
+  ctaAboutText: "About EventSphere →",
+};
+
+/* ---------- BACKGROUND BUBBLES ---------- */
+
 const bubbles = [
   { s: 0.09, left: "2%", top: "20%", x: -0.12, y: -0.08, t: "9s", d: "0s" },
   { s: 0.06, left: "6%", top: "70%", x: -0.1, y: 0.1, t: "12s", d: "-4s" },
@@ -30,7 +79,6 @@ const bubbles = [
   { s: 0.1, left: "50%", top: "94%", x: 0.02, y: 0.1, t: "13s", d: "-9s" },
 ];
 
-// Homepage bubbles, separate from the hero
 const homepageBubbles = [
   { left: "4%", size: 7, duration: "24s", delay: "-4s" },
   { left: "9%", size: 12, duration: "30s", delay: "-17s" },
@@ -48,64 +96,6 @@ const homepageBubbles = [
   { left: "92%", size: 7, duration: "30s", delay: "-13s" },
 ];
 
-const stats = [
-  { end: 24, suffix: "+", label: "EXHIBITIONS" },
-  { end: 350, suffix: "+", label: "EXHIBITORS" },
-  { end: 12000, suffix: "+", label: "VISITORS" },
-];
-
-const featured = [
-  {
-    img: fashion,
-    tag: "FASHION & DESIGN",
-    title: "Couture & Culture Expo",
-    info: "Mar 12–15, 2027 · Main Hall",
-    from: "left",
-  },
-  {
-    img: tech,
-    tag: "TECHNOLOGY & AI",
-    title: "FutureTech Summit",
-    info: "Apr 02–05, 2027 · Hall B",
-    from: "up",
-  },
-  {
-    img: auto,
-    tag: "AUTOMOTIVE",
-    title: "AutoTech Expo",
-    info: "May 20–23, 2027 · Hall A",
-    from: "right",
-  },
-];
-
-const categories = [
-  { img: tech, name: "Technology & AI" },
-  { img: gaming, name: "Gaming & Esports" },
-  { img: health, name: "Health & MedTech" },
-  { img: auto, name: "Automotive" },
-  { img: fashion, name: "Fashion & Design" },
-  { img: popculture, name: "Books, Manga & Pop Culture" },
-];
-
-const steps = [
-  {
-    n: "01",
-    title: "Discover",
-    text: "Browse exhibitions across every industry.",
-  },
-  { n: "02", title: "Register", text: "Reserve your place in a few clicks." },
-  {
-    n: "03",
-    title: "Explore",
-    text: "Walk the floor plan and find your booths.",
-  },
-  {
-    n: "04",
-    title: "Connect",
-    text: "Message exhibitors and build relationships.",
-  },
-];
-
 /* ---------- HELPERS ---------- */
 
 function getGlowColor(src, onDone) {
@@ -118,8 +108,10 @@ function getGlowColor(src, onDone) {
       const canvas = document.createElement("canvas");
       canvas.width = size;
       canvas.height = size;
+
       const ctx = canvas.getContext("2d");
       ctx.drawImage(img, 0, 0, size, size);
+
       const pixels = ctx.getImageData(0, 0, size, size).data;
 
       let r = 0;
@@ -151,10 +143,10 @@ function getGlowColor(src, onDone) {
           Math.round(g * boost) +
           ", " +
           Math.round(b * boost) +
-          ")",
+          ")"
       );
     } catch (error) {
-      // The backup colour is used if the photo cannot be read.
+      // Keep the original glow colour if the image cannot be read.
     }
   };
 
@@ -174,7 +166,7 @@ function Reveal({ children, from = "up", delay = 0 }) {
           observer.disconnect();
         }
       },
-      { threshold: 0.15 },
+      { threshold: 0.15 }
     );
 
     observer.observe(ref.current);
@@ -204,6 +196,7 @@ function Counter({ end, suffix }) {
       ([entry]) => {
         if (entry.isIntersecting && !started) {
           started = true;
+
           const duration = 1800;
           const startTime = performance.now();
 
@@ -217,7 +210,7 @@ function Counter({ end, suffix }) {
           requestAnimationFrame(tick);
         }
       },
-      { threshold: 0.4 },
+      { threshold: 0.4 }
     );
 
     observer.observe(ref.current);
@@ -232,16 +225,50 @@ function Counter({ end, suffix }) {
   );
 }
 
-/* ---------- THE PAGE ---------- */
+/* ---------- HOME PAGE ---------- */
 
 function Home() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [glows, setGlows] = useState(slides.map((slide) => slide.glow));
+  const [content, setContent] = useState(defaultContent);
 
-  // Pick the glow colour from each photo
+  // Get Home content from MongoDB
+  useEffect(() => {
+    const getHomeContent = async () => {
+      try {
+        const response = await fetch("http://localhost:5000/pages/home");
+
+        if (!response.ok) return;
+
+        const data = await response.json();
+
+        if (data.success && data.pageContent) {
+          setContent((previous) => ({
+            ...previous,
+            ...data.pageContent.content,
+          }));
+        }
+      } catch (error) {
+        console.log("Using default Home content");
+      }
+    };
+
+    getHomeContent();
+  }, []);
+
+  const slides = content.heroSlides || [];
+  const stats = content.stats || [];
+  const featured = content.featured || [];
+
+  const [glows, setGlows] = useState(
+    defaultContent.heroSlides.map((slide) => slide.glow)
+  );
+
+  // Pick glow colours from the current hero images
   useEffect(() => {
     slides.forEach((slide, index) => {
+      if (!slide.img) return;
+
       getGlowColor(slide.img, (color) => {
         setGlows((previous) => {
           const copy = [...previous];
@@ -250,18 +277,25 @@ function Home() {
         });
       });
     });
-  }, []);
+  }, [slides]);
 
   // Change the hero photo every 4.5 seconds
   useEffect(() => {
-    if (paused) return;
+    if (paused || slides.length === 0) return;
 
     const timer = setInterval(() => {
       setActive((previous) => (previous + 1) % slides.length);
     }, 4500);
 
     return () => clearInterval(timer);
-  }, [paused]);
+  }, [paused, slides.length]);
+
+  // Keep the active slide within range if the admin changes the slides
+  useEffect(() => {
+    if (active >= slides.length) {
+      setActive(0);
+    }
+  }, [active, slides.length]);
 
   return (
     <div className="home-page" style={{ "--cosmic-bg": `url("${cosmicBg}")` }}>
@@ -282,29 +316,30 @@ function Home() {
       </div>
 
       {/* HERO */}
-      <section className="hero-section" style={{ "--glow": glows[active] }}>
+      <section
+        className="hero-section"
+        style={{ "--glow": glows[active] || slides[active]?.glow }}
+      >
         <div className="hero-glow"></div>
 
         <div className="hero-content">
-          <p className="hero-eyebrow">DISCOVER · CONNECT · EXPERIENCE</p>
+          <p className="hero-eyebrow">{content.heroEyebrow}</p>
 
           <h1>
-            Where Industries
+            {content.heroTitleFirst}
             <br />
-            Meet Their <span>Future.</span>
+            {content.heroTitleSecond} <span>{content.heroTitleHighlight}</span>
           </h1>
 
-          <p className="hero-description">
-            Discover exhibitions, connect with innovators, and experience
-            opportunities beyond boundaries.
-          </p>
+          <p className="hero-description">{content.heroDescription}</p>
 
           <div className="hero-buttons">
-            <Link to="/events" className="btn-dark">
-              Explore Events
+            <Link to={content.heroPrimaryLink} className="btn-dark">
+              {content.heroPrimaryText}
             </Link>
-            <Link to="/register" className="btn-ghost">
-              Become an Exhibitor
+
+            <Link to={content.heroSecondaryLink} className="btn-ghost">
+              {content.heroSecondaryText}
             </Link>
           </div>
         </div>
@@ -314,7 +349,6 @@ function Home() {
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
         >
-          {/* Existing soft bubbles floating out of the ring */}
           {bubbles.map((b, index) => (
             <span
               key={index}
@@ -340,7 +374,7 @@ function Home() {
           <div className="ring-photo">
             {slides.map((slide, index) => (
               <img
-                key={slide.name}
+                key={index}
                 src={slide.img}
                 alt={slide.name}
                 className={index === active ? "active" : ""}
@@ -348,7 +382,7 @@ function Home() {
             ))}
           </div>
 
-          <p className="ring-label">{slides[active].name}</p>
+          <p className="ring-label">{slides[active]?.name}</p>
         </div>
       </section>
 
@@ -357,7 +391,7 @@ function Home() {
         {stats.map((item) => (
           <div className="stat" key={item.label}>
             <strong>
-              <Counter end={item.end} suffix={item.suffix} />
+              <Counter end={Number(item.end)} suffix={item.suffix} />
             </strong>
             <p>{item.label}</p>
           </div>
@@ -373,11 +407,16 @@ function Home() {
 
         <div className="card-grid">
           {featured.map((item, index) => (
-            <Reveal key={item.title} from={item.from} delay={index * 150}>
+            <Reveal
+              key={item.title}
+              from={item.from || "up"}
+              delay={index * 150}
+            >
               <div className="event-card">
                 <div className="card-img">
                   <img src={item.img} alt={item.title} />
                 </div>
+
                 <div className="card-body">
                   <p className="card-tag">{item.tag}</p>
                   <h3>{item.title}</h3>
@@ -389,64 +428,26 @@ function Home() {
         </div>
       </section>
 
-      {/* EXPLORE BY CATEGORY */}
-      <section className="section">
-        <Reveal from="right">
-          <p className="section-eyebrow">EXPLORE BY INDUSTRY</p>
-          <h2 className="section-title">Find your world</h2>
-        </Reveal>
-
-        <div className="cat-grid">
-          {categories.map((item, index) => (
-            <Reveal
-              key={item.name}
-              from={index % 2 === 0 ? "left" : "right"}
-              delay={(index % 3) * 120}
-            >
-              <Link to="/events" className="cat-tile">
-                <img src={item.img} alt={item.name} />
-                <div className="cat-text">
-                  <h3>{item.name}</h3>
-                  <span>Explore</span>
-                </div>
-              </Link>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* HOW IT WORKS */}
-      <section className="section">
-        <Reveal from="left">
-          <p className="section-eyebrow">HOW IT WORKS</p>
-          <h2 className="section-title">Four simple steps</h2>
-        </Reveal>
-
-        <div className="steps">
-          {steps.map((step, index) => (
-            <Reveal key={step.n} from="up" delay={index * 150}>
-              <div className="step">
-                <p className="step-num">{step.n}</p>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* CTA */}
+      {/* FINAL INVITATION */}
       <section className="cta-section">
         <div className="cta-inner">
           <Reveal from="up">
-            <h2>Ready to be part of something bigger?</h2>
-            <p>Discover your next opportunity with EventSphere.</p>
-            <Link to="/events" className="btn-dark">
-              Explore Exhibitions
-            </Link>
+            <h2>{content.ctaTitle}</h2>
+            <p>{content.ctaDescription}</p>
+
+            <div className="cta-buttons">
+              <Link to="/events" className="btn-dark">
+                {content.ctaButtonText}
+              </Link>
+
+              <Link to="/about" className="btn-ghost">
+                {content.ctaAboutText}
+              </Link>
+            </div>
           </Reveal>
         </div>
       </section>
+
     </div>
   );
 }
