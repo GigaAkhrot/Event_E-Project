@@ -12,7 +12,7 @@ const app = express();
 app.use(cors());
 app.use(express.json({ limit: "10mb" }));
 const AUTH_CONFIG = {
-  CLIENT_URL: "http://localhost:5000",
+  CLIENT_URL: "http://localhost:5731",
   SMTP_HOST: "smtp.gmail.com",
   SMTP_PORT: 587,
   SMTP_USER: "erum24085@gmail.com",
