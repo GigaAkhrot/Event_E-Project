@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import imageCompression from "browser-image-compression";
 import {
   CalendarCog,
   ArrowLeft,
@@ -11,7 +12,6 @@ import {
   DoorOpen,
   FileText,
   Save,
-  Map,
   Search,
   Check,
   X,
@@ -257,13 +257,13 @@ export default function EditExpo() {
   const [suggestionIndex, setSuggestionIndex] = useState(0);
 
   const [fetching, setFetching] = useState(true);
+  const [compressing, setCompressing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [hoveredKey, setHoveredKey] = useState(null);
   const [activeKey, setActiveKey] = useState(null);
 
-  // Map Picker States (Default: Karachi Expo Centre, Pakistan)
   const [showMapModal, setShowMapModal] = useState(false);
   const [mapSearch, setMapSearch] = useState("");
   const [mapSearching, setMapSearching] = useState(false);
@@ -488,49 +488,63 @@ export default function EditExpo() {
     setShowMapModal(false);
   };
 
-  const handleImageChange = (e) => {
-  const file = e.target.files[0];
+  const handleImageChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-  if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setError("Please select a valid image file.");
+      e.target.value = "";
+      return;
+    }
 
-  if (!file.type.startsWith("image/")) {
-    setError("Please select a valid image file.");
-    e.target.value = "";
-    return;
-  }
+    if (file.size > 4 * 1024 * 1024) {
+      setError("Please choose an image smaller than 4MB.");
+      e.target.value = "";
+      return;
+    }
 
-  if (file.size > 4 * 1024 * 1024) {
-    setError("Please choose an image smaller than 4MB.");
-    e.target.value = "";
-    return;
-  }
+    setCompressing(true);
+    setError("");
 
-  const reader = new FileReader();
+    try {
+      const compressedFile = await imageCompression(file, {
+        maxSizeMB: 0.1,
+        maxWidthOrHeight: 900,
+        useWebWorker: true,
+      });
 
-  reader.onloadend = () => {
+      const reader = new FileReader();
+
+      reader.onloadend = () => {
+        setFormData((prev) => ({
+          ...prev,
+          coverImage: reader.result,
+        }));
+        setCompressing(false);
+      };
+
+      reader.onerror = () => {
+        setError("Unable to read this image. Please try another one.");
+        setCompressing(false);
+      };
+
+      reader.readAsDataURL(compressedFile);
+    } catch {
+      setError("Image compression failed. Please try another image.");
+      setCompressing(false);
+    }
+  };
+
+  const handleRemoveImage = () => {
     setFormData((prev) => ({
       ...prev,
-      coverImage: reader.result,
+      coverImage: "",
     }));
-    setError("");
+
+    const imageInput = document.getElementById("expo-cover-image");
+    if (imageInput) imageInput.value = "";
   };
-
-  reader.onerror = () => {
-    setError("Unable to read this image. Please try another one.");
-  };
-
-  reader.readAsDataURL(file);
-};
-
-const handleRemoveImage = () => {
-  setFormData((prev) => ({
-    ...prev,
-    coverImage: "",
-  }));
-
-  const imageInput = document.getElementById("expo-cover-image");
-  if (imageInput) imageInput.value = "";
-};
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -551,6 +565,8 @@ const handleRemoveImage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (compressing) return;
+
     setError("");
     setSuccess("");
 
@@ -703,7 +719,6 @@ const handleRemoveImage = () => {
       }}
     >
       <div className="container-fluid px-0">
-        {/* Header Card */}
         <div
           className="card border mb-4"
           style={{
@@ -764,7 +779,6 @@ const handleRemoveImage = () => {
           </div>
         </div>
 
-        {/* Edit Expo Form Card */}
         <div
           className="card border"
           style={{
@@ -784,7 +798,6 @@ const handleRemoveImage = () => {
             ) : (
               <form onSubmit={handleSubmit}>
                 <div className="row g-4">
-                  {/* Title */}
                   <div className="col-md-6">
                     <label className="form-label small fw-semibold" style={{ color: textMain }}>
                       Expo Title
@@ -806,7 +819,6 @@ const handleRemoveImage = () => {
                     </div>
                   </div>
 
-                  {/* Location with Map Picker */}
                   <div className="col-md-6">
                     <label className="form-label small fw-semibold" style={{ color: textMain }}>
                       Location
@@ -850,7 +862,6 @@ const handleRemoveImage = () => {
                     </div>
                   </div>
 
-                  {/* Theme with Auto Suggestion */}
                   <div className="col-md-4">
                     <div className="d-flex align-items-center justify-content-between gap-1 mb-1">
                       <label className="form-label small fw-semibold mb-0" style={{ color: textMain }}>
@@ -933,7 +944,6 @@ const handleRemoveImage = () => {
                     )}
                   </div>
 
-                                    {/* Expo Cover Image */}
                   <div className="col-12">
                     <label
                       className="form-label small fw-semibold"
@@ -959,7 +969,8 @@ const handleRemoveImage = () => {
                               : "linear-gradient(135deg, #d1fae5, #ffedd5)",
                             border: `1px solid ${borderCol}`,
                             color: textMain,
-                            cursor: "pointer",
+                            cursor: compressing ? "not-allowed" : "pointer",
+                            opacity: compressing ? 0.65 : 1,
                           }}
                         >
                           <ImagePlus size={15} className="me-1" />
@@ -971,11 +982,14 @@ const handleRemoveImage = () => {
                           type="file"
                           accept="image/*"
                           onChange={handleImageChange}
+                          disabled={compressing}
                           hidden
                         />
 
                         <small style={{ color: textSub }}>
-                          JPG, PNG or WebP. Maximum size: 4MB.
+                          {compressing
+                            ? "Optimizing image..."
+                            : "JPG, PNG or WebP. Max 4MB (auto-compressed to ~100KB)."}
                         </small>
                       </div>
 
@@ -1009,7 +1023,6 @@ const handleRemoveImage = () => {
                     </div>
                   </div>
 
-                  {/* Start Date (Past dates disabled) */}
                   <div className="col-md-4">
                     <label className="form-label small fw-semibold" style={{ color: textMain }}>
                       Start Date
@@ -1031,7 +1044,6 @@ const handleRemoveImage = () => {
                     </div>
                   </div>
 
-                  {/* End Date (Past dates & dates before startDate disabled) */}
                   <div className="col-md-4">
                     <label className="form-label small fw-semibold" style={{ color: textMain }}>
                       End Date
@@ -1053,7 +1065,6 @@ const handleRemoveImage = () => {
                     </div>
                   </div>
 
-                  {/* Status */}
                   <div className="col-md-6">
                     <label className="form-label small fw-semibold" style={{ color: textMain }}>
                       Status
@@ -1077,7 +1088,6 @@ const handleRemoveImage = () => {
                     </div>
                   </div>
 
-                  {/* Registration Open */}
                   <div className="col-md-6">
                     <label className="form-label small fw-semibold" style={{ color: textMain }}>
                       Registration
@@ -1099,7 +1109,6 @@ const handleRemoveImage = () => {
                     </div>
                   </div>
 
-                  {/* Description with Auto Suggestion */}
                   <div className="col-12">
                     <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
                       <label className="form-label small fw-semibold mb-0" style={{ color: textMain }}>
@@ -1245,7 +1254,7 @@ const handleRemoveImage = () => {
 
                   <button
                     type="submit"
-                    disabled={saving}
+                    disabled={saving || compressing}
                     onMouseEnter={() => setHoveredKey("update")}
                     onMouseLeave={() => {
                       setHoveredKey(null);
@@ -1263,7 +1272,13 @@ const handleRemoveImage = () => {
                     )}
                   >
                     <Save size={16} />
-                    <span>{saving ? "Updating..." : "Update Expo"}</span>
+                    <span>
+                      {compressing
+                        ? "Optimizing..."
+                        : saving
+                        ? "Updating..."
+                        : "Update Expo"}
+                    </span>
                   </button>
                 </div>
               </form>
@@ -1272,7 +1287,6 @@ const handleRemoveImage = () => {
         </div>
       </div>
 
-      {/* Interactive Map Picker Modal */}
       {showMapModal && (
         <div
           className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
@@ -1291,7 +1305,6 @@ const handleRemoveImage = () => {
               overflow: "hidden",
             }}
           >
-            {/* Modal Header */}
             <div
               className="card-header d-flex align-items-center justify-content-between py-3 px-4"
               style={{
@@ -1318,7 +1331,6 @@ const handleRemoveImage = () => {
               </button>
             </div>
 
-            {/* Modal Body */}
             <div className="card-body p-3 p-md-4">
               <div className="d-flex flex-wrap gap-1 mb-3">
                 {QUICK_PK_SPOTS.map((spot) => (
@@ -1402,7 +1414,6 @@ const handleRemoveImage = () => {
               </div>
             </div>
 
-            {/* Modal Footer */}
             <div
               className="card-footer d-flex justify-content-end gap-2 py-3 px-4"
               style={{
