@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import imageCompression from "browser-image-compression";
 import {
   CalendarPlus,
   ArrowLeft,
@@ -38,7 +39,6 @@ function getTodayDateString() {
   return `${year}-${month}-${day}`;
 }
 
-// Smart Title-Based Theme Suggestions
 function buildSuggestedThemes(title) {
   const cleanTitle = title.trim();
   if (!cleanTitle) return [];
@@ -116,7 +116,6 @@ function buildSuggestedThemes(title) {
   ];
 }
 
-// Smart Title-Based Description Generator
 function buildSuggestedDescriptions(title, theme = "", location = "") {
   const cleanTitle = title.trim();
   if (!cleanTitle) return [];
@@ -249,12 +248,12 @@ export default function AddExpo() {
   const [themeSuggestionIndex, setThemeSuggestionIndex] = useState(0);
   const [suggestionIndex, setSuggestionIndex] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [compressing, setCompressing] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [hoveredKey, setHoveredKey] = useState(null);
   const [activeKey, setActiveKey] = useState(null);
 
-  // Map Picker States (Default: Karachi Expo Centre, Pakistan)
   const [showMapModal, setShowMapModal] = useState(false);
   const [mapSearch, setMapSearch] = useState("");
   const [mapSearching, setMapSearching] = useState(false);
@@ -273,7 +272,6 @@ export default function AddExpo() {
   const textMain = isDark ? "#f8fafc" : "#0f172a";
   const textSub = isDark ? "#94a3b8" : "#64748b";
 
-  // Theme Suggestions
   const suggestedThemes = buildSuggestedThemes(formData.title);
   const currentThemeSuggestion =
     suggestedThemes.length > 0
@@ -289,7 +287,6 @@ export default function AddExpo() {
     setThemeSuggestionIndex((prev) => prev + 1);
   };
 
-  // Description Suggestions
   const suggestedDescriptions = buildSuggestedDescriptions(
     formData.title,
     formData.theme,
@@ -309,10 +306,8 @@ export default function AddExpo() {
     setSuggestionIndex((prev) => prev + 1);
   };
 
-  // Expo Cover Image Upload
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
-
+  const handleImageChange = async (e) => {
+    const file = e.target.files?.[0];
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
@@ -327,21 +322,36 @@ export default function AddExpo() {
       return;
     }
 
-    const reader = new FileReader();
+    setCompressing(true);
+    setError("");
 
-    reader.onloadend = () => {
-      setFormData((prev) => ({
-        ...prev,
-        coverImage: reader.result,
-      }));
-      setError("");
-    };
+    try {
+      const compressedFile = await imageCompression(file, {
+        maxSizeMB: 0.1,
+        maxWidthOrHeight: 900,
+        useWebWorker: true,
+      });
 
-    reader.onerror = () => {
-      setError("Unable to read this image. Please try another one.");
-    };
+      const reader = new FileReader();
 
-    reader.readAsDataURL(file);
+      reader.onloadend = () => {
+        setFormData((prev) => ({
+          ...prev,
+          coverImage: reader.result,
+        }));
+        setCompressing(false);
+      };
+
+      reader.onerror = () => {
+        setError("Unable to read this image. Please try another one.");
+        setCompressing(false);
+      };
+
+      reader.readAsDataURL(compressedFile);
+    } catch {
+      setError("Image compression failed. Please try another image.");
+      setCompressing(false);
+    }
   };
 
   const handleRemoveImage = () => {
@@ -535,6 +545,8 @@ export default function AddExpo() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (compressing) return;
+
     setError("");
     setSuccess("");
 
@@ -567,7 +579,7 @@ export default function AddExpo() {
         setSuccess(data.message || "Expo created successfully!");
         navigate("/admin/showexpo");
       }
-    } catch (err) {
+    } catch {
       setError("Unable to connect to the server. Please check your backend.");
     } finally {
       setLoading(false);
@@ -686,7 +698,6 @@ export default function AddExpo() {
       }}
     >
       <div className="container-fluid px-0">
-        {/* Header Card */}
         <div
           className="card border mb-4"
           style={{
@@ -747,7 +758,6 @@ export default function AddExpo() {
           </div>
         </div>
 
-        {/* Add Expo Form Card */}
         <div
           className="card border"
           style={{
@@ -762,7 +772,6 @@ export default function AddExpo() {
 
             <form onSubmit={handleSubmit}>
               <div className="row g-4">
-                {/* Title */}
                 <div className="col-md-6">
                   <label className="form-label small fw-semibold" style={{ color: textMain }}>
                     Expo Title
@@ -784,7 +793,6 @@ export default function AddExpo() {
                   </div>
                 </div>
 
-                {/* Location with Map Picker Button */}
                 <div className="col-md-6">
                   <label className="form-label small fw-semibold" style={{ color: textMain }}>
                     Location
@@ -828,7 +836,6 @@ export default function AddExpo() {
                   </div>
                 </div>
 
-                {/* Theme with Auto Title-Based Suggestion */}
                 <div className="col-md-4">
                   <div className="d-flex align-items-center justify-content-between gap-1 mb-1">
                     <label className="form-label small fw-semibold mb-0" style={{ color: textMain }}>
@@ -911,7 +918,6 @@ export default function AddExpo() {
                   )}
                 </div>
 
-                {/* Expo Cover Image */}
                 <div className="col-md-8">
                   <label className="form-label small fw-semibold" style={{ color: textMain }}>
                     Expo Cover Image
@@ -932,7 +938,9 @@ export default function AddExpo() {
                   </div>
 
                   <small className="d-block mt-1" style={{ color: textSub }}>
-                    Upload an image for your exhibition. Maximum size: 4MB.
+                    {compressing
+                      ? "Compressing image (~100KB) for fast loading..."
+                      : "Upload an image for your exhibition. Max 4MB (auto-compressed)."}
                   </small>
 
                   {formData.coverImage && (
@@ -962,7 +970,6 @@ export default function AddExpo() {
                   )}
                 </div>
 
-                {/* Start Date */}
                 <div className="col-md-4">
                   <label className="form-label small fw-semibold" style={{ color: textMain }}>
                     Start Date
@@ -984,7 +991,6 @@ export default function AddExpo() {
                   </div>
                 </div>
 
-                {/* End Date */}
                 <div className="col-md-4">
                   <label className="form-label small fw-semibold" style={{ color: textMain }}>
                     End Date
@@ -1006,7 +1012,6 @@ export default function AddExpo() {
                   </div>
                 </div>
 
-                {/* Status */}
                 <div className="col-md-6">
                   <label className="form-label small fw-semibold" style={{ color: textMain }}>
                     Status
@@ -1030,7 +1035,6 @@ export default function AddExpo() {
                   </div>
                 </div>
 
-                {/* Registration Open */}
                 <div className="col-md-6">
                   <label className="form-label small fw-semibold" style={{ color: textMain }}>
                     Registration
@@ -1052,7 +1056,6 @@ export default function AddExpo() {
                   </div>
                 </div>
 
-                {/* Description with Auto Title-Based Suggestion */}
                 <div className="col-12">
                   <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
                     <label className="form-label small fw-semibold mb-0" style={{ color: textMain }}>
@@ -1176,7 +1179,7 @@ export default function AddExpo() {
                 <button
                   type="button"
                   onClick={handleReset}
-                  disabled={loading}
+                  disabled={loading || compressing}
                   onMouseEnter={() => setHoveredKey("reset")}
                   onMouseLeave={() => {
                     setHoveredKey(null);
@@ -1199,7 +1202,7 @@ export default function AddExpo() {
 
                 <button
                   type="submit"
-                  disabled={loading}
+                  disabled={loading || compressing}
                   onMouseEnter={() => setHoveredKey("submit")}
                   onMouseLeave={() => {
                     setHoveredKey(null);
@@ -1217,7 +1220,13 @@ export default function AddExpo() {
                   )}
                 >
                   <CalendarPlus size={16} />
-                  <span>{loading ? "Saving Expo..." : "Save Expo"}</span>
+                  <span>
+                    {compressing
+                      ? "Compressing Image..."
+                      : loading
+                      ? "Saving Expo..."
+                      : "Save Expo"}
+                  </span>
                 </button>
               </div>
             </form>
@@ -1225,7 +1234,6 @@ export default function AddExpo() {
         </div>
       </div>
 
-      {/* Interactive Map Picker Modal */}
       {showMapModal && (
         <div
           className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
@@ -1244,7 +1252,6 @@ export default function AddExpo() {
               overflow: "hidden",
             }}
           >
-            {/* Modal Header */}
             <div
               className="card-header d-flex align-items-center justify-content-between py-3 px-4"
               style={{
@@ -1271,9 +1278,7 @@ export default function AddExpo() {
               </button>
             </div>
 
-            {/* Modal Body */}
             <div className="card-body p-3 p-md-4">
-              {/* Quick Pakistan Venues */}
               <div className="d-flex flex-wrap gap-1 mb-3">
                 {QUICK_PK_SPOTS.map((spot) => (
                   <button
@@ -1296,7 +1301,6 @@ export default function AddExpo() {
                 ))}
               </div>
 
-              {/* Search Bar inside Map */}
               <form onSubmit={handleMapSearch} className="mb-3">
                 <div className="input-group input-group-sm">
                   <span className="input-group-text" style={mintAddonStyle}>
@@ -1327,7 +1331,6 @@ export default function AddExpo() {
 
               {mapError && <div className="alert alert-warning py-1 px-2 small mb-2">{mapError}</div>}
 
-              {/* Map Canvas */}
               <div
                 ref={mapContainerRef}
                 style={{
@@ -1339,7 +1342,6 @@ export default function AddExpo() {
                 }}
               />
 
-              {/* Selected Address Preview */}
               <div
                 className="mt-3 p-2 px-3 rounded-3 small"
                 style={{
@@ -1357,7 +1359,6 @@ export default function AddExpo() {
               </div>
             </div>
 
-            {/* Modal Footer */}
             <div
               className="card-footer d-flex justify-content-end gap-2 py-3 px-4"
               style={{

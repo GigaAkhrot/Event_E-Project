@@ -24,7 +24,8 @@ router.post("/", async (req, res) => {
 // GET ALL EXPOS
 router.get("/", async (req, res) => {
   try {
-    const expos = await Expo.find().sort({ createdAt: -1 });
+    // '-image' lagane se heavy Base64 image data nahi aayega, baaqi sara data foran load hoga
+    const expos = await Expo.find().select("-image").sort({ createdAt: -1 });
 
     res.status(200).json({
       success: true,
@@ -37,7 +38,6 @@ router.get("/", async (req, res) => {
     });
   }
 });
-
 // GET SINGLE EXPO
 router.get("/:id", async (req, res) => {
   try {
