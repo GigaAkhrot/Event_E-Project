@@ -1,5 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
+import AlertProvider from "./AlertContext";
+
 import Adminlayout from "./assets/admin/Adminlayout";
 import AdminDashboard from "./assets/admin/AdminContext";
 import Layout from "./layouts/layout";
@@ -22,6 +24,7 @@ import EditExpo from "./assets/admin/EditExpo";
 
 function App() {
   return (
+    <AlertProvider>
     <BrowserRouter>
       <Routes>
 
@@ -54,6 +57,7 @@ function App() {
 
       </Routes>
     </BrowserRouter>
+    </AlertProvider>
   );
 }
 
