@@ -6,7 +6,7 @@ const Expo = require("../models/Auth/expo");
 const { verifyToken, checkRole } = require("./authMiddleware");
 
 // 1. ADMIN: Single booth create karein (Floor plan editor)
-router.post("/create", verifyToken, checkRole(["admin"]), async (req, res) => {
+router.post("/", verifyToken, checkRole(["admin"]), async (req, res) => {
   try {
     const { expoId, boothNumber, zone, size, price, coordinates, status } = req.body;
 
@@ -186,7 +186,7 @@ router.delete("/:boothId", verifyToken, checkRole(["admin"]), async (req, res) =
 // ==========================================
 
 // 1. EXHIBITOR: Apne reserved/booked booths ki list aur full details dekhein
-router.get("/my-booths", verifyToken, checkRole(["exhibitor"]), async (req, res) => {
+router.get("/", verifyToken, checkRole(["exhibitor"]), async (req, res) => {
   try {
     const myBooths = await Booth.find({ exhibitorId: req.user.id })
       .populate("expoId", "title location startDate endDate status")
@@ -199,7 +199,7 @@ router.get("/my-booths", verifyToken, checkRole(["exhibitor"]), async (req, res)
 });
 
 // 2. EXHIBITOR: Kisi ek booth ki complete details (products, staff, images) load karein
-router.get("/single/:boothId", async (req, res) => {
+router.get("/:boothId", async (req, res) => {
   try {
     const { boothId } = req.params;
     if (!mongoose.Types.ObjectId.isValid(boothId)) {
@@ -221,7 +221,7 @@ router.get("/single/:boothId", async (req, res) => {
 });
 
 // 3. EXHIBITOR: Available booth select aur reserve karein
-router.post("/reserve/:boothId", verifyToken, checkRole(["exhibitor"]), async (req, res) => {
+router.post("/:boothId", verifyToken, checkRole(["exhibitor"]), async (req, res) => {
   try {
     const { boothId } = req.params;
     if (!mongoose.Types.ObjectId.isValid(boothId)) {
@@ -264,7 +264,7 @@ router.post("/reserve/:boothId", verifyToken, checkRole(["exhibitor"]), async (r
 });
 
 // 4. EXHIBITOR: Apne reserved booth ki details, products/services aur staff update karein
-router.put("/details/:boothId", verifyToken, checkRole(["exhibitor"]), async (req, res) => {
+router.put("/:boothId", verifyToken, checkRole(["exhibitor"]), async (req, res) => {
   try {
     const { boothId } = req.params;
     if (!mongoose.Types.ObjectId.isValid(boothId)) {

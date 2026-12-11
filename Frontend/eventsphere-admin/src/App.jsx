@@ -21,6 +21,9 @@ import PageEditor from "./assets/admin/PageEditor";
 import Addexpo from "./assets/admin/AddExpo";
 import ShowExpo from "./assets/admin/ShowExpo";
 import EditExpo from "./assets/admin/EditExpo";
+import ShowBooths from "./assets/admin/ShowBooths";
+import AddBooth from "./assets/admin/AddBooth";
+import EditBooth from "./assets/admin/EditBooth";
 
 function App() {
   return (
@@ -53,6 +56,14 @@ function App() {
           <Route path="addexpo" element={<Addexpo />} />
           <Route path="showexpo" element={<ShowExpo />} />
           <Route path="editexpo/:id" element={<EditExpo />} />
+
+
+          <Route path="/admin/showbooths" element={<ShowBooths />} />
+        <Route path="/admin/addbooth" element={<AddBooth/>} />
+        <Route path="/admin/editbooth/:boothId" element={<EditBooth />} />
+
+        {/* Optional default redirect */}
+        {/* <Route path="*" element={<Navigate to="/admin/showbooths" replace />} /> */}
         </Route>
 
       </Routes>
