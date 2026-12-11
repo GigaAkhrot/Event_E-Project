@@ -17,6 +17,7 @@ import ShowUser from "./assets/admin/ShowUser";
 import EditUser from "./assets/admin/EditUser";
 import UpdateProfile from "./assets/admin/UpdateProfile";
 import PageEditor from "./assets/admin/PageEditor";
+import BookBooths from "./assets/admin/pages/EXHIBITOR/BookBooths";
 
 import Addexpo from "./assets/admin/AddExpo";
 import ShowExpo from "./assets/admin/ShowExpo";
@@ -52,6 +53,8 @@ function App() {
           <Route path="edituser/:id" element={<EditUser />} />
           <Route path="update-profile" element={<UpdateProfile />} />
           <Route path="page-editor" element={<PageEditor />} />
+
+          <Route path="bookbooths" element={<BookBooths />} />
 
           <Route path="addexpo" element={<Addexpo />} />
           <Route path="showexpo" element={<ShowExpo />} />

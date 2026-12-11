@@ -248,9 +248,9 @@ function Reveal({ children, from = "up", delay = 0 }) {
 
 /* ---------- INDUSTRY IMAGE GALLERY ---------- */
 
-
-function IndustryGallery({ industry, isActive, onActivate }) {
+function IndustryGallery({ industry }) {
   const [currentImage, setCurrentImage] = useState(0);
+  const [paused, setPaused] = useState(false);
 
   const images = [
     industry.image,
@@ -260,8 +260,14 @@ function IndustryGallery({ industry, isActive, onActivate }) {
   const hasMultipleImages =
     images.length > 1 && images[0] !== images[1];
 
+    console.log(industry.name, {
+  image: industry.image,
+  hoverImage: industry.hoverImage,
+  hasMultipleImages,
+});
+
   useEffect(() => {
-    if (isActive || !hasMultipleImages) return;
+    if (paused || !hasMultipleImages) return;
 
     const interval = setInterval(() => {
       setCurrentImage((previous) =>
@@ -270,7 +276,7 @@ function IndustryGallery({ industry, isActive, onActivate }) {
     }, 3500);
 
     return () => clearInterval(interval);
-  }, [isActive, hasMultipleImages, images.length]);
+  }, [paused, hasMultipleImages, images.length]);
 
   const showPrevious = (event) => {
     event.preventDefault();
@@ -293,8 +299,8 @@ function IndustryGallery({ industry, isActive, onActivate }) {
   return (
     <div
       className="industry-gallery"
-      onMouseEnter={onActivate}
-      onFocus={onActivate}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
     >
       <Link to="/events" className="industry-image-wrap">
         <img
@@ -347,12 +353,10 @@ function IndustryGallery({ industry, isActive, onActivate }) {
   );
 }
 
-
 /* ---------- ABOUT PAGE ---------- */
 
 function About() {
   const [content, setContent] = useState(defaultContent);
-  const [activeIndustry, setActiveIndustry] = useState(0);
 
 
 const [activeSlide, setActiveSlide] = useState(0);
@@ -544,58 +548,47 @@ useEffect(() => {
         </div>
       </section>
 
-      
-{/* EXPLORE BY INDUSTRY */}
-<section className="about-industries">
-  <Reveal from="left">
-    <p className="section-eyebrow">{content.industryEyebrow}</p>
-    <h2 className="section-title">{content.industryTitle}</h2>
-    <p className="about-section-text">
-      {content.industryDescription}
-    </p>
-  </Reveal>
+      {/* EXPLORE BY INDUSTRY */}
+      <section className="about-industries">
+        <Reveal from="left">
+          <p className="section-eyebrow">{content.industryEyebrow}</p>
+          <h2 className="section-title">{content.industryTitle}</h2>
+          <p className="about-section-text">
+            {content.industryDescription}
+          </p>
+        </Reveal>
 
-  <div className="industry-list">
-    {industries.map((industry, index) => (
-  <div
-    key={industry.name}
-    className={`industry-item ${
-      activeIndustry === index ? "industry-expanded" : ""
-    }`}
-  >
-    <Reveal from="up" delay={index * 100}>
-      <div
-        className={`industry-row ${
-          activeIndustry === index ? "industry-active" : ""
-        }`}
-        onMouseEnter={() => setActiveIndustry(index)}
-      >
-          <IndustryGallery
-            industry={industry}
-            isActive={activeIndustry === index}
-            onActivate={() => setActiveIndustry(index)}
-          />
+        <div className="industry-list">
+          {industries.map((industry, index) => (
+            <Reveal
+              key={industry.name}
+              from={index % 2 === 0 ? "left" : "right"}
+              delay={100}
+            >
+              <div
+                className={`industry-row ${
+                  index % 2 !== 0 ? "industry-reverse" : ""
+                }`}
+              >
+                <IndustryGallery industry={industry} />
 
-          <div className="industry-info">
-            <p className="industry-number">
-              {String(index + 1).padStart(2, "0")}
-            </p>
+                <div className="industry-info">
+                  <p className="industry-number">
+                    {String(index + 1).padStart(2, "0")}
+                  </p>
 
-            <h3>{industry.name}</h3>
+                  <h3>{industry.name}</h3>
+                  <p>{industry.description}</p>
 
-            <p>{industry.description}</p>
-
-            <Link to="/events" className="industry-link">
-              Explore exhibitions <span>→</span>
-            </Link>
-          </div>
+                  <Link to="/events" className="industry-link">
+                    Explore exhibitions <span>→</span>
+                  </Link>
+                </div>
+              </div>
+            </Reveal>
+          ))}
         </div>
-          </Reveal>
-  </div>
-))}
-  </div>
-</section>
-
+      </section>
 
       {/* HOW IT WORKS */}
       <section className="about-how">

@@ -109,6 +109,13 @@ export default function Adminsidebar() {
       end: false,
       icon: FileEdit,
     },
+    {
+    key: "bookbooths",
+    label: "Book Booths",
+    to: "/admin/bookbooths",
+    end: false,
+    icon: Grid,
+    },
   ];
 
   const surfaceBg = isDark ? "#0f172a" : "#ffffff";

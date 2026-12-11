@@ -1,4 +1,3 @@
-
 require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
@@ -8,19 +7,16 @@ const registerRoutes = require("./routes/register");
 const expoRoutes = require("./routes/expo");
 const loginRoutes = require("./routes/login");
 const pageContentRoutes = require("./routes/pageContent");
-<<<<<<< Updated upstream
 const boothRoutes = require('./routes/boothRoutes');
 const exhibitorApplicationRoutes = require("./routes/exhibitorApplicationRoutes");
 const scheduleRoutes = require("./routes/scheduleRoutes");
-=======
-const boothRoutes = require("./routes/boothRoutes");
+
 const feedbackRoutes = require("./routes/feedback");
 
 // NEW ROUTES
 const companyProfileRoutes = require("./routes/companyProfile");
 const documentsRoutes = require("./routes/documents");
 
->>>>>>> Stashed changes
 const app = express();
 
 app.use(cors());
@@ -29,7 +25,7 @@ app.use(express.json({ limit: "10mb" }));
 const AUTH_CONFIG = {
   CLIENT_URL: "http://localhost:5731",
   CLIENT_URL: "http://localhost:5173",
-  SMTP_HOST: "smtp.gmail.com",
+  SMTP_HOST: "https://gmail.com",
   SMTP_PORT: 587,
   SMTP_USER: process.env.SMTP_USER,
   SMTP_PASS: process.env.SMTP_PASS,
@@ -60,14 +56,12 @@ app.use("/documents", documentsRoutes);
 
 app.use("/expos", expoRoutes);
 app.use("/pages", pageContentRoutes);
-<<<<<<< Updated upstream
+
 app.use('/booth', boothRoutes);
 app.use("/schedule", scheduleRoutes);
 app.use("/exhibitor-applications", exhibitorApplicationRoutes);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
-=======
-app.use("/booth", boothRoutes);
 
 // LOGIN ROUTE — keep after specific routes
 app.use("/", loginRoutes);
@@ -75,7 +69,7 @@ app.use("/", loginRoutes);
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ limit: "10mb", extended: true }));
 
->>>>>>> Stashed changes
+
 module.exports = { app, AUTH_CONFIG };
 
 const passwordResetRoutes = require("./routes/passwordReset");
