@@ -1,4 +1,4 @@
-
+import { useAlert } from "../AlertContext";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -8,6 +8,8 @@ const API_URL = "http://localhost:5000";
 
 function AuthModal({ onClose, initialMode = "login" }) {
   const navigate = useNavigate();
+
+  const { showAlert } = useAlert();
 
   const [mode, setMode] = useState(initialMode);
   const [showPassword, setShowPassword] = useState(false);
@@ -19,29 +21,48 @@ function AuthModal({ onClose, initialMode = "login" }) {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [hasError, setHasError] = useState(false);
+
+  const clearAuthError = () => {
+    setHasError(false);
+    setMessage("");
+  };
 
   const isLogin = mode === "login";
   const isForgot = mode === "forgot";
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setMessage("");
+    clearAuthError();
+
+    const form = e.currentTarget;
+
+    if (!form.checkValidity()) {
+      const invalidField = form.querySelector(":invalid");
+
+      setMessage(
+        invalidField?.validationMessage || "Please check your details.",
+      );
+
+      setHasError(true);
+      return;
+    }
 
     if (isForgot) {
       try {
         setLoading(true);
 
-        const response = await axios.post(
-          `${API_URL}/forgot-password`,
-          { email }
-        );
+        const response = await axios.post(`${API_URL}/forgot-password`, {
+          email,
+        });
 
         setMessage(response.data.message);
       } catch (error) {
         setMessage(
           error.response?.data?.message ||
-          "Could not send reset email. Please try again."
+            "Could not send reset email. Please try again.",
         );
+        setHasError(true);
       } finally {
         setLoading(false);
       }
@@ -51,6 +72,7 @@ function AuthModal({ onClose, initialMode = "login" }) {
 
     if (!isLogin && password !== confirmPassword) {
       setMessage("Passwords do not match.");
+      setHasError(true);
       return;
     }
 
@@ -79,7 +101,12 @@ function AuthModal({ onClose, initialMode = "login" }) {
       localStorage.setItem("user", JSON.stringify(user));
       window.dispatchEvent(new Event("storage"));
 
-      alert(isLogin ? "Login successful!" : "Account created successfully!");
+      showAlert(
+        isLogin
+          ? "Welcome back! You're logged in."
+          : "Your account has been created successfully!",
+        "success",
+      );
 
       onClose();
 
@@ -89,8 +116,9 @@ function AuthModal({ onClose, initialMode = "login" }) {
     } catch (error) {
       setMessage(
         error.response?.data?.message ||
-        "Something went wrong. Please try again."
+          "Something went wrong. Please try again.",
       );
+      setHasError(true);
     } finally {
       setLoading(false);
     }
@@ -99,7 +127,7 @@ function AuthModal({ onClose, initialMode = "login" }) {
   return (
     <div className="auth-overlay" onClick={onClose}>
       <div
-        className={`auth-modal auth-${mode}`}
+        className={`auth-modal auth-${mode} ${hasError ? "auth-error" : ""}`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="auth-bubbles">
@@ -139,7 +167,7 @@ function AuthModal({ onClose, initialMode = "login" }) {
                   : "Create your account and discover what's next."}
             </p>
 
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit} noValidate>
               {!isLogin && !isForgot && (
                 <>
                   <label>
@@ -241,11 +269,7 @@ function AuthModal({ onClose, initialMode = "login" }) {
                 </p>
               )}
 
-              <button
-                type="submit"
-                className="auth-submit"
-                disabled={loading}
-              >
+              <button type="submit" className="auth-submit" disabled={loading}>
                 {loading
                   ? "Please wait..."
                   : isForgot

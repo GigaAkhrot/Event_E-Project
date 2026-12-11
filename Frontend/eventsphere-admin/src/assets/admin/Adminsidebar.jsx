@@ -5,6 +5,9 @@ import {
   LayoutDashboard,
   UserPlus,
   CalendarPlus,
+  Grid,
+  PlusSquare,
+  FileEdit,
   LogOut,
   Menu,
   X,
@@ -85,14 +88,27 @@ export default function Adminsidebar() {
       end: false,
       icon: CalendarPlus,
     },
-  {
+    {
+      key: "showbooths",
+      label: "Booths (2D Map)",
+      to: "/admin/showbooths",
+      end: false,
+      icon: Grid,
+    },
+    {
+      key: "addbooth",
+      label: "Add Booth",
+      to: "/admin/addbooth",
+      end: false,
+      icon: PlusSquare,
+    },
+    {
       key: "pageeditor",
       label: "Page Editor",
       to: "/admin/page-editor",
       end: false,
-      icon: CalendarPlus,
-  }
-    
+      icon: FileEdit,
+    },
   ];
 
   const surfaceBg = isDark ? "#0f172a" : "#ffffff";
