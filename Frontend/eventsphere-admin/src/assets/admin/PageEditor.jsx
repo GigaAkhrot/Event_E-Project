@@ -1,4 +1,4 @@
-
+import { useAlert } from "../../AlertContext";
 import { useEffect, useState } from "react";
 import { Save, ImagePlus, RotateCcw } from "lucide-react";
 import { useThemeMode } from "./Adminsidebar";
@@ -294,12 +294,12 @@ function ContentFields({ data, path = [], onChange, isDark }) {
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      alert("Please choose an image file.");
+     showAlert("Please choose an image file.", "error");
       return;
     }
 
     if (file.size > 2 * 1024 * 1024) {
-      alert("Please choose an image smaller than 2 MB.");
+      showAlert("Please choose an image smaller than 2 MB.", "warning");
       event.target.value = "";
       return;
     }
@@ -308,7 +308,7 @@ function ContentFields({ data, path = [], onChange, isDark }) {
       const base64 = await readImage(file);
       changeValue(base64);
     } catch (error) {
-      alert("Could not read this image.");
+      showAlert("Could not read this image.", "error");
     }
   };
 

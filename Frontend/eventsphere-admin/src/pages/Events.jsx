@@ -1,16 +1,13 @@
-
 import { useEffect, useState } from "react";
 import axios from "axios";
-import {
-  Search,
-  MapPin,
-  CalendarDays,
-} from "lucide-react";
+import { Search, MapPin, CalendarDays } from "lucide-react";
 import "./pages.css";
+import { useAlert } from "../AlertContext";
 
 const API_URL = "http://localhost:5000";
 
 function Events() {
+  const { showAlert } = useAlert();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -28,7 +25,7 @@ function Events() {
         const response = await axios.get(`${API_URL}/expos`);
 
         const publicEvents = (response.data.expos || []).filter(
-          (event) => event.status !== "Draft"
+          (event) => event.status !== "Draft",
         );
 
         setEvents(publicEvents);
@@ -53,17 +50,17 @@ function Events() {
     });
   };
 
-  // Get categories from Expo themes
+  // GET categories
   const categories = [
     "All Categories",
     ...new Set(
       events
         .map((event) => event.theme)
-        .filter((theme) => theme && theme.trim() !== "")
+        .filter((theme) => theme && theme.trim() !== ""),
     ),
   ];
 
-  // Filter and sort exhibitions
+  // Filter exhibitions
   const filteredEvents = events
     .filter((event) => {
       const matchesSearch =
@@ -88,18 +85,17 @@ function Events() {
       return 0;
     });
 
-  // Save or unsave exhibitions
+  // Heart/fav
   const toggleSaved = (id) => {
     setSaved((previous) =>
       previous.includes(id)
         ? previous.filter((item) => item !== id)
-        : [...previous, id]
+        : [...previous, id],
     );
   };
 
   return (
     <main className="events-page">
-
       {/* Hero Section */}
       <section className="events-hero">
         <p className="events-eyebrow">THE EVENTSPHERE EXPERIENCE</p>
@@ -110,8 +106,8 @@ function Events() {
         </h1>
 
         <p>
-          Discover exhibitions, explore new ideas and find
-          experiences worth stepping into.
+          Discover exhibitions, explore new ideas and find experiences worth
+          stepping into.
         </p>
 
         <div className="events-hero-bottom">
@@ -123,7 +119,6 @@ function Events() {
 
       {/* Exhibitions Section */}
       <section className="events-section">
-
         <div className="events-heading">
           <div>
             <p>EXPLORE WHAT'S NEXT</p>
@@ -137,7 +132,6 @@ function Events() {
 
         {/* Search and Filters */}
         <div className="events-toolbar">
-
           <div className="events-search">
             <Search size={18} />
 
@@ -160,15 +154,11 @@ function Events() {
             ))}
           </select>
 
-          <select
-            value={sort}
-            onChange={(e) => setSort(e.target.value)}
-          >
+          <select value={sort} onChange={(e) => setSort(e.target.value)}>
             <option value="default">Default order</option>
             <option value="az">Name: A - Z</option>
             <option value="za">Name: Z - A</option>
           </select>
-
         </div>
 
         {/* Status Tabs */}
@@ -210,7 +200,9 @@ function Events() {
         )}
 
         {/* No Filter Results */}
-        {!loading && !error && events.length > 0 &&
+        {!loading &&
+          !error &&
+          events.length > 0 &&
           filteredEvents.length === 0 && (
             <div className="events-empty">
               <h3>No exhibitions found.</h3>
@@ -221,24 +213,20 @@ function Events() {
         {/* Exhibition Cards */}
         {!loading && !error && filteredEvents.length > 0 && (
           <div className="events-grid">
-
             {filteredEvents.map((event) => (
               <article className="event-card" key={event._id}>
-
                 <div className="event-image">
-
                   {event.coverImage ? (
-                    <img
-                      src={event.coverImage}
-                      alt={event.title}
-                    />
+                    <img src={event.coverImage} alt={event.title} />
                   ) : (
                     <div className="event-image-placeholder">
                       <span>EVENTSPHERE</span>
                     </div>
                   )}
 
-                  <span className={`event-status ${event.status?.toLowerCase()}`}>
+                  <span
+                    className={`event-status ${event.status?.toLowerCase()}`}
+                  >
                     {event.status}
                   </span>
 
@@ -249,14 +237,10 @@ function Events() {
                   >
                     {saved.includes(event._id) ? "♥" : "♡"}
                   </button>
-
                 </div>
 
                 <div className="event-card-content">
-
-                  <p className="event-theme">
-                    {event.theme || "EXHIBITION"}
-                  </p>
+                  <p className="event-theme">{event.theme || "EXHIBITION"}</p>
 
                   <h3>{event.title}</h3>
 
@@ -273,14 +257,15 @@ function Events() {
 
                     <p>
                       <CalendarDays size={15} />
-                      {formatDate(event.startDate)} - {formatDate(event.endDate)}
+                      {formatDate(event.startDate)} -{" "}
+                      {formatDate(event.endDate)}
                     </p>
                   </div>
 
                   <button
                     className="event-details-button"
                     onClick={() =>
-                      alert("Exhibition details page coming soon!")
+                      showAlert("Exhibition details page coming soon!", "info")
                     }
                   >
                     Explore Exhibition <span>↗</span>
@@ -303,14 +288,11 @@ function Events() {
                       ●
                     </span>
                   </div>
-
                 </div>
               </article>
             ))}
-
           </div>
         )}
-
       </section>
     </main>
   );
