@@ -462,3 +462,45 @@
   color: #eee5ff;
 }
 
+
+/* ================= AUTH ERROR STATE ================= */
+
+.auth-modal.auth-error {
+  --auth-glow: #ff536b;
+
+  border: 1px solid #ff536b !important;
+  outline: 1px solid rgba(255, 83, 107, 0.25);
+
+  box-shadow:
+    0 0 18px rgba(255, 83, 107, 0.5),
+    0 0 45px rgba(255, 55, 85, 0.3) !important;
+
+  animation: authErrorShake 0.45s ease;
+}
+
+.auth-modal.auth-error .auth-panel {
+  border-color: rgba(255, 83, 107, 0.4);
+}
+
+.auth-modal.auth-error .auth-message {
+  display: block;
+  margin: 12px 0;
+  padding: 11px 13px;
+
+  color: #ff9baa !important;
+  background: rgba(255, 55, 85, 0.1) !important;
+
+  border: 1px solid rgba(255, 83, 107, 0.4);
+  border-radius: 8px;
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@keyframes authErrorShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+

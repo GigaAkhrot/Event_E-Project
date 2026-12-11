@@ -1,5 +1,3 @@
-
-/* lets the glow colour fade smoothly */
 @property --glow {
   syntax: "<color>";
   inherits: true;
