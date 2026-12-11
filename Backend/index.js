@@ -7,6 +7,8 @@ const expoRoutes = require("./routes/expo");
 const loginRoutes = require("./routes/login");
 const pageContentRoutes = require("./routes/pageContent");
 const boothRoutes = require('./routes/boothRoutes');
+const exhibitorApplicationRoutes = require("./routes/exhibitorApplicationRoutes");
+const scheduleRoutes = require("./routes/scheduleRoutes");
 const app = express();
 
 app.use(cors());
@@ -40,6 +42,8 @@ app.use("/", loginRoutes);
 app.use("/expos", expoRoutes);
 app.use("/pages", pageContentRoutes);
 app.use('/booth', boothRoutes);
+app.use("/schedule", scheduleRoutes);
+app.use("/exhibitor-applications", exhibitorApplicationRoutes);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
 module.exports = { app, AUTH_CONFIG };

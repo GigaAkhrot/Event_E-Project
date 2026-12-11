@@ -42,7 +42,7 @@ router.post("/", verifyToken, checkRole(["admin"]), async (req, res) => {
 });
 
 // 2. ADMIN: Ek sath multiple booths create karein (Fast floor plan setup)
-router.post("/bulk-create", verifyToken, checkRole(["admin"]), async (req, res) => {
+router.post("/", verifyToken, checkRole(["admin"]), async (req, res) => {
   try {
     const { expoId, booths } = req.body;
 
@@ -297,7 +297,7 @@ router.put("/:boothId", verifyToken, checkRole(["exhibitor"]), async (req, res) 
 });
 
 // 5. EXHIBITOR: Apni reservation cancel karein (Booth wapas available ho jayega)
-router.delete("/cancel/:boothId", verifyToken, checkRole(["exhibitor"]), async (req, res) => {
+router.delete("/:boothId", verifyToken, checkRole(["exhibitor"]), async (req, res) => {
   try {
     const { boothId } = req.params;
     if (!mongoose.Types.ObjectId.isValid(boothId)) {
