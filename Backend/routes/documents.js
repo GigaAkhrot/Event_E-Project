@@ -6,7 +6,7 @@ const CompanyProfile = require("../models/CompanyProfile");
 const router = express.Router();
 
 const JWT_SECRET =
-  process.env.JWT_SECRET || "change_this_secret_in_env";
+  process.env.JWT_SECRET || "change-this-secret-in-env";
 
 // CHECK EXHIBITOR LOGIN
 function verifyToken(req, res, next) {
