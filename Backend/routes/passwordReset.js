@@ -24,7 +24,7 @@ function createTransporter(config) {
 }
 
 // POST /api/forgot-password
-router.post("/forgot-password", async (req, res) => {
+router.post("/", async (req, res) => {
   try {
     const { email } = req.body;
     const config = getAuthConfig();
