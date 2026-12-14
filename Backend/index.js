@@ -16,7 +16,8 @@ const feedbackRoutes = require("./routes/feedback");
 // NEW ROUTES
 const companyProfileRoutes = require("./routes/companyProfile");
 const documentsRoutes = require("./routes/documents");
-
+const messageRoutes = require("./routes/messageRoutes");
+const googleAuthRoutes = require("./routes/googleAuth");
 const app = express();
 
 app.use(cors());
@@ -56,10 +57,12 @@ app.use("/documents", documentsRoutes);
 
 app.use("/expos", expoRoutes);
 app.use("/pages", pageContentRoutes);
-
+app.use("/messages", messageRoutes);
 app.use('/booth', boothRoutes);
 app.use("/schedule", scheduleRoutes);
 app.use("/exhibitor-applications", exhibitorApplicationRoutes);
+app.use("/messages", messageRoutes);
+app.use("/auth", googleAuthRoutes);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
