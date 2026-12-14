@@ -1,4 +1,3 @@
-
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const CompanyProfile = require("../models/CompanyProfile");
@@ -32,8 +31,8 @@ function verifyToken(req, res, next) {
 
     req.user = decoded;
     next();
-
   } catch (error) {
+    console.log("VERIFY ERROR:", error.name, error.message);
     return res.status(401).json({
       success: false,
       message: "Invalid or expired token"
@@ -108,7 +107,6 @@ router.post("/", verifyToken, async (req, res) => {
       message: "Document uploaded successfully",
       document: profile.documents[profile.documents.length - 1]
     });
-
   } catch (error) {
     res.status(400).json({
       success: false,
@@ -135,7 +133,6 @@ router.get("/", verifyToken, async (req, res) => {
       success: true,
       documents: profile.documents
     });
-
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -174,7 +171,6 @@ router.delete("/:documentId", verifyToken, async (req, res) => {
       success: true,
       message: "Document deleted successfully"
     });
-
   } catch (error) {
     res.status(500).json({
       success: false,
