@@ -1,6 +1,6 @@
+
 import { useEffect, useMemo, useState } from "react";
 import { Grid, LayoutList, RefreshCw, CheckCircle, X } from "lucide-react";
-import "./BookBooths.css";
 
 const EXPOS_API = "http://localhost:5000/expos";
 const BOOTHS_API = "http://localhost:5000/booth";
@@ -31,6 +31,7 @@ export default function BookBooths() {
         const data = await response.json();
         const list = Array.isArray(data) ? data : data.expos || data.data || [];
         setExpos(list);
+
         if (list.length > 0) {
           setSelectedExpoId(list[0]._id);
         }
@@ -40,20 +41,24 @@ export default function BookBooths() {
         setLoading(false);
       }
     };
+
     loadExpos();
   }, []);
 
   const fetchBooths = async (expoId) => {
     if (!expoId) return;
+
     try {
       setError("");
       const response = await fetch(`${BOOTHS_API}/expo/${expoId}`);
       const data = await response.json();
+
       if (!response.ok) {
         setError(data.message || "Unable to load booths.");
         setBooths([]);
         return;
       }
+
       setBooths(data.booths || []);
       setSelectedBooth(null);
       setShowBookingForm(false);
@@ -70,13 +75,16 @@ export default function BookBooths() {
     const map = new Map();
     let maxRow = 2;
     let maxCol = 3;
+
     booths.forEach((booth) => {
       const row = Number(booth.coordinates?.row ?? 0);
       const col = Number(booth.coordinates?.col ?? 0);
+
       map.set(`${row}-${col}`, booth);
       maxRow = Math.max(maxRow, row + 1);
       maxCol = Math.max(maxCol, col + 1);
     });
+
     return {
       rowsCount: Math.min(Math.max(maxRow, 3), 10),
       colsCount: Math.min(Math.max(maxCol, 4), 8),
@@ -92,12 +100,14 @@ export default function BookBooths() {
     setSuccessMsg("");
 
     const token = localStorage.getItem("token");
+
     if (!token) {
       setError("Please log in as an exhibitor first.");
       return;
     }
 
     setSubmitting(true);
+
     try {
       const response = await fetch(APPLICATIONS_API, {
         method: "POST",
@@ -123,9 +133,16 @@ export default function BookBooths() {
         return;
       }
 
-      setSuccessMsg(data.message || "Exhibitor application submitted successfully!");
+      setSuccessMsg(
+        data.message || "Exhibitor application submitted successfully!"
+      );
+
       setShowBookingForm(false);
-      setFormData({ companyName: "", businessCategory: "", description: "" });
+      setFormData({
+        companyName: "",
+        businessCategory: "",
+        description: "",
+      });
     } catch {
       setError("Network error while submitting application.");
     } finally {
@@ -141,6 +158,7 @@ export default function BookBooths() {
           <h1>Find Your Space.</h1>
           <p>Explore exhibition floor plans and reserve your booth.</p>
         </div>
+
         <select
           value={selectedExpoId}
           onChange={(event) => {
@@ -169,6 +187,7 @@ export default function BookBooths() {
           >
             <Grid size={16} /> Floor Plan
           </button>
+
           <button
             type="button"
             onClick={() => setViewMode("list")}
@@ -177,6 +196,7 @@ export default function BookBooths() {
             <LayoutList size={16} /> List
           </button>
         </div>
+
         <button type="button" onClick={() => fetchBooths(selectedExpoId)}>
           <RefreshCw size={16} /> Refresh
         </button>
@@ -194,6 +214,7 @@ export default function BookBooths() {
           {Array.from({ length: rowsCount }).map((_, row) =>
             Array.from({ length: colsCount }).map((__, col) => {
               const booth = boothMap.get(`${row}-${col}`);
+
               if (!booth) {
                 return (
                   <div key={`${row}-${col}`} className="booking-empty-space">
@@ -201,6 +222,7 @@ export default function BookBooths() {
                   </div>
                 );
               }
+
               return (
                 <button
                   type="button"
@@ -287,7 +309,10 @@ export default function BookBooths() {
                 required
                 value={formData.businessCategory}
                 onChange={(e) =>
-                  setFormData({ ...formData, businessCategory: e.target.value })
+                  setFormData({
+                    ...formData,
+                    businessCategory: e.target.value,
+                  })
                 }
               />
 

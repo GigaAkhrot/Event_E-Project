@@ -1,6 +1,7 @@
-<<<<<<< HEAD
+
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-/*NOT ADMIN*/
+
+/* NOT ADMIN */
 import AlertProvider from "./AlertContext";
 import Layout from "./layouts/layout";
 
@@ -9,7 +10,8 @@ import About from "./pages/About";
 import Events from "./pages/Events";
 import Login from "./pages/Login";
 import ResetPassword from "./pages/ResetPassword";
-/*ADMIN Routes below*/
+
+/* ADMIN */
 import Adminlayout from "./assets/admin/Adminlayout";
 import AdminDashboard from "./assets/admin/AdminContext";
 import RegisterUser from "./assets/admin/RegisterUser";
@@ -17,7 +19,7 @@ import ShowUser from "./assets/admin/ShowUser";
 import EditUser from "./assets/admin/EditUser";
 import UpdateProfile from "./assets/admin/UpdateProfile";
 import PageEditor from "./assets/admin/PageEditor";
-import BookBooths from "./assets/admin/pages/EXHIBITOR/BookBooths";
+
 import Addexpo from "./assets/admin/AddExpo";
 import ShowExpo from "./assets/admin/ShowExpo";
 import EditExpo from "./assets/admin/EditExpo";
@@ -30,60 +32,69 @@ import AddSession from "./assets/admin/AddSession";
 import UpdateSession from "./assets/admin/UpdateSession";
 import ShowCompanies from "./assets/admin/ShowCompanies";
 
+/* EXHIBITOR */
+import ExhibitorLayout from "./assets/admin/ExhibitorLayout";
+import ExhibitorDashboard from "./assets/admin/pages/exhibitor/Dashboard";
+import CompanyProfile from "./assets/admin/pages/exhibitor/CompanyProfile";
+import ExhibitorBookBooths from "./assets/admin/pages/exhibitor/BookBooths";
+import MyBookings from "./assets/admin/pages/exhibitor/MyBookings";
+
 function App() {
   return (
     <AlertProvider>
-    <BrowserRouter>
-      <Routes>
+      <BrowserRouter>
+        <Routes>
 
-        {/* Public*/}
-        <Route element={<Layout />}>
-          <Route index element={<Home />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/events" element={<Events />} />
-        </Route>
-        {/* Login & RP*/}
-        <Route path="/login" element={<Login />} />
-        <Route path="/reset-password/:token" element={<ResetPassword />} />
+          {/* PUBLIC PAGES */}
+          <Route element={<Layout />}>
+            <Route index element={<Home />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/events" element={<Events />} />
+          </Route>
 
-        {/* Admin */}
-        <Route path="/admin" element={<Adminlayout />}>
-          <Route index element={<AdminDashboard />} />
-          <Route path="adduser" element={<RegisterUser />} />
-          <Route path="showuser" element={<ShowUser />} />
-          <Route path="edituser/:id" element={<EditUser />} />
-          <Route path="update-profile" element={<UpdateProfile />} />
-          <Route path="page-editor" element={<PageEditor />} />
+          {/* LOGIN & PASSWORD RESET */}
+          <Route path="/login" element={<Login />} />
+          <Route path="/reset-password/:token" element={<ResetPassword />} />
 
-          <Route path="bookbooths" element={<BookBooths />} />
+          {/* ADMIN PANEL */}
+          <Route path="/admin" element={<Adminlayout />}>
+            <Route index element={<AdminDashboard />} />
 
-          <Route path="addexpo" element={<Addexpo />} />
-          <Route path="showexpo" element={<ShowExpo />} />
-          <Route path="editexpo/:id" element={<EditExpo />} />
+            <Route path="adduser" element={<RegisterUser />} />
+            <Route path="showuser" element={<ShowUser />} />
+            <Route path="edituser/:id" element={<EditUser />} />
+            <Route path="update-profile" element={<UpdateProfile />} />
+            <Route path="page-editor" element={<PageEditor />} />
 
+            <Route path="addexpo" element={<Addexpo />} />
+            <Route path="showexpo" element={<ShowExpo />} />
+            <Route path="editexpo/:id" element={<EditExpo />} />
 
-          <Route path="/admin/showbooths" element={<ShowBooths />} />
-        <Route path="/admin/addbooth" element={<AddBooth/>} />
-        <Route path="/admin/editbooth/:boothId" element={<EditBooth />} />
+            <Route path="showbooths" element={<ShowBooths />} />
+            <Route path="addbooth" element={<AddBooth />} />
+            <Route path="editbooth/:boothId" element={<EditBooth />} />
 
-        <Route path="exhibitor-requests" element={<ExhibitorRequests />} /> 
+            <Route path="exhibitor-requests" element={<ExhibitorRequests />} />
 
-        <Route path="schedule" element={<ShowSchedule />} />
-        <Route path="schedule/add" element={<AddSession />} />
-        <Route path="schedule/update/:sessionId" element={<UpdateSession />} />
+            <Route path="schedule" element={<ShowSchedule />} />
+            <Route path="schedule/add" element={<AddSession />} />
+            <Route path="schedule/update/:sessionId" element={<UpdateSession />} />
 
-        <Route path="companies" element={<ShowCompanies />} />
+            <Route path="companies" element={<ShowCompanies />} />
+          </Route>
 
-        {/* Optional default redirect */}
-        {/* <Route path="*" element={<Navigate to="/admin/showbooths" replace />} /> */}
-        </Route>
-      </Routes>
-    </BrowserRouter>
+          {/* EXHIBITOR PANEL */}
+          <Route path="/exhibitor" element={<ExhibitorLayout />}>
+            <Route index element={<ExhibitorDashboard />} />
+            <Route path="company-profile" element={<CompanyProfile />} />
+            <Route path="book-booths" element={<ExhibitorBookBooths />} />
+            <Route path="my-bookings" element={<MyBookings />} />
+          </Route>
+
+        </Routes>
+      </BrowserRouter>
     </AlertProvider>
   );
 }
 
 export default App;
-=======
- 
->>>>>>> 8c62592efa9b38cb917822d48d962010c7883d8e

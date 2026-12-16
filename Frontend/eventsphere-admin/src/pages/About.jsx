@@ -38,19 +38,29 @@ const heroSlides = [
 ];
 
 const ambientBubbles = [
-  { left: "5%", size: 7, duration: "24s", delay: "-4s" },
-  { left: "12%", size: 11, duration: "30s", delay: "-17s" },
-  { left: "19%", size: 5, duration: "22s", delay: "-9s" },
-  { left: "27%", size: 9, duration: "28s", delay: "-21s" },
-  { left: "35%", size: 6, duration: "25s", delay: "-12s" },
-  { left: "44%", size: 12, duration: "32s", delay: "-6s" },
-  { left: "53%", size: 7, duration: "26s", delay: "-19s" },
-  { left: "62%", size: 5, duration: "23s", delay: "-11s" },
-  { left: "71%", size: 10, duration: "29s", delay: "-24s" },
-  { left: "80%", size: 6, duration: "25s", delay: "-7s" },
-  { left: "88%", size: 11, duration: "31s", delay: "-15s" },
-  { left: "94%", size: 6, duration: "22s", delay: "-3s" },
+  { left: "48%", size: 110, duration: "18s", delay: "-2s", spread: "-220px", kind: "mist" },
+  { left: "51%", size: 135, duration: "21s", delay: "-9s", spread: "240px", kind: "mist" },
+  { left: "49%", size: 95, duration: "19s", delay: "-14s", spread: "-110px", kind: "mist" },
+  { left: "52%", size: 120, duration: "22s", delay: "-5s", spread: "130px", kind: "mist" },
+  { left: "46%", size: 8, duration: "20s", delay: "-1s", spread: "-280px", kind: "spark" },
+  { left: "48%", size: 12, duration: "24s", delay: "-7s", spread: "-190px", kind: "spark" },
+  { left: "50%", size: 6, duration: "18s", delay: "-3s", spread: "-95px", kind: "spark" },
+  { left: "50%", size: 14, duration: "26s", delay: "-12s", spread: "0px", kind: "spark" },
+  { left: "51%", size: 7, duration: "19s", delay: "-6s", spread: "105px", kind: "spark" },
+  { left: "53%", size: 11, duration: "23s", delay: "-15s", spread: "210px", kind: "spark" },
+  { left: "54%", size: 9, duration: "21s", delay: "-10s", spread: "290px", kind: "spark" },
+  { left: "47%", size: 10, duration: "25s", delay: "-17s", spread: "-240px", kind: "spark" },
+  { left: "49%", size: 5, duration: "17s", delay: "-4s", spread: "-140px", kind: "spark" },
+  { left: "52%", size: 13, duration: "27s", delay: "-19s", spread: "160px", kind: "spark" },
+  { left: "53%", size: 6, duration: "18s", delay: "-8s", spread: "260px", kind: "spark" },
+  { left: "45%", size: 9, duration: "22s", delay: "-13s", spread: "-320px", kind: "spark" },
+  { left: "55%", size: 8, duration: "21s", delay: "-11s", spread: "320px", kind: "spark" },
+  { left: "48%", size: 15, duration: "28s", delay: "-21s", spread: "-65px", kind: "spark" },
+  { left: "51%", size: 10, duration: "23s", delay: "-16s", spread: "75px", kind: "spark" },
+  { left: "50%", size: 7, duration: "20s", delay: "-2s", spread: "-35px", kind: "spark" },
 ];
+
+
 
 const defaultContent = {
   storyEyebrow: "OUR STORY",
@@ -368,26 +378,29 @@ function About() {
   const audiences = content.audiences || [];
   const currentRole = audiences[activeAudience] || audiences[0];
 
-  return (
+    return (
     <div
       className="home-page about-page"
       style={{ "--cosmic-bg": `url("${cosmicBg}")` }}
     >
-      <div className="homepage-bubbles" aria-hidden="true">
-        {ambientBubbles.map((bubble, index) => (
+      <div className="homepage-bubbles footer-fountain" aria-hidden="true">
+        {(ambientBubbles || []).map((bubble, index) => (
           <span
             key={index}
+            className={`bubble-${bubble.kind || "spark"}`}
             style={{
-              "--bubble-left": bubble.left,
-              "--bubble-size": `${bubble.size}px`,
-              "--bubble-duration": bubble.duration,
-              "--bubble-delay": bubble.delay,
+              "--bubble-left": bubble.left || "50%",
+              "--bubble-size": `${bubble.size || 8}px`,
+              "--bubble-duration": bubble.duration || "22s",
+              "--bubble-delay": bubble.delay || "0s",
+              "--spread-x": bubble.spread || "0px",
             }}
           />
         ))}
       </div>
 
       {/* HERO */}
+
       <section
         className="about-hero"
         style={{
