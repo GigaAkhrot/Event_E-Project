@@ -45,7 +45,7 @@ router.get("/:id", async (req, res) => {
 });
 
 // POST Register
-router.post("/register", async (req, res) => {
+router.post("/", async (req, res) => {
   try {
     const { name, email, password, role } = req.body;
 

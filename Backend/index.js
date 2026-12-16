@@ -28,9 +28,9 @@ const AUTH_CONFIG = {
   CLIENT_URL: "http://localhost:5173",
   SMTP_HOST: "https://gmail.com",
   SMTP_PORT: 587,
-  SMTP_USER: process.env.SMTP_USER,
-  SMTP_PASS: process.env.SMTP_PASS,
-  EMAIL_FROM: process.env.EMAIL_FROM,
+ SMTP_USER: "erum24085@gmail.com",
+  SMTP_PASS: "jnyg ezry cbih cjvb",
+  EMAIL_FROM: '"Event Sphere" erum24085@gmail.com',
 };
 
 const MONGO_URI =
