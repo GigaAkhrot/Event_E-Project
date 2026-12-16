@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import AlertProvider from "./AlertContext";
@@ -89,3 +90,6 @@ function App() {
 }
 
 export default App;
+=======
+ 
+>>>>>>> 8c62592efa9b38cb917822d48d962010c7883d8e
