@@ -4,7 +4,8 @@ const mongoose = require("mongoose");
 const nodemailer = require("nodemailer");
 const Message = require("../models/Message");
 const Booth = require("../models/booth");
-const User = require("../models/Auth/register");
+require("../models/Auth/register");
+const User = mongoose.models.User || mongoose.model("User");
 const { verifyToken, checkRole } = require("./authMiddleware");
 
 // SMTP transporter (index.js ke SMTP credentials ke mutabiq set karein)
