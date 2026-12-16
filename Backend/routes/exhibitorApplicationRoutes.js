@@ -82,7 +82,11 @@ router.get("/", verifyToken, checkRole(["exhibitor"]), async (req, res) => {
 // ADMIN: View, Approve / Reject & Assign Booth
 // ==========================================
 
+<<<<<<< HEAD
 // 3. ADMIN: View all applications or filter by expo/status
+=======
+// 3. ADMIN: Saari ya kisi expo/status ki applications dekhein
+>>>>>>> f31a035d094c29f82fbbcae94c93dc1ca0fdbea9
 router.get("/admin", verifyToken, checkRole(["admin"]), async (req, res) => {
   try {
     const filter = {};

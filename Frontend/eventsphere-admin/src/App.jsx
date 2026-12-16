@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 /*NOT ADMIN*/
 import AlertProvider from "./AlertContext";
@@ -23,6 +24,11 @@ import EditExpo from "./assets/admin/EditExpo";
 import ShowBooths from "./assets/admin/ShowBooths";
 import AddBooth from "./assets/admin/AddBooth";
 import EditBooth from "./assets/admin/EditBooth";
+import ExhibitorRequests from "./assets/admin/ExhibitorRequests";
+import ShowSchedule from "./assets/admin/ShowSchedule";
+import AddSession from "./assets/admin/AddSession";
+import UpdateSession from "./assets/admin/UpdateSession";
+import ShowCompanies from "./assets/admin/ShowCompanies";
 
 function App() {
   return (
@@ -60,6 +66,14 @@ function App() {
         <Route path="/admin/addbooth" element={<AddBooth/>} />
         <Route path="/admin/editbooth/:boothId" element={<EditBooth />} />
 
+        <Route path="exhibitor-requests" element={<ExhibitorRequests />} /> 
+
+        <Route path="schedule" element={<ShowSchedule />} />
+        <Route path="schedule/add" element={<AddSession />} />
+        <Route path="schedule/update/:sessionId" element={<UpdateSession />} />
+
+        <Route path="companies" element={<ShowCompanies />} />
+
         {/* Optional default redirect */}
         {/* <Route path="*" element={<Navigate to="/admin/showbooths" replace />} /> */}
         </Route>
@@ -70,3 +84,6 @@ function App() {
 }
 
 export default App;
+=======
+ 
+>>>>>>> 8c62592efa9b38cb917822d48d962010c7883d8e

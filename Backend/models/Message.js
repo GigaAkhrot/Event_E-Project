@@ -14,12 +14,12 @@ const messageSchema = new mongoose.Schema(
     },
     senderRole: {
       type: String,
-      enum: ["admin", "exhibitor"],
+      enum: ["admin", "exhibitor", "attendee"],
       required: true
     },
     chatType: {
       type: String,
-      enum: ["admin", "neighbour"],
+      enum: ["admin", "neighbour","attendee"],
       required: true
     },
     // Jab chatType "neighbour" ho toh kis exhibitor user ko message ja raha hai
@@ -38,6 +38,11 @@ const messageSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Booth",
       default: null
+    },
+    subject: {
+      type: String,
+      default: "",
+      trim: true
     },
     message: {
       type: String,

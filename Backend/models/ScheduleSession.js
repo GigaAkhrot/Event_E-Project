@@ -23,19 +23,19 @@ const scheduleSessionSchema = new mongoose.Schema(
     },
     timeSlot: {
       startTime: {
-        type: String, // e.g., "10:00" or "10:00 AM"
+        type: String,
         required: [true, "Start time is required"],
         trim: true
       },
       endTime: {
-        type: String, // e.g., "11:30" or "11:30 AM"
+        type: String,
         required: [true, "End time is required"],
         trim: true
       }
     },
     location: {
       hallOrRoom: {
-        type: String, // e.g., "Hall 1", "Seminar Room B"
+        type: String,
         required: [true, "Location/hall is required"],
         trim: true
       },
@@ -51,9 +51,14 @@ const scheduleSessionSchema = new mongoose.Schema(
         roleOrTitle: { type: String, default: "", trim: true },
         organization: { type: String, default: "", trim: true },
         topic: { type: String, default: "", trim: true },
-        image: { type: String, default: "", trim: true }
+        image: { type: String, default: "", trim: true } // Base64 image stored here
       }
     ],
+    image: {
+      type: String,
+      default: "",
+      trim: true
+    },
     category: {
       type: String,
       enum: ["Keynote", "Panel", "Workshop", "Book Launch", "Networking", "Other"],
