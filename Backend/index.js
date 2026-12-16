@@ -2,7 +2,7 @@ require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
-
+const sessionBookingRoutes = require("./routes/sessionBookingRoutes");
 const registerRoutes = require("./routes/register");
 const expoRoutes = require("./routes/expo");
 const loginRoutes = require("./routes/login");
@@ -12,6 +12,7 @@ const exhibitorApplicationRoutes = require("./routes/exhibitorApplicationRoutes"
 const scheduleRoutes = require("./routes/scheduleRoutes");
 
 const feedbackRoutes = require("./routes/feedback");
+
 
 // NEW ROUTES
 const companyProfileRoutes = require("./routes/companyProfile");
@@ -47,6 +48,7 @@ mongoose
   });
 
 // EXISTING ROUTES
+app.use("/session-bookings", sessionBookingRoutes);
 app.use("/feedback", feedbackRoutes);
 app.use("/register", registerRoutes);
 
