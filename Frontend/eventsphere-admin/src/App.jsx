@@ -1,9 +1,6 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-
+/*NOT ADMIN*/
 import AlertProvider from "./AlertContext";
-
-import Adminlayout from "./assets/admin/Adminlayout";
-import AdminDashboard from "./assets/admin/AdminContext";
 import Layout from "./layouts/layout";
 
 import Home from "./pages/Home";
@@ -11,14 +8,15 @@ import About from "./pages/About";
 import Events from "./pages/Events";
 import Login from "./pages/Login";
 import ResetPassword from "./pages/ResetPassword";
-
+/*ADMIN Routes below*/
+import Adminlayout from "./assets/admin/Adminlayout";
+import AdminDashboard from "./assets/admin/AdminContext";
 import RegisterUser from "./assets/admin/RegisterUser";
 import ShowUser from "./assets/admin/ShowUser";
 import EditUser from "./assets/admin/EditUser";
 import UpdateProfile from "./assets/admin/UpdateProfile";
 import PageEditor from "./assets/admin/PageEditor";
 import BookBooths from "./assets/admin/pages/EXHIBITOR/BookBooths";
-
 import Addexpo from "./assets/admin/AddExpo";
 import ShowExpo from "./assets/admin/ShowExpo";
 import EditExpo from "./assets/admin/EditExpo";
@@ -32,20 +30,17 @@ function App() {
     <BrowserRouter>
       <Routes>
 
-        {/* Public Website */}
+        {/* Public*/}
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="/about" element={<About />} />
           <Route path="/events" element={<Events />} />
         </Route>
-
-        {/* Login */}
+        {/* Login & RP*/}
         <Route path="/login" element={<Login />} />
-
-        {/* Reset Password */}
         <Route path="/reset-password/:token" element={<ResetPassword />} />
 
-        {/* Admin Section */}
+        {/* Admin */}
         <Route path="/admin" element={<Adminlayout />}>
           <Route index element={<AdminDashboard />} />
           <Route path="adduser" element={<RegisterUser />} />
@@ -68,7 +63,6 @@ function App() {
         {/* Optional default redirect */}
         {/* <Route path="*" element={<Navigate to="/admin/showbooths" replace />} /> */}
         </Route>
-
       </Routes>
     </BrowserRouter>
     </AlertProvider>

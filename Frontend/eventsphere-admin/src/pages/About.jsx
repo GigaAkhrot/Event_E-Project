@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import "./pages.css";
-
 import tech from "../assets/tech.jpg";
 import gaming from "../assets/gaming.jpg";
 import health from "../assets/health.jpg";
@@ -10,7 +9,6 @@ import auto from "../assets/auto.jpg";
 import fashion from "../assets/fashion.jpg";
 import popculture from "../assets/popculture.jpg";
 import cosmicBg from "../assets/cosmic.jpg";
-
 
 const heroSlides = [
   {
@@ -39,23 +37,28 @@ const heroSlides = [
   },
 ];
 
-
-/* ---------- DEFAULT CONTENT ---------- */
+const ambientBubbles = [
+  { left: "5%", size: 7, duration: "24s", delay: "-4s" },
+  { left: "12%", size: 11, duration: "30s", delay: "-17s" },
+  { left: "19%", size: 5, duration: "22s", delay: "-9s" },
+  { left: "27%", size: 9, duration: "28s", delay: "-21s" },
+  { left: "35%", size: 6, duration: "25s", delay: "-12s" },
+  { left: "44%", size: 12, duration: "32s", delay: "-6s" },
+  { left: "53%", size: 7, duration: "26s", delay: "-19s" },
+  { left: "62%", size: 5, duration: "23s", delay: "-11s" },
+  { left: "71%", size: 10, duration: "29s", delay: "-24s" },
+  { left: "80%", size: 6, duration: "25s", delay: "-7s" },
+  { left: "88%", size: 11, duration: "31s", delay: "-15s" },
+  { left: "94%", size: 6, duration: "22s", delay: "-3s" },
+];
 
 const defaultContent = {
-  introEyebrow: "WELCOME TO EVENTSPHERE",
-  introTitle: "More than an exhibition.",
-  introHighlight: "A world of possibilities.",
-  introDescription:
-    "Every great connection starts somewhere. EventSphere brings people, ideas and industries together through experiences that inspire curiosity, celebrate innovation and open doors to new possibilities.",
-
   storyEyebrow: "OUR STORY",
   storyTitle: "Where ideas find their people.",
   storyDescription:
     "We believe exhibitions should be more than places to walk through. They should be places where curiosity leads to discovery, conversations become connections and ideas find room to grow.",
   storySecondDescription:
     "EventSphere was created to bring that experience closer to everyone. By connecting attendees, exhibitors and organizers through one platform, we make discovering and participating in exhibitions simpler, more engaging and more meaningful.",
-
   purposeEyebrow: "WHAT DRIVES US",
   purposeTitle: "Built around possibilities.",
   missionTitle: "Our Mission",
@@ -64,7 +67,6 @@ const defaultContent = {
   visionTitle: "Our Vision",
   visionDescription:
     "To create a world where every exhibition becomes an opportunity to discover something new, build meaningful connections and move great ideas forward.",
-
   peopleEyebrow: "ONE PLATFORM. MANY POSSIBILITIES.",
   peopleTitle: "There's a place for everyone.",
   peopleDescription:
@@ -75,26 +77,30 @@ const defaultContent = {
       title: "Attendees",
       description:
         "Discover exhibitions that match your interests, explore new ideas and meet the people behind the things you love.",
+      ctaText: "Browse Exhibitions",
+      ctaLink: "/events",
     },
     {
       number: "02",
       title: "Exhibitors",
       description:
         "Showcase your brand, present your work and connect with audiences looking for something new.",
+      ctaText: "Become an Exhibitor",
+      ctaLink: "/register",
     },
     {
       number: "03",
       title: "Organizers",
       description:
         "Bring exhibitions to life with tools to manage events, coordinate spaces and create memorable experiences.",
+      ctaText: "Explore Platform",
+      ctaLink: "/events",
     },
   ],
-
   industryEyebrow: "EXPLORE BY INDUSTRY",
   industryTitle: "Find your kind of extraordinary",
   industryDescription:
     "From creative expression to tomorrow's technology, explore the industries bringing fresh ideas to life.",
-
   industries: [
     {
       name: "Fashion & Design",
@@ -139,12 +145,10 @@ const defaultContent = {
       hoverImage: popculture,
     },
   ],
-
   howEyebrow: "HOW IT WORKS",
   howTitle: "Your experience, made simple",
   howDescription:
-    "A great experience is only a few steps away. Here's how to get started.",
-
+    "Getting started is easy. Here's how to make the most of your EventSphere experience.",
   steps: [
     {
       number: "01",
@@ -171,28 +175,22 @@ const defaultContent = {
         "Meet exhibitors, exchange ideas and build new connections.",
     },
   ],
-
   endingEyebrow: "YOUR NEXT EXPERIENCE STARTS HERE",
   endingTitle: "There's a world waiting for you.",
   endingDescription:
-    "Find something exciting. Meet your people. Discover what comes next.",
+    "Find something exciting. Meet your people. Step inside.",
   endingButton: "Explore exhibitions →",
 };
-
-/* ---------- CONTENT MERGER ---------- */
 
 function mergeContent(defaults, saved, fieldName = "") {
   if (Array.isArray(defaults)) {
     if (!Array.isArray(saved)) return defaults;
-
     return defaults.map((item, index) =>
       mergeContent(item, saved[index] ?? item)
     );
   }
-
   if (defaults && typeof defaults === "object") {
     const result = { ...defaults };
-
     if (saved && typeof saved === "object") {
       Object.keys(defaults).forEach((key) => {
         if (key in saved) {
@@ -200,21 +198,16 @@ function mergeContent(defaults, saved, fieldName = "") {
         }
       });
     }
-
     return result;
   }
-
   if (
     ["image", "hoverImage"].includes(fieldName) &&
     (saved === "" || saved === null)
   ) {
     return defaults;
   }
-
   return saved ?? defaults;
 }
-
-/* ---------- SCROLL REVEAL ---------- */
 
 function Reveal({ children, from = "up", delay = 0 }) {
   const ref = useRef(null);
@@ -222,16 +215,10 @@ function Reveal({ children, from = "up", delay = 0 }) {
 
   useEffect(() => {
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        setShow(entry.isIntersecting);
-      },
-      { threshold: 0.15 }
+      ([entry]) => setShow(entry.isIntersecting),
+      { threshold: 0.14 }
     );
-
-    if (ref.current) {
-      observer.observe(ref.current);
-    }
-
+    if (ref.current) observer.observe(ref.current);
     return () => observer.disconnect();
   }, []);
 
@@ -246,305 +233,313 @@ function Reveal({ children, from = "up", delay = 0 }) {
   );
 }
 
-/* ---------- INDUSTRY IMAGE GALLERY ---------- */
-
-function IndustryGallery({ industry }) {
+function IndustryShowcaseRow({ industry, index }) {
   const [currentImage, setCurrentImage] = useState(0);
   const [paused, setPaused] = useState(false);
 
+  const isReversed = index % 2 !== 0;
   const images = [
     industry.image,
     industry.hoverImage || industry.image,
   ].filter(Boolean);
-
-  const hasMultipleImages =
-    images.length > 1 && images[0] !== images[1];
-
-    console.log(industry.name, {
-  image: industry.image,
-  hoverImage: industry.hoverImage,
-  hasMultipleImages,
-});
+  const hasMultipleImages = images.length > 1 && images[0] !== images[1];
 
   useEffect(() => {
     if (paused || !hasMultipleImages) return;
-
     const interval = setInterval(() => {
-      setCurrentImage((previous) =>
-        (previous + 1) % images.length
-      );
+      setCurrentImage((prev) => (prev + 1) % images.length);
     }, 3500);
-
     return () => clearInterval(interval);
   }, [paused, hasMultipleImages, images.length]);
 
-  const showPrevious = (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-
-    setCurrentImage((previous) =>
-      (previous - 1 + images.length) % images.length
-    );
+  const showPrevious = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setCurrentImage((prev) => (prev - 1 + images.length) % images.length);
   };
 
-  const showNext = (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-
-    setCurrentImage((previous) =>
-      (previous + 1) % images.length
-    );
+  const showNext = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setCurrentImage((prev) => (prev + 1) % images.length);
   };
 
   return (
     <div
-      className="industry-gallery"
+      className={`industry-row border-trace-card ${
+        isReversed ? "industry-reverse" : ""
+      }`}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <Link to="/events" className="industry-image-wrap">
-        <img
-          src={images[currentImage] || industry.image}
-          alt={industry.name}
-          className="industry-gallery-image"
-        />
-      </Link>
+      <div className="industry-gallery">
+        <Link to="/events" className="industry-image-wrap">
+          <img
+            src={images[currentImage] || industry.image}
+            alt={industry.name}
+            className="industry-gallery-image"
+          />
+        </Link>
+        {hasMultipleImages && (
+          <>
+            <button
+              type="button"
+              className="industry-gallery-arrow industry-gallery-prev"
+              onClick={showPrevious}
+              aria-label={`Previous ${industry.name} image`}
+            >
+              <ChevronLeft size={20} />
+            </button>
+            <button
+              type="button"
+              className="industry-gallery-arrow industry-gallery-next"
+              onClick={showNext}
+              aria-label={`Next ${industry.name} image`}
+            >
+              <ChevronRight size={20} />
+            </button>
+            <div className="industry-gallery-dots">
+              {images.map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  className={`industry-gallery-dot ${
+                    currentImage === idx ? "active" : ""
+                  }`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setCurrentImage(idx);
+                  }}
+                  aria-label={`Show image ${idx + 1}`}
+                />
+              ))}
+            </div>
+          </>
+        )}
+      </div>
 
-      {hasMultipleImages && (
-        <>
-          <button
-            type="button"
-            className="industry-gallery-arrow industry-gallery-prev"
-            onClick={showPrevious}
-            aria-label={`Previous ${industry.name} image`}
-          >
-            <ChevronLeft size={21} />
-          </button>
-
-          <button
-            type="button"
-            className="industry-gallery-arrow industry-gallery-next"
-            onClick={showNext}
-            aria-label={`Next ${industry.name} image`}
-          >
-            <ChevronRight size={21} />
-          </button>
-
-          <div className="industry-gallery-dots">
-            {images.map((image, index) => (
-              <button
-                key={index}
-                type="button"
-                className={`industry-gallery-dot ${
-                  currentImage === index ? "active" : ""
-                }`}
-                onClick={(event) => {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  setCurrentImage(index);
-                }}
-                aria-label={`Show image ${index + 1}`}
-              />
-            ))}
-          </div>
-        </>
-      )}
+      <div className="industry-info">
+        <p className="industry-number float-word float-1">
+          {String(index + 1).padStart(2, "0")}
+        </p>
+        <h3 className="float-word float-2">{industry.name}</h3>
+        <p className="industry-desc float-word float-3">
+          {industry.description}
+        </p>
+        <Link to="/events" className="industry-link float-word float-4">
+          Explore exhibitions <span>→</span>
+        </Link>
+      </div>
     </div>
   );
 }
 
-/* ---------- ABOUT PAGE ---------- */
-
 function About() {
   const [content, setContent] = useState(defaultContent);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [activeAudience, setActiveAudience] = useState(0);
 
-
-const [activeSlide, setActiveSlide] = useState(0);
-
-useEffect(() => {
-  const timer = setInterval(() => {
-    setActiveSlide((previous) => (previous + 1) % heroSlides.length);
-  }, 6000);
-
-  return () => clearInterval(timer);
-}, []);
-
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % heroSlides.length);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const getAboutContent = async () => {
       try {
         const response = await fetch("http://localhost:5000/pages/about");
-
         if (!response.ok) return;
-
         const data = await response.json();
-
         if (data.success && data.pageContent) {
-          setContent(
-            mergeContent(defaultContent, data.pageContent.content)
-          );
+          setContent(mergeContent(defaultContent, data.pageContent.content));
         }
-      } catch (error) {
+      } catch {
         console.log("Using default About content");
       }
     };
-
     getAboutContent();
   }, []);
 
   const industries = content.industries || [];
   const steps = content.steps || [];
   const audiences = content.audiences || [];
+  const currentRole = audiences[activeAudience] || audiences[0];
 
   return (
     <div
       className="home-page about-page"
       style={{ "--cosmic-bg": `url("${cosmicBg}")` }}
     >
-      {/* GRAND INTRODUCTION */}
-      
-{/* CINEMATIC HERO */}
-<section
-  className="about-hero"
-  style={{
-    backgroundImage: `
-      linear-gradient(90deg, rgba(8, 7, 18, 0.96) 0%, rgba(8, 7, 18, 0.72) 48%, rgba(8, 7, 18, 0.18) 100%),
-      linear-gradient(0deg, rgba(8, 7, 18, 0.9), transparent 55%),
-      url("${heroSlides[activeSlide].image}")
-    `,
-  }}
->
-  <div className="about-hero-content" key={activeSlide}>
-    <p className="section-eyebrow">
-      {heroSlides[activeSlide].eyebrow}
-    </p>
+      <div className="homepage-bubbles" aria-hidden="true">
+        {ambientBubbles.map((bubble, index) => (
+          <span
+            key={index}
+            style={{
+              "--bubble-left": bubble.left,
+              "--bubble-size": `${bubble.size}px`,
+              "--bubble-duration": bubble.duration,
+              "--bubble-delay": bubble.delay,
+            }}
+          />
+        ))}
+      </div>
 
-    <h1>
-      {heroSlides[activeSlide].title}
-    </h1>
-
-    <p className="about-hero-description">
-      {heroSlides[activeSlide].description}
-    </p>
-
-    <Link to="/events" className="about-hero-button">
-      Explore exhibitions <span>→</span>
-    </Link>
-  </div>
-
-  <div className="about-hero-controls">
-    <span className="about-hero-count">
-      {heroSlides[activeSlide].number}
-      <span> / 03</span>
-    </span>
-
-    <div className="about-hero-dots">
-      {heroSlides.map((slide, index) => (
-        <button
-          key={slide.number}
-          type="button"
-          className={activeSlide === index ? "active" : ""}
-          onClick={() => setActiveSlide(index)}
-          aria-label={`Show slide ${index + 1}`}
-        />
-      ))}
-    </div>
-
-    <div className="about-hero-arrows">
-      <button
-        type="button"
-        onClick={() =>
-          setActiveSlide(
-            (activeSlide - 1 + heroSlides.length) % heroSlides.length
-          )
-        }
-        aria-label="Previous slide"
+      {/* HERO */}
+      <section
+        className="about-hero"
+        style={{
+          backgroundImage: `
+            linear-gradient(90deg, rgba(10, 10, 20, 0.96) 0%, rgba(10, 10, 20, 0.72) 50%, rgba(10, 10, 20, 0.25) 100%),
+            linear-gradient(0deg, rgba(10, 10, 20, 0.94), transparent 55%),
+            url("${heroSlides[activeSlide].image}")
+          `,
+        }}
       >
-        <ChevronLeft size={20} />
-      </button>
-
-      <button
-        type="button"
-        onClick={() =>
-          setActiveSlide((activeSlide + 1) % heroSlides.length)
-        }
-        aria-label="Next slide"
-      >
-        <ChevronRight size={20} />
-      </button>
-    </div>
-  </div>
-</section>
-
-
-      {/* OUR STORY */}
-      <section className="about-story">
-        <Reveal from="left">
-          <p className="section-eyebrow">{content.storyEyebrow}</p>
-          <h2 className="section-title">{content.storyTitle}</h2>
-        </Reveal>
-
-        <div className="about-story-content">
-          <Reveal from="left">
-            <p>{content.storyDescription}</p>
-          </Reveal>
-
-          <Reveal from="right" delay={150}>
-            <p>{content.storySecondDescription}</p>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* MISSION AND VISION */}
-      <section className="about-purpose">
-        <Reveal from="up">
-          <p className="section-eyebrow">{content.purposeEyebrow}</p>
-          <h2 className="section-title">{content.purposeTitle}</h2>
-        </Reveal>
-
-        <div className="about-purpose-grid">
-          <Reveal from="left" delay={100}>
-            <div className="about-purpose-card">
-              <span>01</span>
-              <h3>{content.missionTitle}</h3>
-              <p>{content.missionDescription}</p>
-            </div>
-          </Reveal>
-
-          <Reveal from="right" delay={200}>
-            <div className="about-purpose-card">
-              <span>02</span>
-              <h3>{content.visionTitle}</h3>
-              <p>{content.visionDescription}</p>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* WHO WE BRING TOGETHER */}
-      <section className="about-people">
-        <Reveal from="up">
-          <p className="section-eyebrow">{content.peopleEyebrow}</p>
-          <h2 className="section-title">{content.peopleTitle}</h2>
-          <p className="about-section-text">
-            {content.peopleDescription}
+        <div className="about-hero-glow" />
+        <div className="about-hero-content" key={activeSlide}>
+          <p className="hero-eyebrow">{heroSlides[activeSlide].eyebrow}</p>
+          <h1>{heroSlides[activeSlide].title}</h1>
+          <p className="hero-description">
+            {heroSlides[activeSlide].description}
           </p>
-        </Reveal>
+          <div className="hero-buttons">
+            <Link to="/events" className="btn-dark btn-gold-accent">
+              Explore exhibitions →
+            </Link>
+            <Link to="/register" className="btn-ghost">
+              Become an Exhibitor
+            </Link>
+          </div>
+        </div>
 
-        <div className="about-people-grid">
-          {audiences.map((person, index) => (
-            <Reveal
-              key={person.number}
-              from={index % 2 === 0 ? "left" : "right"}
-              delay={index * 120}
+        <div className="about-hero-controls">
+          <span className="about-hero-count">
+            {heroSlides[activeSlide].number}
+            <span> / 03</span>
+          </span>
+          <div className="about-hero-dots">
+            {heroSlides.map((slide, index) => (
+              <button
+                key={slide.number}
+                type="button"
+                className={activeSlide === index ? "active" : ""}
+                onClick={() => setActiveSlide(index)}
+                aria-label={`Show slide ${index + 1}`}
+              />
+            ))}
+          </div>
+          <div className="about-hero-arrows">
+            <button
+              type="button"
+              onClick={() =>
+                setActiveSlide(
+                  (activeSlide - 1 + heroSlides.length) % heroSlides.length
+                )
+              }
+              aria-label="Previous slide"
             >
-              <div className="about-people-card">
-                <span>{person.number}</span>
-                <h3>{person.title}</h3>
-                <p>{person.description}</p>
+              <ChevronLeft size={20} />
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                setActiveSlide((activeSlide + 1) % heroSlides.length)
+              }
+              aria-label="Next slide"
+            >
+              <ChevronRight size={20} />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* STORY & PURPOSE */}
+      <section className="about-manifesto">
+        <div className="about-manifesto-grid">
+          <div className="about-manifesto-sticky">
+            <Reveal from="left">
+              <p className="section-eyebrow">{content.storyEyebrow}</p>
+              <h2 className="section-title">{content.storyTitle}</h2>
+              <div className="about-accent-line" />
+            </Reveal>
+          </div>
+
+          <div className="about-manifesto-cards">
+            <Reveal from="up">
+              <div className="about-glass-card border-trace-card">
+                <p className="about-lead-text">{content.storyDescription}</p>
+                <p className="about-sub-text">
+                  {content.storySecondDescription}
+                </p>
               </div>
             </Reveal>
-          ))}
+
+            <div className="about-purpose-pair">
+              <Reveal from="up" delay={100}>
+                <div className="about-glass-card border-trace-card">
+                  <span className="card-index">01 · PURPOSE</span>
+                  <h3>{content.missionTitle}</h3>
+                  <p>{content.missionDescription}</p>
+                </div>
+              </Reveal>
+              <Reveal from="up" delay={200}>
+                <div className="about-glass-card border-trace-card">
+                  <span className="card-index">02 · FUTURE</span>
+                  <h3>{content.visionTitle}</h3>
+                  <p>{content.visionDescription}</p>
+                </div>
+              </Reveal>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* AUDIENCE ROLE SWITCHER */}
+      <section className="about-roles">
+        <Reveal from="left">
+          <p className="section-eyebrow">{content.peopleEyebrow}</p>
+          <h2 className="section-title">{content.peopleTitle}</h2>
+          <p className="about-section-text">{content.peopleDescription}</p>
+        </Reveal>
+
+        <div className="about-role-switcher">
+          <div className="about-role-tabs">
+            {audiences.map((person, index) => (
+              <button
+                key={person.number}
+                type="button"
+                className={`about-role-tab border-trace-card ${
+                  activeAudience === index ? "active" : ""
+                }`}
+                onClick={() => setActiveAudience(index)}
+              >
+                <span>{person.number}</span>
+                <strong>{person.title}</strong>
+              </button>
+            ))}
+          </div>
+
+          {currentRole && (
+            <div
+              className="about-role-stage border-trace-card"
+              key={activeAudience}
+            >
+              <div className="about-role-badge">{currentRole.number}</div>
+              <div className="about-role-body">
+                <h3>Built for {currentRole.title}</h3>
+                <p>{currentRole.description}</p>
+                <Link
+                  to={currentRole.ctaLink || "/events"}
+                  className="btn-dark btn-gold-accent"
+                >
+                  {currentRole.ctaText || "Explore Exhibitions"} →
+                </Link>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -553,9 +548,7 @@ useEffect(() => {
         <Reveal from="left">
           <p className="section-eyebrow">{content.industryEyebrow}</p>
           <h2 className="section-title">{content.industryTitle}</h2>
-          <p className="about-section-text">
-            {content.industryDescription}
-          </p>
+          <p className="about-section-text">{content.industryDescription}</p>
         </Reveal>
 
         <div className="industry-list">
@@ -563,28 +556,9 @@ useEffect(() => {
             <Reveal
               key={industry.name}
               from={index % 2 === 0 ? "left" : "right"}
-              delay={100}
+              delay={index * 60}
             >
-              <div
-                className={`industry-row ${
-                  index % 2 !== 0 ? "industry-reverse" : ""
-                }`}
-              >
-                <IndustryGallery industry={industry} />
-
-                <div className="industry-info">
-                  <p className="industry-number">
-                    {String(index + 1).padStart(2, "0")}
-                  </p>
-
-                  <h3>{industry.name}</h3>
-                  <p>{industry.description}</p>
-
-                  <Link to="/events" className="industry-link">
-                    Explore exhibitions <span>→</span>
-                  </Link>
-                </div>
-              </div>
+              <IndustryShowcaseRow industry={industry} index={index} />
             </Reveal>
           ))}
         </div>
@@ -592,7 +566,7 @@ useEffect(() => {
 
       {/* HOW IT WORKS */}
       <section className="about-how">
-        <Reveal from="right">
+        <Reveal from="left">
           <p className="section-eyebrow">{content.howEyebrow}</p>
           <h2 className="section-title">{content.howTitle}</h2>
           <p className="about-section-text">{content.howDescription}</p>
@@ -601,7 +575,7 @@ useEffect(() => {
         <div className="steps">
           {steps.map((step, index) => (
             <Reveal key={step.number} from="up" delay={index * 120}>
-              <div className="step">
+              <div className="step border-trace-card">
                 <p className="step-num">{step.number}</p>
                 <h3>{step.title}</h3>
                 <p>{step.description}</p>
@@ -611,20 +585,24 @@ useEffect(() => {
         </div>
       </section>
 
-      {/* GRAND FINALE */}
-      <section className="about-ending">
-        <Reveal from="up">
-          <p className="section-eyebrow">{content.endingEyebrow}</p>
-          <h2>{content.endingTitle}</h2>
-          <p>{content.endingDescription}</p>
-
-          <Link to="/events" className="about-ending-link">
-            {content.endingButton}
-          </Link>
-        </Reveal>
+      {/* FINAL INVITATION */}
+      <section className="cta-section about-ending-portal">
+        <div className="cta-inner">
+          <Reveal from="up">
+            <p className="section-eyebrow">{content.endingEyebrow}</p>
+            <h2>{content.endingTitle}</h2>
+            <p>{content.endingDescription}</p>
+            <div className="cta-buttons">
+              <Link to="/events" className="btn-dark btn-gold-accent">
+                {content.endingButton}
+              </Link>
+            </div>
+          </Reveal>
+        </div>
       </section>
     </div>
   );
 }
 
 export default About;
+

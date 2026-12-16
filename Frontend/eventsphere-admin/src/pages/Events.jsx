@@ -3,6 +3,8 @@ import axios from "axios";
 import { Search, MapPin, CalendarDays } from "lucide-react";
 import "./pages.css";
 import { useAlert } from "../AlertContext";
+import cosmicBg from "../assets/cosmic.jpg";
+
 
 const API_URL = "http://localhost:5000";
 
@@ -95,7 +97,18 @@ function Events() {
   };
 
   return (
-    <main className="events-page">
+    <main
+      className="home-page events-page"
+      style={{ "--cosmic-bg": `url("${cosmicBg}")` }}
+    >
+      <div className="homepage-bubbles" aria-hidden="true">
+        <span style={{ "--bubble-left": "8%", "--bubble-size": "8px", "--bubble-duration": "26s", "--bubble-delay": "-5s" }} />
+        <span style={{ "--bubble-left": "22%", "--bubble-size": "11px", "--bubble-duration": "31s", "--bubble-delay": "-14s" }} />
+        <span style={{ "--bubble-left": "38%", "--bubble-size": "6px", "--bubble-duration": "24s", "--bubble-delay": "-9s" }} />
+        <span style={{ "--bubble-left": "55%", "--bubble-size": "10px", "--bubble-duration": "29s", "--bubble-delay": "-19s" }} />
+        <span style={{ "--bubble-left": "72%", "--bubble-size": "7px", "--bubble-duration": "25s", "--bubble-delay": "-11s" }} />
+        <span style={{ "--bubble-left": "89%", "--bubble-size": "11px", "--bubble-duration": "30s", "--bubble-delay": "-4s" }} />
+      </div>
       {/* Hero Section */}
       <section className="events-hero">
         <p className="events-eyebrow">THE EVENTSPHERE EXPERIENCE</p>

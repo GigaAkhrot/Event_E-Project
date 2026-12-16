@@ -10,7 +10,7 @@ const { verifyToken, checkRole } = require("./authMiddleware");
 // EXHIBITOR: Application Submit & View
 // ==========================================
 
-// 1. EXHIBITOR: Expo ke liye application submit karein
+// 1. EXHIBITOR: Submit application for the expo
 router.post("/", verifyToken, checkRole(["exhibitor"]), async (req, res) => {
   try {
     const {
@@ -56,14 +56,14 @@ router.post("/", verifyToken, checkRole(["exhibitor"]), async (req, res) => {
   } catch (err) {
     if (err.code === 11000) {
       return res.status(409).json({
-        message: "Aap is expo ke liye pehle hi application submit kar chuke hain"
+        message: "You have already submitted an application for this expo"
       });
     }
     res.status(500).json({ error: err.message });
   }
 });
 
-// 2. EXHIBITOR: Apni submitted applications dekhein
+// 2. EXHIBITOR: View your submitted applications
 router.get("/", verifyToken, checkRole(["exhibitor"]), async (req, res) => {
   try {
     const applications = await ExhibitorApplication.find({ exhibitorId: req.user.id })
@@ -82,8 +82,8 @@ router.get("/", verifyToken, checkRole(["exhibitor"]), async (req, res) => {
 // ADMIN: View, Approve / Reject & Assign Booth
 // ==========================================
 
-// 3. ADMIN: Saari ya kisi expo/status ki applications dekhein
-router.get("/", verifyToken, checkRole(["admin"]), async (req, res) => {
+// 3. ADMIN: View all applications or filter by expo/status
+router.get("/admin", verifyToken, checkRole(["admin"]), async (req, res) => {
   try {
     const filter = {};
     if (req.query.expoId) {
@@ -109,7 +109,7 @@ router.get("/", verifyToken, checkRole(["admin"]), async (req, res) => {
   }
 });
 
-// 4. ADMIN: Application Approve karein aur Booth Assign karein
+// 4. ADMIN: Approve application and assign booth
 router.put("/:applicationId/approve", verifyToken, checkRole(["admin"]), async (req, res) => {
   try {
     const { applicationId } = req.params;
@@ -126,10 +126,10 @@ router.put("/:applicationId/approve", verifyToken, checkRole(["admin"]), async (
 
     const targetBoothId = boothId || application.requestedBoothId;
     if (!targetBoothId || !mongoose.Types.ObjectId.isValid(targetBoothId)) {
-      return res.status(400).json({ message: "Approve karne ke liye valid boothId zaroori hai" });
+      return res.status(400).json({ message: "A valid boothId is required to approve" });
     }
 
-    // Booth atomically assign karein taake double booking na ho
+    // Atomically assign the booth to prevent double booking
     const booth = await Booth.findOneAndUpdate(
       {
         _id: targetBoothId,
@@ -149,11 +149,11 @@ router.put("/:applicationId/approve", verifyToken, checkRole(["admin"]), async (
 
     if (!booth) {
       return res.status(409).json({
-        message: "Selected booth ya toh mojood nahi, kisi aur expo ka hai, ya pehle se booked hai"
+        message: "Selected booth either does not exist, belongs to another expo, or is already booked"
       });
     }
 
-    // Agar pehle koi aur booth assign tha toh usay free karein
+    // Free the previous booth if another booth was already assigned
     if (
       application.assignedBoothId &&
       application.assignedBoothId.toString() !== booth._id.toString()
@@ -174,7 +174,7 @@ router.put("/:applicationId/approve", verifyToken, checkRole(["admin"]), async (
     await application.save();
 
     res.status(200).json({
-      message: "Application approved aur booth assign ho gaya",
+      message: "Application approved and booth assigned",
       application,
       assignedBooth: booth
     });
@@ -183,7 +183,7 @@ router.put("/:applicationId/approve", verifyToken, checkRole(["admin"]), async (
   }
 });
 
-// 5. ADMIN: Application Reject karein
+// 5. ADMIN: Reject application
 router.put("/:applicationId/reject", verifyToken, checkRole(["admin"]), async (req, res) => {
   try {
     const { applicationId } = req.params;
@@ -198,7 +198,7 @@ router.put("/:applicationId/reject", verifyToken, checkRole(["admin"]), async (r
       return res.status(404).json({ message: "Application not found" });
     }
 
-    // Agar pehle booth assign tha toh reject karne par booth free karein
+    // Free the booth upon rejection if one was previously assigned
     if (application.assignedBoothId) {
       await Booth.findByIdAndUpdate(application.assignedBoothId, {
         $set: {
@@ -224,19 +224,19 @@ router.put("/:applicationId/reject", verifyToken, checkRole(["admin"]), async (r
   }
 });
 
-// 6. ADMIN: Approved application ka booth change / reassign karein
+// 6. ADMIN: Change / reassign booth for an approved application
 router.put("/:applicationId/reassign-booth", verifyToken, checkRole(["admin"]), async (req, res) => {
   try {
     const { applicationId } = req.params;
     const { newBoothId } = req.body;
 
     if (!mongoose.Types.ObjectId.isValid(applicationId) || !mongoose.Types.ObjectId.isValid(newBoothId)) {
-      return res.status(400).json({ message: "Invalid applicationId ya newBoothId" });
+      return res.status(400).json({ message: "Invalid applicationId or newBoothId" });
     }
 
     const application = await ExhibitorApplication.findById(applicationId);
     if (!application || application.status !== "approved") {
-      return res.status(400).json({ message: "Sirf approved application ka booth reassign ho sakta hai" });
+      return res.status(400).json({ message: "Only an approved application's booth can be reassigned" });
     }
 
     const newBooth = await Booth.findOneAndUpdate(
@@ -253,7 +253,7 @@ router.put("/:applicationId/reassign-booth", verifyToken, checkRole(["admin"]), 
     );
 
     if (!newBooth) {
-      return res.status(409).json({ message: "New booth available nahi hai" });
+      return res.status(409).json({ message: "New booth is not available" });
     }
 
     if (application.assignedBoothId) {
