@@ -5,9 +5,11 @@ import {
   LayoutDashboard,
   UserPlus,
   CalendarPlus,
+  CalendarClock,
   Grid,
   PlusSquare,
   FileEdit,
+  Building2,
   LogOut,
   Menu,
   X,
@@ -89,6 +91,13 @@ export default function Adminsidebar() {
       icon: CalendarPlus,
     },
     {
+      key: "schedule",
+      label: "Schedule",
+      to: "/admin/schedule",
+      end: false,
+      icon: CalendarClock,
+    },
+    {
       key: "showbooths",
       label: "Booths (2D Map)",
       to: "/admin/showbooths",
@@ -103,6 +112,20 @@ export default function Adminsidebar() {
       icon: PlusSquare,
     },
     {
+      key: "exhibitorrequests",
+      label: "Exhibitor Requests",
+      to: "/admin/exhibitor-requests",
+      end: false,
+      icon: Building2,
+    },
+    {
+      key: "showcompanies",
+      label: "Show Companies",
+      to: "/admin/companies",
+      end: false,
+      icon: Building2,
+    },
+    {
       key: "pageeditor",
       label: "Page Editor",
       to: "/admin/page-editor",
@@ -110,11 +133,11 @@ export default function Adminsidebar() {
       icon: FileEdit,
     },
     {
-    key: "bookbooths",
-    label: "Book Booths",
-    to: "/admin/bookbooths",
-    end: false,
-    icon: Grid,
+      key: "bookbooths",
+      label: "Book Booths",
+      to: "/admin/bookbooths",
+      end: false,
+      icon: Grid,
     },
   ];
 
@@ -464,6 +487,7 @@ export default function Adminsidebar() {
           backgroundColor: surfaceBg,
           color: textMain,
           borderColor: borderCol,
+          overflowY: "auto",
           transition: "background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease",
         }}
       >

@@ -83,7 +83,7 @@ router.get("/", verifyToken, checkRole(["exhibitor"]), async (req, res) => {
 // ==========================================
 
 // 3. ADMIN: Saari ya kisi expo/status ki applications dekhein
-router.get("/", verifyToken, checkRole(["admin"]), async (req, res) => {
+router.get("/admin", verifyToken, checkRole(["admin"]), async (req, res) => {
   try {
     const filter = {};
     if (req.query.expoId) {
