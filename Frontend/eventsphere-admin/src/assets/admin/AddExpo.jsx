@@ -1,21 +1,20 @@
-import { useEffect, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
-  PlusSquare,
+  CalendarPlus,
   ArrowLeft,
-  Hash,
-  DollarSign,
-  Layers,
-  Maximize2,
-  Grid,
-  Flag,
+  Type,
+  FileText,
+  MapPin,
+  Calendar,
+  Tag,
   Plus,
   RotateCcw,
+  ExternalLink,
 } from "lucide-react";
 import { useThemeMode } from "./Adminsidebar";
 
 const EXPOS_API = "http://localhost:5000/expos";
-const BOOTHS_API = "http://localhost:5000/booths";
 
 function getAuthHeaders() {
   const token =
@@ -42,41 +41,22 @@ const getAnimStyle = (baseStyle, isHovered, isActive, hoverShadow) => ({
   boxShadow: isHovered ? hoverShadow : baseStyle.boxShadow,
 });
 
-export default function AddBooth() {
+export default function AddExpo() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
   const { isDark } = useThemeMode();
 
-  const queryExpoId = searchParams.get("expoId") || "";
-  const queryRow = Number(searchParams.get("row") ?? 0);
-  const queryCol = Number(searchParams.get("col") ?? 0);
-
-  const [expos, setExpos] = useState([]);
-  const [loadingExpos, setLoadingExpos] = useState(true);
-
   const [formData, setFormData] = useState({
-    expoId: queryExpoId,
-    boothNumber:
-      searchParams.get("row") !== null && searchParams.get("col") !== null
-        ? `B-${queryRow + 1}${queryCol + 1}`
-        : "",
-    zone: "Standard",
-    size: "10x10 ft",
-    price: 15000,
-    row: Number.isNaN(queryRow) ? 0 : Math.max(0, queryRow),
-    col: Number.isNaN(queryCol) ? 0 : Math.max(0, queryCol),
-    status: "available",
+    title: "",
+    description: "",
+    location: "",
+    startDate: "",
+    endDate: "",
+    category: "Technology",
+    status: "upcoming",
   });
 
-  // Bulk Row Setup State (Max 8 booths per row)
-  const [bulkRow, setBulkRow] = useState(0);
-  const [bulkCount, setBulkCount] = useState(4);
-  const [bulkZone, setBulkZone] = useState("Standard");
-  const [bulkSize, setBulkSize] = useState("10x10 ft");
-  const [bulkPrice, setBulkPrice] = useState(15000);
-
+  const [createdExpoId, setCreatedExpoId] = useState("");
   const [saving, setSaving] = useState(false);
-  const [bulkSaving, setBulkSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [hoveredKey, setHoveredKey] = useState(null);
@@ -87,60 +67,36 @@ export default function AddBooth() {
   const borderCol = isDark ? "#334155" : "#e2e8f0";
   const textMain = isDark ? "#f8fafc" : "#0f172a";
   const textSub = isDark ? "#94a3b8" : "#64748b";
-
-  useEffect(() => {
-    const loadExpos = async () => {
-      setLoadingExpos(true);
-      try {
-        const res = await fetch(EXPOS_API);
-        const data = await res.json();
-        const list = Array.isArray(data) ? data : data.expos || data.data || [];
-        setExpos(list);
-
-        if (list.length > 0) {
-          setFormData((prev) => ({
-            ...prev,
-            expoId: prev.expoId || list[0]._id,
-          }));
-        }
-      } catch {
-        setError("Unable to load expos list from server.");
-      } finally {
-        setLoadingExpos(false);
-      }
-    };
-    loadExpos();
-  }, []);
+  const labelColor = isDark ? "#ffffff" : "#0f172a";
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
       ...prev,
-      [name]:
-        name === "price" || name === "row" || name === "col" ? Number(value) : value,
+      [name]: value,
     }));
     if (error) setError("");
   };
 
   const handleReset = () => {
-    setFormData((prev) => ({
-      expoId: prev.expoId || (expos[0]?._id ?? ""),
-      boothNumber: "",
-      zone: "Standard",
-      size: "10x10 ft",
-      price: 15000,
-      row: 0,
-      col: 0,
-      status: "available",
-    }));
+    setFormData({
+      title: "",
+      description: "",
+      location: "",
+      startDate: "",
+      endDate: "",
+      category: "Technology",
+      status: "upcoming",
+    });
+    setCreatedExpoId("");
     setError("");
     setSuccess("");
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.expoId) {
-      setError("Please select an expo.");
+    if (!formData.title.trim()) {
+      setError("Please enter an expo title.");
       return;
     }
 
@@ -149,83 +105,35 @@ export default function AddBooth() {
     setSuccess("");
 
     const payload = {
-      expoId: formData.expoId,
-      boothNumber: formData.boothNumber.trim(),
-      zone: formData.zone,
-      size: formData.size.trim() || "10x10 ft",
-      price: Number(formData.price),
-      coordinates: {
-        row: Number(formData.row),
-        col: Number(formData.col),
-      },
+      title: formData.title.trim(),
+      description: formData.description.trim(),
+      location: formData.location.trim(),
+      startDate: formData.startDate,
+      endDate: formData.endDate,
+      category: formData.category,
       status: formData.status,
     };
 
     try {
-      const res = await fetch(`${BOOTHS_API}/create`, {
+      const res = await fetch(EXPOS_API, {
         method: "POST",
         headers: getAuthHeaders(),
         body: JSON.stringify(payload),
       });
       const data = await res.json();
 
-      if (!res.ok) {
-        setError(data.message || data.error || "Unable to create booth.");
+      if (!res.ok || data.success === false) {
+        setError(data.message || data.error || "Unable to create expo.");
       } else {
-        setSuccess(data.message || "Booth created successfully!");
-        navigate("/admin/showbooths");
+        const newId = data?.expo?._id || data?.data?._id || data?._id || "";
+        setCreatedExpoId(newId);
+        setSuccess(data.message || "Expo created successfully!");
+        navigate("/admin/showexpos");
       }
     } catch {
-      setError("Unable to connect to server while creating booth.");
+      setError("Unable to connect to server while creating expo.");
     } finally {
       setSaving(false);
-    }
-  };
-
-  const handleBulkSubmit = async (e) => {
-    e.preventDefault();
-    if (!formData.expoId) {
-      setError("Please select an expo first.");
-      return;
-    }
-
-    const count = Math.max(1, Math.min(8, Number(bulkCount) || 1));
-    const rowNum = Math.max(0, Number(bulkRow) || 0);
-
-    const boothsPayload = Array.from({ length: count }, (_, idx) => ({
-      boothNumber: `R${rowNum + 1}-B${idx + 1}`,
-      zone: bulkZone,
-      size: bulkSize.trim() || "10x10 ft",
-      price: Number(bulkPrice) || 0,
-      coordinates: { row: rowNum, col: idx },
-      status: "available",
-    }));
-
-    setBulkSaving(true);
-    setError("");
-    setSuccess("");
-
-    try {
-      const res = await fetch(`${BOOTHS_API}/bulk-create`, {
-        method: "POST",
-        headers: getAuthHeaders(),
-        body: JSON.stringify({
-          expoId: formData.expoId,
-          booths: boothsPayload,
-        }),
-      });
-      const data = await res.json();
-
-      if (!res.ok) {
-        setError(data.message || data.error || "Bulk booth creation failed.");
-      } else {
-        setSuccess(data.message || `${count} booths created successfully!`);
-        navigate("/admin/showbooths");
-      }
-    } catch {
-      setError("Unable to connect to server during bulk creation.");
-    } finally {
-      setBulkSaving(false);
     }
   };
 
@@ -245,7 +153,8 @@ export default function AddBooth() {
     alignItems: "center",
     gap: "8px",
     cursor: "pointer",
-    transition: "transform 0.2s ease, box-shadow 0.25s ease, background-position 0.3s ease",
+    transition:
+      "transform 0.2s ease, box-shadow 0.25s ease, background-position 0.3s ease",
   };
 
   const submitBtnBase = {
@@ -264,7 +173,8 @@ export default function AddBooth() {
     justifyContent: "center",
     gap: "8px",
     cursor: "pointer",
-    transition: "transform 0.2s ease, box-shadow 0.25s ease, background-position 0.3s ease",
+    transition:
+      "transform 0.2s ease, box-shadow 0.25s ease, background-position 0.3s ease",
   };
 
   const resetBtnBase = {
@@ -283,7 +193,8 @@ export default function AddBooth() {
     justifyContent: "center",
     gap: "8px",
     cursor: "pointer",
-    transition: "transform 0.2s ease, box-shadow 0.25s ease, background-position 0.3s ease",
+    transition:
+      "transform 0.2s ease, box-shadow 0.25s ease, background-position 0.3s ease",
   };
 
   const inputStyle = {
@@ -306,7 +217,7 @@ export default function AddBooth() {
 
   return (
     <div
-      className="min-vh-100 p-3 p-md-4"
+      className={`min-vh-100 p-3 p-md-4 es-page-enter ${isDark ? "es-dark" : ""}`}
       style={{
         backgroundColor: pageBg,
         color: textMain,
@@ -337,48 +248,74 @@ export default function AddBooth() {
                   color: isDark ? "#a7f3d0" : "#0f766e",
                 }}
               >
-                <PlusSquare size={20} />
+                <CalendarPlus size={20} />
               </div>
               <div>
                 <h4 className="fw-bold mb-0" style={{ color: textMain }}>
-                  Add New Booth
+                  Add New Expo
                 </h4>
                 <small style={{ color: textSub }}>
-                  EventSphere Admin — Place single booth on 2D grid or generate a row (up to 8)
+                  EventSphere Admin — Create an expo and open it on the user side
                 </small>
               </div>
             </div>
 
-            <Link
-              to="/admin/showbooths"
-              onMouseEnter={() => setHoveredKey("back")}
-              onMouseLeave={() => {
-                setHoveredKey(null);
-                setActiveKey(null);
-              }}
-              onMouseDown={() => setActiveKey("back")}
-              onMouseUp={() => setActiveKey(null)}
-              style={getAnimStyle(
-                backBtnBase,
-                hoveredKey === "back",
-                activeKey === "back",
-                isDark
-                  ? "0 6px 14px rgba(0,0,0,0.4)"
-                  : "0 6px 14px rgba(254,215,170,0.65)"
-              )}
-            >
-              <ArrowLeft size={15} />
-              <span>Back to Floor Plan</span>
-            </Link>
+            <div className="d-flex flex-wrap gap-2">
+              <Link
+                to={createdExpoId ? `/expos/${createdExpoId}` : "/expos"}
+                target="_blank"
+                rel="noreferrer"
+                onMouseEnter={() => setHoveredKey("userView")}
+                onMouseLeave={() => {
+                  setHoveredKey(null);
+                  setActiveKey(null);
+                }}
+                onMouseDown={() => setActiveKey("userView")}
+                onMouseUp={() => setActiveKey(null)}
+                style={getAnimStyle(
+                  backBtnBase,
+                  hoveredKey === "userView",
+                  activeKey === "userView",
+                  isDark
+                    ? "0 6px 14px rgba(0,0,0,0.4)"
+                    : "0 6px 14px rgba(254,215,170,0.65)"
+                )}
+              >
+                <ExternalLink size={15} />
+                <span>User Expo Page</span>
+              </Link>
+
+              <Link
+                to="/admin/showexpos"
+                onMouseEnter={() => setHoveredKey("back")}
+                onMouseLeave={() => {
+                  setHoveredKey(null);
+                  setActiveKey(null);
+                }}
+                onMouseDown={() => setActiveKey("back")}
+                onMouseUp={() => setActiveKey(null)}
+                style={getAnimStyle(
+                  backBtnBase,
+                  hoveredKey === "back",
+                  activeKey === "back",
+                  isDark
+                    ? "0 6px 14px rgba(0,0,0,0.4)"
+                    : "0 6px 14px rgba(254,215,170,0.65)"
+                )}
+              >
+                <ArrowLeft size={15} />
+                <span>Back to Expos</span>
+              </Link>
+            </div>
           </div>
         </div>
 
         {error && <div className="alert alert-danger py-2 small">{error}</div>}
         {success && <div className="alert alert-success py-2 small">{success}</div>}
 
-        {/* Single Booth Form Card */}
+        {/* Add Expo Form Card */}
         <div
-          className="card border mb-4"
+          className="card border"
           style={{
             backgroundColor: cardBg,
             borderColor: borderCol,
@@ -387,49 +324,53 @@ export default function AddBooth() {
         >
           <div className="card-body p-4 p-md-5">
             <h6 className="fw-bold mb-3" style={{ color: textMain }}>
-              Single Booth Details
+              Expo Details
             </h6>
 
             <form onSubmit={handleSubmit}>
               <div className="row g-4">
                 <div className="col-md-6">
-                  <label className="form-label small fw-semibold">Expo *</label>
+                  <label
+                    className="form-label small fw-semibold"
+                    style={{ color: labelColor }}
+                  >
+                    Expo Title *
+                  </label>
                   <div className="input-group">
                     <span className="input-group-text" style={mintAddonStyle}>
-                      <Grid size={16} />
+                      <Type size={16} />
                     </span>
-                    <select
-                      name="expoId"
-                      className="form-select"
+                    <input
+                      type="text"
+                      name="title"
+                      className="form-control"
                       style={inputStyle}
-                      value={formData.expoId}
+                      placeholder="e.g. Global Tech & AI Expo 2026"
+                      value={formData.title}
                       onChange={handleChange}
-                      disabled={loadingExpos}
                       required
-                    >
-                      <option value="">Select Expo</option>
-                      {expos.map((ex) => (
-                        <option key={ex._id} value={ex._id}>
-                          {ex.title}
-                        </option>
-                      ))}
-                    </select>
+                    />
                   </div>
                 </div>
 
                 <div className="col-md-6">
-                  <label className="form-label small fw-semibold">Booth Number *</label>
+                  <label
+                    className="form-label small fw-semibold"
+                    style={{ color: labelColor }}
+                  >
+                    Location / Venue *
+                  </label>
                   <div className="input-group">
                     <span className="input-group-text" style={peachAddonStyle}>
-                      <Hash size={16} />
+                      <MapPin size={16} />
                     </span>
                     <input
                       type="text"
-                      name="boothNumber"
+                      name="location"
                       className="form-control"
                       style={inputStyle}
-                      placeholder="e.g. A-101"
-                      value={formData.boothNumber}
+                      placeholder="e.g. Expo Centre Hall 1"
+                      value={formData.location}
                       onChange={handleChange}
                       required
                     />
@@ -437,57 +378,22 @@ export default function AddBooth() {
                 </div>
 
                 <div className="col-md-4">
-                  <label className="form-label small fw-semibold">Zone</label>
+                  <label
+                    className="form-label small fw-semibold"
+                    style={{ color: labelColor }}
+                  >
+                    Start Date *
+                  </label>
                   <div className="input-group">
                     <span className="input-group-text" style={mintAddonStyle}>
-                      <Layers size={16} />
-                    </span>
-                    <select
-                      name="zone"
-                      className="form-select"
-                      style={inputStyle}
-                      value={formData.zone}
-                      onChange={handleChange}
-                    >
-                      <option value="Standard">Standard</option>
-                      <option value="VIP">VIP</option>
-                      <option value="Corner">Corner</option>
-                      <option value="Entrance">Entrance</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="col-md-4">
-                  <label className="form-label small fw-semibold">Size</label>
-                  <div className="input-group">
-                    <span className="input-group-text" style={peachAddonStyle}>
-                      <Maximize2 size={16} />
+                      <Calendar size={16} />
                     </span>
                     <input
-                      type="text"
-                      name="size"
+                      type="date"
+                      name="startDate"
                       className="form-control"
                       style={inputStyle}
-                      placeholder="10x10 ft"
-                      value={formData.size}
-                      onChange={handleChange}
-                    />
-                  </div>
-                </div>
-
-                <div className="col-md-4">
-                  <label className="form-label small fw-semibold">Price (PKR) *</label>
-                  <div className="input-group">
-                    <span className="input-group-text" style={mintAddonStyle}>
-                      <DollarSign size={16} />
-                    </span>
-                    <input
-                      type="number"
-                      name="price"
-                      min={0}
-                      className="form-control"
-                      style={inputStyle}
-                      value={formData.price}
+                      value={formData.startDate}
                       onChange={handleChange}
                       required
                     />
@@ -495,51 +401,96 @@ export default function AddBooth() {
                 </div>
 
                 <div className="col-md-4">
-                  <label className="form-label small fw-semibold">Grid Row (0-based) *</label>
-                  <input
-                    type="number"
-                    name="row"
-                    min={0}
-                    className="form-control"
-                    style={inputStyle}
-                    value={formData.row}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-
-                <div className="col-md-4">
-                  <label className="form-label small fw-semibold">Grid Col (0-based) *</label>
-                  <input
-                    type="number"
-                    name="col"
-                    min={0}
-                    className="form-control"
-                    style={inputStyle}
-                    value={formData.col}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-
-                <div className="col-md-4">
-                  <label className="form-label small fw-semibold">Status</label>
+                  <label
+                    className="form-label small fw-semibold"
+                    style={{ color: labelColor }}
+                  >
+                    End Date *
+                  </label>
                   <div className="input-group">
                     <span className="input-group-text" style={peachAddonStyle}>
-                      <Flag size={16} />
+                      <Calendar size={16} />
+                    </span>
+                    <input
+                      type="date"
+                      name="endDate"
+                      className="form-control"
+                      style={inputStyle}
+                      value={formData.endDate}
+                      onChange={handleChange}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="col-md-4">
+                  <label
+                    className="form-label small fw-semibold"
+                    style={{ color: labelColor }}
+                  >
+                    Category
+                  </label>
+                  <div className="input-group">
+                    <span className="input-group-text" style={mintAddonStyle}>
+                      <Tag size={16} />
                     </span>
                     <select
-                      name="status"
+                      name="category"
                       className="form-select"
                       style={inputStyle}
-                      value={formData.status}
+                      value={formData.category}
                       onChange={handleChange}
                     >
-                      <option value="available">Available</option>
-                      <option value="reserved">Reserved</option>
-                      <option value="booked">Booked</option>
-                      <option value="blocked">Blocked</option>
+                      <option value="Technology">Technology</option>
+                      <option value="Business">Business</option>
+                      <option value="Healthcare">Healthcare</option>
+                      <option value="Education">Education</option>
+                      <option value="Real Estate">Real Estate</option>
+                      <option value="Lifestyle">Lifestyle</option>
                     </select>
+                  </div>
+                </div>
+
+                <div className="col-md-4">
+                  <label
+                    className="form-label small fw-semibold"
+                    style={{ color: labelColor }}
+                  >
+                    Status
+                  </label>
+                  <select
+                    name="status"
+                    className="form-select"
+                    style={inputStyle}
+                    value={formData.status}
+                    onChange={handleChange}
+                  >
+                    <option value="upcoming">Upcoming</option>
+                    <option value="active">Active</option>
+                    <option value="completed">Completed</option>
+                  </select>
+                </div>
+
+                <div className="col-md-8">
+                  <label
+                    className="form-label small fw-semibold"
+                    style={{ color: labelColor }}
+                  >
+                    Description
+                  </label>
+                  <div className="input-group">
+                    <span className="input-group-text" style={peachAddonStyle}>
+                      <FileText size={16} />
+                    </span>
+                    <textarea
+                      name="description"
+                      rows={3}
+                      className="form-control"
+                      style={inputStyle}
+                      placeholder="Write expo overview, highlights, and exhibitor details..."
+                      value={formData.description}
+                      onChange={handleChange}
+                    />
                   </div>
                 </div>
               </div>
@@ -591,100 +542,8 @@ export default function AddBooth() {
                   )}
                 >
                   <Plus size={16} />
-                  <span>{saving ? "Saving Booth..." : "Save Booth"}</span>
+                  <span>{saving ? "Saving Expo..." : "Save Expo"}</span>
                 </button>
-              </div>
-            </form>
-          </div>
-        </div>
-
-        {/* Bulk Row Setup Card */}
-        <div
-          className="card border"
-          style={{
-            backgroundColor: cardBg,
-            borderColor: borderCol,
-            borderRadius: "12px",
-          }}
-        >
-          <div className="card-body p-4 p-md-5">
-            <h6 className="fw-bold mb-3" style={{ color: textMain }}>
-              Quick Row Bulk Setup (Max 8 Booths in One Row)
-            </h6>
-
-            <form onSubmit={handleBulkSubmit}>
-              <div className="row g-3 align-items-end">
-                <div className="col-md-2">
-                  <label className="form-label small fw-semibold">Row (0-based)</label>
-                  <input
-                    type="number"
-                    min={0}
-                    className="form-control"
-                    style={inputStyle}
-                    value={bulkRow}
-                    onChange={(e) => setBulkRow(Number(e.target.value))}
-                  />
-                </div>
-                <div className="col-md-2">
-                  <label className="form-label small fw-semibold">Booth Count (Max 8)</label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={8}
-                    className="form-control"
-                    style={inputStyle}
-                    value={bulkCount}
-                    onChange={(e) =>
-                      setBulkCount(Math.max(1, Math.min(8, Number(e.target.value) || 1)))
-                    }
-                  />
-                </div>
-                <div className="col-md-2">
-                  <label className="form-label small fw-semibold">Zone</label>
-                  <select
-                    className="form-select"
-                    style={inputStyle}
-                    value={bulkZone}
-                    onChange={(e) => setBulkZone(e.target.value)}
-                  >
-                    <option value="Standard">Standard</option>
-                    <option value="VIP">VIP</option>
-                    <option value="Corner">Corner</option>
-                    <option value="Entrance">Entrance</option>
-                  </select>
-                </div>
-                <div className="col-md-2">
-                  <label className="form-label small fw-semibold">Size</label>
-                  <input
-                    type="text"
-                    className="form-control"
-                    style={inputStyle}
-                    value={bulkSize}
-                    onChange={(e) => setBulkSize(e.target.value)}
-                  />
-                </div>
-                <div className="col-md-2">
-                  <label className="form-label small fw-semibold">Price (PKR)</label>
-                  <input
-                    type="number"
-                    min={0}
-                    className="form-control"
-                    style={inputStyle}
-                    value={bulkPrice}
-                    onChange={(e) => setBulkPrice(Number(e.target.value))}
-                  />
-                </div>
-                <div className="col-md-2">
-                  <button
-                    type="submit"
-                    disabled={bulkSaving}
-                    className="w-100"
-                    style={submitBtnBase}
-                  >
-                    <Plus size={15} />
-                    <span>{bulkSaving ? "Adding..." : "Create Row"}</span>
-                  </button>
-                </div>
               </div>
             </form>
           </div>

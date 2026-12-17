@@ -18,6 +18,7 @@ const documentsRoutes = require("./routes/documents");
 const messageRoutes = require("./routes/messageRoutes");
 const googleAuthRoutes = require("./routes/googleAuth");
 const passwordResetRoutes = require("./routes/passwordReset");
+const analyticsRoutes = require("./routes/analytics");
 
 const app = express();
 
@@ -56,6 +57,8 @@ app.use("/register", registerRoutes);
 app.use("/companyprofile", companyProfileRoutes);
 console.log("Company Profile Route Mounted");
 app.use("/documents", documentsRoutes);
+app.use("/analytics", analyticsRoutes);
+console.log("Analytics Route Mounted");
 
 app.use("/expos", expoRoutes);
 app.use("/pages", pageContentRoutes);

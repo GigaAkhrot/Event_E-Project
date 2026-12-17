@@ -87,6 +87,7 @@ export default function AddBooth() {
   const borderCol = isDark ? "#334155" : "#e2e8f0";
   const textMain = isDark ? "#f8fafc" : "#0f172a";
   const textSub = isDark ? "#94a3b8" : "#64748b";
+  const labelColor = isDark ? "#ffffff" : "#0f172a";
 
   useEffect(() => {
     const loadExpos = async () => {
@@ -306,7 +307,7 @@ export default function AddBooth() {
 
   return (
     <div
-      className="min-vh-100 p-3 p-md-4"
+      className={`min-vh-100 p-3 p-md-4 es-page-enter ${isDark ? "es-dark" : ""}`}
       style={{
         backgroundColor: pageBg,
         color: textMain,
@@ -393,7 +394,9 @@ export default function AddBooth() {
             <form onSubmit={handleSubmit}>
               <div className="row g-4">
                 <div className="col-md-6">
-                  <label className="form-label small fw-semibold">Expo *</label>
+                  <label className="form-label small fw-semibold" style={{ color: labelColor }}>
+                    Expo *
+                  </label>
                   <div className="input-group">
                     <span className="input-group-text" style={mintAddonStyle}>
                       <Grid size={16} />
@@ -418,7 +421,9 @@ export default function AddBooth() {
                 </div>
 
                 <div className="col-md-6">
-                  <label className="form-label small fw-semibold">Booth Number *</label>
+                  <label className="form-label small fw-semibold" style={{ color: labelColor }}>
+                    Booth Number *
+                  </label>
                   <div className="input-group">
                     <span className="input-group-text" style={peachAddonStyle}>
                       <Hash size={16} />
@@ -437,7 +442,9 @@ export default function AddBooth() {
                 </div>
 
                 <div className="col-md-4">
-                  <label className="form-label small fw-semibold">Zone</label>
+                  <label className="form-label small fw-semibold" style={{ color: labelColor }}>
+                    Zone
+                  </label>
                   <div className="input-group">
                     <span className="input-group-text" style={mintAddonStyle}>
                       <Layers size={16} />
@@ -458,7 +465,9 @@ export default function AddBooth() {
                 </div>
 
                 <div className="col-md-4">
-                  <label className="form-label small fw-semibold">Size</label>
+                  <label className="form-label small fw-semibold" style={{ color: labelColor }}>
+                    Size
+                  </label>
                   <div className="input-group">
                     <span className="input-group-text" style={peachAddonStyle}>
                       <Maximize2 size={16} />
@@ -476,7 +485,9 @@ export default function AddBooth() {
                 </div>
 
                 <div className="col-md-4">
-                  <label className="form-label small fw-semibold">Price (PKR) *</label>
+                  <label className="form-label small fw-semibold" style={{ color: labelColor }}>
+                    Price (PKR) *
+                  </label>
                   <div className="input-group">
                     <span className="input-group-text" style={mintAddonStyle}>
                       <DollarSign size={16} />
@@ -495,7 +506,9 @@ export default function AddBooth() {
                 </div>
 
                 <div className="col-md-4">
-                  <label className="form-label small fw-semibold">Grid Row (0-based) *</label>
+                  <label className="form-label small fw-semibold" style={{ color: labelColor }}>
+                    Grid Row (0-based) *
+                  </label>
                   <input
                     type="number"
                     name="row"
@@ -509,7 +522,9 @@ export default function AddBooth() {
                 </div>
 
                 <div className="col-md-4">
-                  <label className="form-label small fw-semibold">Grid Col (0-based) *</label>
+                  <label className="form-label small fw-semibold" style={{ color: labelColor }}>
+                    Grid Col (0-based) *
+                  </label>
                   <input
                     type="number"
                     name="col"
@@ -523,7 +538,9 @@ export default function AddBooth() {
                 </div>
 
                 <div className="col-md-4">
-                  <label className="form-label small fw-semibold">Status</label>
+                  <label className="form-label small fw-semibold" style={{ color: labelColor }}>
+                    Status
+                  </label>
                   <div className="input-group">
                     <span className="input-group-text" style={peachAddonStyle}>
                       <Flag size={16} />
@@ -615,7 +632,9 @@ export default function AddBooth() {
             <form onSubmit={handleBulkSubmit}>
               <div className="row g-3 align-items-end">
                 <div className="col-md-2">
-                  <label className="form-label small fw-semibold">Row (0-based)</label>
+                  <label className="form-label small fw-semibold" style={{ color: labelColor }}>
+                    Row (0-based)
+                  </label>
                   <input
                     type="number"
                     min={0}
@@ -626,7 +645,9 @@ export default function AddBooth() {
                   />
                 </div>
                 <div className="col-md-2">
-                  <label className="form-label small fw-semibold">Booth Count</label>
+                  <label className="form-label small fw-semibold" style={{ color: labelColor }}>
+                    Booth Count
+                  </label>
                   <input
                     type="number"
                     min={1}
@@ -638,7 +659,9 @@ export default function AddBooth() {
                   />
                 </div>
                 <div className="col-md-2">
-                  <label className="form-label small fw-semibold">Zone</label>
+                  <label className="form-label small fw-semibold" style={{ color: labelColor }}>
+                    Zone
+                  </label>
                   <select
                     className="form-select"
                     style={inputStyle}
@@ -652,7 +675,9 @@ export default function AddBooth() {
                   </select>
                 </div>
                 <div className="col-md-2">
-                  <label className="form-label small fw-semibold">Size</label>
+                  <label className="form-label small fw-semibold" style={{ color: labelColor }}>
+                    Size
+                  </label>
                   <input
                     type="text"
                     className="form-control"
@@ -662,7 +687,9 @@ export default function AddBooth() {
                   />
                 </div>
                 <div className="col-md-2">
-                  <label className="form-label small fw-semibold">Price (PKR)</label>
+                  <label className="form-label small fw-semibold" style={{ color: labelColor }}>
+                    Price (PKR)
+                  </label>
                   <input
                     type="number"
                     min={0}

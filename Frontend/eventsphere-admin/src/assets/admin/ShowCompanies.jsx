@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { useThemeMode } from "./Adminsidebar";
 
-const COMPANIES_API = "http://localhost:5000/company-profile/all";
+const COMPANIES_API = "http://localhost:5000/companyprofile/all";
 
 function getAuthHeaders() {
   const token =
@@ -80,12 +80,21 @@ export default function ShowCompanies() {
         headers: getAuthHeaders(),
         signal: controller.signal,
       });
-      const data = await res.json();
+
+      let data = {};
+      try {
+        data = await res.json();
+      } catch {
+        data = {};
+      }
 
       if (controller.signal.aborted) return;
 
       if (!res.ok || data.success === false) {
-        setError(data.message || "Unable to load company profiles.");
+        setError(
+          data.message ||
+            `Unable to load company profiles (Status ${res.status}).`
+        );
         setCompanies([]);
       } else {
         setCompanies(Array.isArray(data.companies) ? data.companies : []);
@@ -97,7 +106,11 @@ export default function ShowCompanies() {
       }
     } catch (err) {
       if (err?.name !== "AbortError") {
-        setError("Unable to connect to server while loading companies.");
+        setError(
+          err?.message
+            ? `Unable to connect to server: ${err.message}`
+            : "Unable to connect to server while loading companies."
+        );
       }
     } finally {
       if (!controller.signal.aborted) {
@@ -127,10 +140,18 @@ export default function ShowCompanies() {
         headers: getAuthHeaders(),
         body: JSON.stringify({ status: nextStatus }),
       });
-      const data = await res.json();
+
+      let data = {};
+      try {
+        data = await res.json();
+      } catch {
+        data = {};
+      }
 
       if (!res.ok || data.success === false) {
-        setError(data.message || "Unable to update status.");
+        setError(
+          data.message || `Unable to update status (Status ${res.status}).`
+        );
       } else {
         setSuccess(data.message || `Status updated to ${nextStatus}`);
         setCompanies((prev) =>
@@ -139,8 +160,12 @@ export default function ShowCompanies() {
           )
         );
       }
-    } catch {
-      setError("Unable to connect to server while updating status.");
+    } catch (err) {
+      setError(
+        err?.message
+          ? `Unable to connect to server: ${err.message}`
+          : "Unable to connect to server while updating status."
+      );
     } finally {
       setBusyId(null);
     }
@@ -157,17 +182,30 @@ export default function ShowCompanies() {
         method: "DELETE",
         headers: getAuthHeaders(),
       });
-      const data = await res.json();
+
+      let data = {};
+      try {
+        data = await res.json();
+      } catch {
+        data = {};
+      }
 
       if (!res.ok || data.success === false) {
-        setError(data.message || "Unable to delete company profile.");
+        setError(
+          data.message ||
+            `Unable to delete company profile (Status ${res.status}).`
+        );
       } else {
         setSuccess(data.message || "Company profile deleted.");
         setCompanies((prev) => prev.filter((item) => item._id !== companyId));
         setTotalCount((prev) => Math.max(0, prev - 1));
       }
-    } catch {
-      setError("Unable to connect to server while deleting company.");
+    } catch (err) {
+      setError(
+        err?.message
+          ? `Unable to connect to server: ${err.message}`
+          : "Unable to connect to server while deleting company."
+      );
     } finally {
       setBusyId(null);
     }

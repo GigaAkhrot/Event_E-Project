@@ -29,16 +29,35 @@
 }
 
 .es-card {
-  background: #ffffff;
+  background-color: #ffffff;
   border: 1px solid #e2e8f0;
+  color: #0f172a;
   border-radius: 14px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease,
+    background-color 0.25s ease, color 0.25s ease;
 }
 
 .es-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 12px 24px -12px rgba(15, 23, 42, 0.14);
   border-color: #cbd5e1;
+}
+
+/* Dark Mode Cards & Numbers */
+.es-dark .es-card {
+  background-color: #0f172a;
+  border-color: #334155;
+  color: #ffffff;
+}
+
+.es-dark .es-card:hover {
+  box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.55);
+  border-color: #475569;
+}
+
+.es-card h3,
+.card h3 {
+  color: inherit !important;
 }
 
 .es-nav-link {
@@ -72,8 +91,11 @@
 .es-bar-fill {
   transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
 @media (min-width: 768px) {
   .admin-main-content {
     margin-left: 230px;
   }
 }
+.es-dark [data-kpi-value="true"] { color: #ffffff !important; }
+.es-page-enter:not(.es-dark) [data-kpi-value="true"] { color: #0f172a !important; }
