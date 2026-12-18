@@ -6,16 +6,16 @@ const { User } = require("../models/Auth/register");
 const router = express.Router();
 
 function getAuthConfig() {
-  // Circular dependency avoid karne ke liye function ke andar require kiya gaya hai
-  const { AUTH_CONFIG } = require("../index");
-  return AUTH_CONFIG;
+  const indexModule = require("../index");
+  return indexModule.AUTH_CONFIG || {};
 }
 
 function createTransporter(config) {
+  const port = Number(config.SMTP_PORT || 587);
   return nodemailer.createTransport({
-    host: config.SMTP_HOST,
-    port: Number(config.SMTP_PORT || 587),
-    secure: Number(config.SMTP_PORT) === 465,
+    host: config.SMTP_HOST || "smtp.gmail.com",
+    port,
+    secure: port === 465,
     auth: {
       user: config.SMTP_USER,
       pass: config.SMTP_PASS,
@@ -23,8 +23,7 @@ function createTransporter(config) {
   });
 }
 
-// POST /api/forgot-password
-router.post("/", async (req, res) => {
+async function handleForgotPassword(req, res) {
   try {
     const { email } = req.body;
     const config = getAuthConfig();
@@ -52,14 +51,18 @@ router.post("/", async (req, res) => {
       .digest("hex");
 
     user.resetPasswordToken = hashedToken;
-    user.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
+    user.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000);
     await user.save({ validateBeforeSave: false });
 
-    const resetUrl = `${config.CLIENT_URL}/reset-password/${rawToken}`;
+    const clientUrl = (config.CLIENT_URL || "http://localhost:5173").replace(
+      /\/+$/,
+      ""
+    );
+    const resetUrl = `${clientUrl}/reset-password/${rawToken}`;
 
     const transporter = createTransporter(config);
     await transporter.sendMail({
-      from: config.EMAIL_FROM,
+      from: config.EMAIL_FROM || config.SMTP_USER,
       to: user.email,
       subject: "Reset Your Password",
       text: `Reset your password (valid for 15 minutes): ${resetUrl}`,
@@ -80,11 +83,9 @@ router.post("/", async (req, res) => {
       .status(500)
       .json({ success: false, message: "Could not send reset email" });
   }
-});
+}
 
-// POST /api/reset-password/:token
-router.post("/reset-password/:token", async (req, res) => {
-
+async function handleResetPassword(req, res) {
   try {
     const { token } = req.params;
     const { password } = req.body;
@@ -107,12 +108,13 @@ router.post("/reset-password/:token", async (req, res) => {
     }).select("+password +resetPasswordToken +resetPasswordExpires");
 
     if (!user) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Reset token is invalid or has expired" });
+      return res.status(400).json({
+        success: false,
+        message: "Reset token is invalid or has expired",
+      });
     }
 
-    user.password = password; // pre("save") hook password hash karega
+    user.password = password;
     user.resetPasswordToken = undefined;
     user.resetPasswordExpires = undefined;
     await user.save();
@@ -127,6 +129,9 @@ router.post("/reset-password/:token", async (req, res) => {
       .status(500)
       .json({ success: false, message: "Could not reset password" });
   }
-});
+}
+
+router.post("/forgot-password", handleForgotPassword);
+router.post("/reset-password/:token", handleResetPassword);
 
 module.exports = router;

@@ -87,7 +87,7 @@ function AuthModal({ onClose, initialMode = "login" }) {
           password,
         });
       } else {
-        response = await axios.post(`${API_URL}/register/register`, {
+        response = await axios.post(`${API_URL}/register`, {
           name,
           email,
           password,

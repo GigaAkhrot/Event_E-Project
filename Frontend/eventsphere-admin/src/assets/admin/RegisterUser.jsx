@@ -119,8 +119,8 @@ export default function RegisterUser() {
         }
       }
 
-      // 3. Register User
-      const res = await fetch(`${API_URL}/register`, {
+      // 3. Register User (exact mounted route: POST /register)
+      const res = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...formData, email }),
