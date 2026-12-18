@@ -37,7 +37,7 @@ import ExhibitorDashboard from "./assets/admin/pages/exhibitor/Dashboard";
 import CompanyProfile from "./assets/admin/pages/exhibitor/CompanyProfile";
 import ExhibitorBookBooths from "./assets/admin/pages/exhibitor/BookBooths";
 import MyBookings from "./assets/admin/pages/exhibitor/MyBookings";
-
+import ExhibitorMessages from "./assets/admin/ExhibitorMessages";
 function App() {
   return (
     <AlertProvider>
@@ -68,7 +68,7 @@ function App() {
             <Route path="addexpo" element={<Addexpo />} />
             <Route path="showexpo" element={<ShowExpo />} />
             <Route path="editexpo/:id" element={<EditExpo />} />
-
+            
             <Route path="showbooths" element={<ShowBooths />} />
             <Route path="bookbooths" element={<ShowBooths />} />
             <Route path="addbooth" element={<AddBooth />} />
@@ -89,6 +89,7 @@ function App() {
             <Route path="company-profile" element={<CompanyProfile />} />
             <Route path="book-booths" element={<ExhibitorBookBooths />} />
             <Route path="my-bookings" element={<MyBookings />} />
+            <Route path="/exhibitor/messages" element={<ExhibitorMessages />} />
           </Route>
 
         </Routes>
