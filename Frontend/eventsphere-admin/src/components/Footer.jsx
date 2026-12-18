@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 import "./Components.css";
 
@@ -15,7 +14,6 @@ const footerBubbles = [
 function Footer() {
   return (
     <footer className="main-footer">
-
       {/* FOOTER EDGE LIGHT */}
       <div className="footer-top-line"></div>
 
@@ -35,16 +33,23 @@ function Footer() {
       </div>
 
       <div className="footer-content">
-
         <div className="footer-brand">
           <Link to="/" className="brand-logo">
-            EVENT<span>SPHERE</span>
-            <small>WHERE CONNECTIONS HAPPEN</small>
+            <img
+              src="/transparentBgLogo.png"
+              alt="EventSphere Logo"
+              className="brand-image"
+            />
+
+            <div className="brand-text">
+              EVENT<span>SPHERE</span>
+              <small>WHERE CONNECTIONS HAPPEN</small>
+            </div>
           </Link>
 
           <p>
-            Bringing industries, innovators and opportunities
-            together through extraordinary exhibition experiences.
+            Bringing industries, innovators and opportunities together through
+            extraordinary exhibition experiences.
           </p>
 
           <Link to="/events" className="footer-explore">
@@ -71,14 +76,12 @@ function Footer() {
           <Link to="/contact">Contact Us</Link>
           <Link to="/help">Help Center</Link>
         </div>
-
       </div>
 
       <div className="footer-bottom">
         <p>© 2026 EventSphere. All rights reserved.</p>
         <p>Discover. Connect. Experience.</p>
       </div>
-
     </footer>
   );
 }
