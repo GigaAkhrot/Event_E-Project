@@ -264,4 +264,53 @@ router.post("/attendee/:expoId/:peerUserId", verifyToken, async (req, res) => {
   }
 });
 
+// 9. ADMIN: Saari exhibitor <-> admin conversations ki list (Inbox)
+router.get("/admin-inbox", verifyToken, checkRole(["admin"]), async (req, res) => {
+  try {
+    const filter = { chatType: "admin" };
+    if (req.query.expoId && mongoose.Types.ObjectId.isValid(req.query.expoId)) {
+      filter.expoId = req.query.expoId;
+    }
+
+    const messages = await Message.find(filter)
+      .sort({ createdAt: -1 })
+      .populate("expoId", "title location")
+      .populate("senderId", "name email role")
+      .populate("receiverId", "name email role");
+
+    const map = new Map();
+
+    for (const m of messages) {
+      const exhibitor = m.senderRole === "exhibitor" ? m.senderId : m.receiverId;
+      if (!exhibitor || !m.expoId) continue;
+
+      const key = `${m.expoId._id}_${exhibitor._id}`;
+      if (!map.has(key)) {
+        map.set(key, {
+          key,
+          expoId: m.expoId._id,
+          expoTitle: m.expoId.title,
+          exhibitorId: exhibitor._id,
+          exhibitorName: exhibitor.name || "Exhibitor",
+          exhibitorEmail: exhibitor.email || "",
+          lastMessage: m.message,
+          lastSenderRole: m.senderRole,
+          lastMessageAt: m.createdAt,
+          totalMessages: 1
+        });
+      } else {
+        map.get(key).totalMessages += 1;
+      }
+    }
+
+    const conversations = Array.from(map.values()).sort(
+      (a, b) => new Date(b.lastMessageAt) - new Date(a.lastMessageAt)
+    );
+
+    res.status(200).json({ count: conversations.length, conversations });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 module.exports = router;

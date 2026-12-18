@@ -42,7 +42,7 @@ router.post("/", verifyToken, checkRole(["admin"]), async (req, res) => {
 });
 
 // 2. ADMIN: Ek sath multiple booths create karein (Fast floor plan setup)
-router.post("/", verifyToken, checkRole(["admin"]), async (req, res) => {
+router.post("/bulk", verifyToken, checkRole(["admin"]), async (req, res) => {
   try {
     const { expoId, booths } = req.body;
 
@@ -186,8 +186,7 @@ router.delete("/:boothId", verifyToken, checkRole(["admin"]), async (req, res) =
 // ==========================================
 
 // 1. EXHIBITOR: Apne reserved/booked booths ki list aur full details dekhein
-router.get("/", verifyToken, checkRole(["exhibitor"]), async (req, res) => {
-  try {
+router.get("/", verifyToken, checkRole(["admin", "exhibitor"]), async (req, res) => {  try {
     const myBooths = await Booth.find({ exhibitorId: req.user.id })
       .populate("expoId", "title location startDate endDate status")
       .sort({ updatedAt: -1 });

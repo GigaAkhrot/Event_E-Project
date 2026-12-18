@@ -149,6 +149,12 @@ function AuthModal({ onClose, initialMode = "login" }) {
           </button>
 
           <div className="auth-content">
+            <img
+              src="/transparentBgLogo.png"
+              alt="EventSphere Logo"
+              className="auth-logo"
+            />
+
             <p className="auth-eyebrow">EVENTSPHERE</p>
 
             <h2>
