@@ -1,4 +1,3 @@
-
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 /* NOT ADMIN */
@@ -71,6 +70,7 @@ function App() {
             <Route path="editexpo/:id" element={<EditExpo />} />
 
             <Route path="showbooths" element={<ShowBooths />} />
+            <Route path="bookbooths" element={<ShowBooths />} />
             <Route path="addbooth" element={<AddBooth />} />
             <Route path="editbooth/:boothId" element={<EditBooth />} />
 
