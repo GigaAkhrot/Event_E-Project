@@ -163,7 +163,7 @@ export default function AddBooth() {
     };
 
     try {
-      const res = await fetch(`${BOOTHS_API}/create`, {
+      const res = await fetch(`${BOOTHS_API}`, {
         method: "POST",
         headers: getAuthHeaders(),
         body: JSON.stringify(payload),
@@ -207,7 +207,7 @@ export default function AddBooth() {
     setSuccess("");
 
     try {
-      const res = await fetch(`${BOOTHS_API}/bulk-create`, {
+      const res = await fetch(`${BOOTHS_API}/bulk`, {
         method: "POST",
         headers: getAuthHeaders(),
         body: JSON.stringify({
