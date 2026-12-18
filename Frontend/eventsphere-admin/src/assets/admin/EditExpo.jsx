@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import imageCompression from "browser-image-compression";
 import {
-  CalendarPlus,
+  CalendarCog,
   ArrowLeft,
   Type,
   MapPin,
@@ -11,14 +11,13 @@ import {
   Flag,
   DoorOpen,
   FileText,
-  Plus,
+  Save,
   Search,
   Check,
   X,
   Sparkles,
   RefreshCw,
   ImagePlus,
-  RotateCcw,
 } from "lucide-react";
 import { useThemeMode } from "./Adminsidebar";
 
@@ -52,6 +51,13 @@ function getTodayDateString() {
   const month = String(now.getMonth() + 1).padStart(2, "0");
   const day = String(now.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
+}
+
+function toDateInputValue(dateVal) {
+  if (!dateVal) return "";
+  const d = new Date(dateVal);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toISOString().split("T")[0];
 }
 
 function buildSuggestedThemes(title) {
@@ -243,27 +249,28 @@ function loadLeaflet() {
   });
 }
 
-const INITIAL_FORM_STATE = {
-  title: "",
-  description: "",
-  location: "",
-  theme: "",
-  startDate: "",
-  endDate: "",
-  status: "Draft",
-  registrationOpen: false,
-  coverImage: "",
-};
-
-export default function AddExpo() {
+export default function EditExpo() {
+  const { id } = useParams();
   const navigate = useNavigate();
   const { isDark } = useThemeMode();
   const today = getTodayDateString();
 
-  const [formData, setFormData] = useState(INITIAL_FORM_STATE);
+  const [formData, setFormData] = useState({
+    title: "",
+    description: "",
+    location: "",
+    theme: "",
+    startDate: "",
+    endDate: "",
+    status: "Draft",
+    registrationOpen: false,
+    coverImage: "",
+  });
+
   const [themeSuggestionIndex, setThemeSuggestionIndex] = useState(0);
   const [suggestionIndex, setSuggestionIndex] = useState(0);
 
+  const [fetching, setFetching] = useState(true);
   const [compressing, setCompressing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -323,6 +330,39 @@ export default function AddExpo() {
   const handleNextSuggestion = () => {
     setSuggestionIndex((prev) => prev + 1);
   };
+
+  useEffect(() => {
+    const fetchExpo = async () => {
+      setFetching(true);
+      setError("");
+      try {
+        const res = await fetch(`${API_URL}/${id}`);
+        const data = await res.json();
+
+        if (!res.ok || !data.success || !data.expo) {
+          setError(data.message || "Expo nahi mila.");
+        } else {
+          setFormData({
+            title: data.expo.title || "",
+            description: data.expo.description || "",
+            location: data.expo.location || "",
+            theme: data.expo.theme || "",
+            startDate: toDateInputValue(data.expo.startDate),
+            endDate: toDateInputValue(data.expo.endDate),
+            status: data.expo.status || "Draft",
+            registrationOpen: Boolean(data.expo.registrationOpen),
+            coverImage: data.expo.coverImage || "",
+          });
+        }
+      } catch {
+        setError("Server se connect nahi ho saka. Backend check karein.");
+      } finally {
+        setFetching(false);
+      }
+    };
+
+    if (id) fetchExpo();
+  }, [id]);
 
   const reverseGeocode = async (lat, lng) => {
     setFetchingAddress(true);
@@ -538,16 +578,6 @@ export default function AddExpo() {
     if (error) setError("");
   };
 
-  const handleReset = () => {
-    setFormData(INITIAL_FORM_STATE);
-    setThemeSuggestionIndex(0);
-    setSuggestionIndex(0);
-    setError("");
-    setSuccess("");
-    const imageInput = document.getElementById("expo-cover-image");
-    if (imageInput) imageInput.value = "";
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (compressing) return;
@@ -570,22 +600,22 @@ export default function AddExpo() {
 
     setSaving(true);
     try {
-      const res = await fetch(API_URL, {
-        method: "POST",
+      const res = await fetch(`${API_URL}/${id}`, {
+        method: "PUT",
         headers: getAuthHeaders(),
         body: JSON.stringify(formData),
       });
 
       const data = await res.json();
 
-      if (!res.ok || data.success === false) {
-        setError(data.message || "Expo create nahi ho saka.");
+      if (!res.ok || !data.success) {
+        setError(data.message || "Expo update nahi ho saka.");
       } else {
-        setSuccess(data.message || "Expo successfully create ho gaya!");
+        setSuccess(data.message || "Expo successfully update ho gaya!");
         navigate("/admin/showexpo");
       }
     } catch {
-      setError("Create karte waqt server se connect nahi ho saka.");
+      setError("Update karte waqt server se connect nahi ho saka.");
     } finally {
       setSaving(false);
     }
@@ -636,7 +666,7 @@ export default function AddExpo() {
       : "0 2px 8px rgba(254, 205, 211, 0.45)",
   };
 
-  const createBtnBase = {
+  const updateBtnBase = {
     background: isDark
       ? "linear-gradient(135deg, rgba(167, 243, 208, 0.28) 0%, rgba(254, 215, 170, 0.28) 100%)"
       : "linear-gradient(135deg, #a7f3d0 0%, #fed7aa 100%)",
@@ -726,14 +756,14 @@ export default function AddExpo() {
                   color: isDark ? "#a7f3d0" : "#0f766e",
                 }}
               >
-                <CalendarPlus size={20} />
+                <CalendarCog size={20} />
               </div>
               <div>
                 <h4 className="fw-bold mb-0" style={{ color: textMain }}>
-                  Add New Expo
+                  Edit Expo
                 </h4>
                 <small style={{ color: textSub }}>
-                  EventSphere Admin Panel — Create expo schedule, venue, theme & details
+                  EventSphere Admin Panel — Update expo schedule, status & details
                 </small>
               </div>
             </div>
@@ -776,454 +806,442 @@ export default function AddExpo() {
             {error && <div className="alert alert-danger py-2 small">{error}</div>}
             {success && <div className="alert alert-success py-2 small">{success}</div>}
 
-            <form onSubmit={handleSubmit}>
-              <div className="row g-4">
-                <div className="col-md-6">
-                  <label className="form-label small fw-semibold" style={{ color: labelColor }}>
-                    Expo Title
-                  </label>
-                  <div className="input-group">
-                    <span className="input-group-text" style={mintAddonStyle}>
-                      <Type size={16} />
-                    </span>
-                    <input
-                      type="text"
-                      name="title"
-                      className="form-control"
-                      style={inputStyle}
-                      placeholder="Enter expo title"
-                      value={formData.title}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="col-md-6">
-                  <label className="form-label small fw-semibold" style={{ color: labelColor }}>
-                    Location
-                  </label>
-                  <div className="input-group">
-                    <span className="input-group-text" style={peachAddonStyle}>
-                      <MapPin size={16} />
-                    </span>
-                    <input
-                      type="text"
-                      name="location"
-                      className="form-control"
-                      style={inputStyle}
-                      placeholder="Type venue/city or pick from map"
-                      value={formData.location}
-                      onChange={handleChange}
-                      required
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowMapModal(true)}
-                      onMouseEnter={() => setHoveredKey("mappick")}
-                      onMouseLeave={() => {
-                        setHoveredKey(null);
-                        setActiveKey(null);
-                      }}
-                      onMouseDown={() => setActiveKey("mappick")}
-                      onMouseUp={() => setActiveKey(null)}
-                      style={getAnimStyle(
-                        mapPickerBtnBase,
-                        hoveredKey === "mappick",
-                        activeKey === "mappick",
-                        isDark
-                          ? "0 4px 10px rgba(0, 0, 0, 0.35)"
-                          : "0 4px 10px rgba(167, 243, 208, 0.55)"
-                      )}
-                      title="Select location from Map"
-                    >
-                      <span>Map</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div className="col-md-4">
-                  <div className="d-flex align-items-center justify-content-between gap-1 mb-1">
-                    <label className="form-label small fw-semibold mb-0" style={{ color: labelColor }}>
-                      Theme
+            {fetching ? (
+              <div className="text-center py-5" style={{ color: textSub }}>
+                Loading expo details...
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit}>
+                <div className="row g-4">
+                  <div className="col-md-6">
+                    <label className="form-label small fw-semibold" style={{ color: labelColor }}>
+                      Expo Title
                     </label>
-                    {currentThemeSuggestion && (
-                      <div className="d-flex align-items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={handleApplyThemeSuggestion}
-                          style={{
-                            background: isDark
-                              ? "linear-gradient(135deg, rgba(167, 243, 208, 0.24) 0%, rgba(254, 215, 170, 0.24) 100%)"
-                              : "linear-gradient(135deg, #d1fae5 0%, #ffedd5 100%)",
-                            border: `1px solid ${
-                              isDark ? "rgba(167, 243, 208, 0.45)" : "#99f6e4"
-                            }`,
-                            color: isDark ? "#a7f3d0" : "#0f766e",
-                            borderRadius: "999px",
-                            padding: "2px 9px",
-                            fontSize: "0.72rem",
-                            fontWeight: 600,
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "4px",
-                            cursor: "pointer",
-                          }}
-                        >
-                          <Sparkles size={11} />
-                          <span>Use Theme</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleNextThemeSuggestion}
-                          title="Next theme suggestion"
-                          style={{
-                            backgroundColor: isDark ? "#1e293b" : "#fff7ed",
-                            border: `1px solid ${borderCol}`,
-                            color: isDark ? "#fed7aa" : "#9a3412",
-                            borderRadius: "999px",
-                            padding: "2px 7px",
-                            fontSize: "0.7rem",
-                            fontWeight: 600,
-                            display: "inline-flex",
-                            alignItems: "center",
-                            cursor: "pointer",
-                          }}
-                        >
-                          <RefreshCw size={10} />
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="input-group">
-                    <span className="input-group-text" style={mintAddonStyle}>
-                      <Palette size={16} />
-                    </span>
-                    <input
-                      type="text"
-                      name="theme"
-                      className="form-control"
-                      style={inputStyle}
-                      placeholder="e.g. Tech & Innovation"
-                      value={formData.theme}
-                      onChange={handleChange}
-                    />
-                  </div>
-
-                  {currentThemeSuggestion && (
-                    <div
-                      className="mt-1 p-2 rounded-2 small"
-                      style={{
-                        backgroundColor: isDark ? "#1e293b" : "#f8fafc",
-                        border: `1px dashed ${borderCol}`,
-                        color: textSub,
-                        fontSize: "0.76rem",
-                      }}
-                    >
-                      <strong style={{ color: textMain }}>Suggested theme:</strong>{" "}
-                      {currentThemeSuggestion}
-                    </div>
-                  )}
-                </div>
-
-                <div className="col-md-4">
-                  <label className="form-label small fw-semibold" style={{ color: labelColor }}>
-                    Start Date
-                  </label>
-                  <div className="input-group">
-                    <span className="input-group-text" style={peachAddonStyle}>
-                      <Calendar size={16} />
-                    </span>
-                    <input
-                      type="date"
-                      name="startDate"
-                      className="form-control"
-                      style={inputStyle}
-                      min={today}
-                      value={formData.startDate}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="col-md-4">
-                  <label className="form-label small fw-semibold" style={{ color: labelColor }}>
-                    End Date
-                  </label>
-                  <div className="input-group">
-                    <span className="input-group-text" style={mintAddonStyle}>
-                      <Calendar size={16} />
-                    </span>
-                    <input
-                      type="date"
-                      name="endDate"
-                      className="form-control"
-                      style={inputStyle}
-                      min={formData.startDate || today}
-                      value={formData.endDate}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="col-md-6">
-                  <label className="form-label small fw-semibold" style={{ color: labelColor }}>
-                    Status
-                  </label>
-                  <div className="input-group">
-                    <span className="input-group-text" style={peachAddonStyle}>
-                      <Flag size={16} />
-                    </span>
-                    <select
-                      name="status"
-                      className="form-select"
-                      style={inputStyle}
-                      value={formData.status}
-                      onChange={handleChange}
-                    >
-                      <option value="Draft">Draft</option>
-                      <option value="Published">Published</option>
-                      <option value="Ongoing">Ongoing</option>
-                      <option value="Completed">Completed</option>
-                      <option value="Cancelled">Cancelled</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="col-md-6">
-                  <label className="form-label small fw-semibold" style={{ color: labelColor }}>
-                    Registration Status
-                  </label>
-                  <div className="input-group">
-                    <span className="input-group-text" style={mintAddonStyle}>
-                      <DoorOpen size={16} />
-                    </span>
-                    <select
-                      name="registrationOpen"
-                      className="form-select"
-                      style={inputStyle}
-                      value={String(formData.registrationOpen)}
-                      onChange={handleChange}
-                    >
-                      <option value="true">Open</option>
-                      <option value="false">Closed</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="col-12">
-                  <label className="form-label small fw-semibold" style={{ color: labelColor }}>
-                    Cover Image
-                  </label>
-                  <div className="input-group">
-                    <span className="input-group-text" style={peachAddonStyle}>
-                      <ImagePlus size={16} />
-                    </span>
-                    <input
-                      id="expo-cover-image"
-                      type="file"
-                      accept="image/*"
-                      className="form-control"
-                      style={inputStyle}
-                      onChange={handleImageChange}
-                    />
-                    {formData.coverImage && (
-                      <button
-                        type="button"
-                        className="btn btn-outline-danger btn-sm"
-                        onClick={handleRemoveImage}
-                      >
-                        Remove
-                      </button>
-                    )}
-                  </div>
-                  <small className="d-block mt-1" style={{ color: textSub }}>
-                    {compressing
-                      ? "Compressing image..."
-                      : "Optional: Upload expo banner/cover image (auto-compressed)"}
-                  </small>
-
-                  {formData.coverImage && (
-                    <div className="mt-2">
-                      <img
-                        src={formData.coverImage}
-                        alt="Expo Cover Preview"
-                        style={{
-                          maxHeight: "150px",
-                          width: "auto",
-                          maxWidth: "100%",
-                          borderRadius: "8px",
-                          border: `1px solid ${borderCol}`,
-                          objectFit: "cover",
-                        }}
+                    <div className="input-group">
+                      <span className="input-group-text" style={mintAddonStyle}>
+                        <Type size={16} />
+                      </span>
+                      <input
+                        type="text"
+                        name="title"
+                        className="form-control"
+                        style={inputStyle}
+                        placeholder="Enter expo title"
+                        value={formData.title}
+                        onChange={handleChange}
+                        required
                       />
                     </div>
-                  )}
-                </div>
+                  </div>
 
-                <div className="col-12">
-                  <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
-                    <label className="form-label small fw-semibold mb-0" style={{ color: labelColor }}>
-                      Description
+                  <div className="col-md-6">
+                    <label className="form-label small fw-semibold" style={{ color: labelColor }}>
+                      Location
                     </label>
-                    {currentSuggestion && (
-                      <div className="d-flex align-items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={handleApplySuggestion}
-                          style={{
-                            background: isDark
-                              ? "linear-gradient(135deg, rgba(167, 243, 208, 0.24) 0%, rgba(254, 215, 170, 0.24) 100%)"
-                              : "linear-gradient(135deg, #d1fae5 0%, #ffedd5 100%)",
-                            border: `1px solid ${
-                              isDark ? "rgba(167, 243, 208, 0.45)" : "#99f6e4"
-                            }`,
-                            color: isDark ? "#a7f3d0" : "#0f766e",
-                            borderRadius: "999px",
-                            padding: "2px 10px",
-                            fontSize: "0.72rem",
-                            fontWeight: 600,
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "4px",
-                            cursor: "pointer",
-                          }}
-                        >
-                          <Sparkles size={11} />
-                          <span>Use Suggestion</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleNextSuggestion}
-                          title="Next suggestion"
-                          style={{
-                            backgroundColor: isDark ? "#1e293b" : "#fff7ed",
-                            border: `1px solid ${borderCol}`,
-                            color: isDark ? "#fed7aa" : "#9a3412",
-                            borderRadius: "999px",
-                            padding: "2px 8px",
-                            fontSize: "0.72rem",
-                            fontWeight: 600,
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "3px",
-                            cursor: "pointer",
-                          }}
-                        >
-                          <RefreshCw size={10} />
-                          <span>Next</span>
-                        </button>
+                    <div className="input-group">
+                      <span className="input-group-text" style={peachAddonStyle}>
+                        <MapPin size={16} />
+                      </span>
+                      <input
+                        type="text"
+                        name="location"
+                        className="form-control"
+                        style={inputStyle}
+                        placeholder="Type venue/city or pick from map"
+                        value={formData.location}
+                        onChange={handleChange}
+                        required
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowMapModal(true)}
+                        onMouseEnter={() => setHoveredKey("mappick")}
+                        onMouseLeave={() => {
+                          setHoveredKey(null);
+                          setActiveKey(null);
+                        }}
+                        onMouseDown={() => setActiveKey("mappick")}
+                        onMouseUp={() => setActiveKey(null)}
+                        style={getAnimStyle(
+                          mapPickerBtnBase,
+                          hoveredKey === "mappick",
+                          activeKey === "mappick",
+                          isDark
+                            ? "0 4px 10px rgba(0, 0, 0, 0.35)"
+                            : "0 4px 10px rgba(167, 243, 208, 0.55)"
+                        )}
+                        title="Select location from Map"
+                      >
+                        <span>Map</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="col-md-4">
+                    <div className="d-flex align-items-center justify-content-between gap-1 mb-1">
+                      <label className="form-label small fw-semibold mb-0" style={{ color: labelColor }}>
+                        Theme
+                      </label>
+                      {currentThemeSuggestion && (
+                        <div className="d-flex align-items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={handleApplyThemeSuggestion}
+                            style={{
+                              background: isDark
+                                ? "linear-gradient(135deg, rgba(167, 243, 208, 0.24) 0%, rgba(254, 215, 170, 0.24) 100%)"
+                                : "linear-gradient(135deg, #d1fae5 0%, #ffedd5 100%)",
+                              border: `1px solid ${
+                                isDark ? "rgba(167, 243, 208, 0.45)" : "#99f6e4"
+                              }`,
+                              color: isDark ? "#a7f3d0" : "#0f766e",
+                              borderRadius: "999px",
+                              padding: "2px 9px",
+                              fontSize: "0.72rem",
+                              fontWeight: 600,
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: "4px",
+                              cursor: "pointer",
+                            }}
+                          >
+                            <Sparkles size={11} />
+                            <span>Use Theme</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleNextThemeSuggestion}
+                            title="Next theme suggestion"
+                            style={{
+                              backgroundColor: isDark ? "#1e293b" : "#fff7ed",
+                              border: `1px solid ${borderCol}`,
+                              color: isDark ? "#fed7aa" : "#9a3412",
+                              borderRadius: "999px",
+                              padding: "2px 7px",
+                              fontSize: "0.7rem",
+                              fontWeight: 600,
+                              display: "inline-flex",
+                              alignItems: "center",
+                              cursor: "pointer",
+                            }}
+                          >
+                            <RefreshCw size={10} />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="input-group">
+                      <span className="input-group-text" style={mintAddonStyle}>
+                        <Palette size={16} />
+                      </span>
+                      <input
+                        type="text"
+                        name="theme"
+                        className="form-control"
+                        style={inputStyle}
+                        placeholder="e.g. Tech & Innovation"
+                        value={formData.theme}
+                        onChange={handleChange}
+                      />
+                    </div>
+
+                    {currentThemeSuggestion && (
+                      <div
+                        className="mt-1 p-2 rounded-2 small"
+                        style={{
+                          backgroundColor: isDark ? "#1e293b" : "#f8fafc",
+                          border: `1px dashed ${borderCol}`,
+                          color: textSub,
+                          fontSize: "0.76rem",
+                        }}
+                      >
+                        <strong style={{ color: textMain }}>Suggested theme:</strong>{" "}
+                        {currentThemeSuggestion}
                       </div>
                     )}
                   </div>
 
-                  <div className="input-group">
-                    <span className="input-group-text" style={peachAddonStyle}>
-                      <FileText size={16} />
-                    </span>
-                    <textarea
-                      name="description"
-                      rows={4}
-                      className="form-control"
-                      style={inputStyle}
-                      placeholder="Write expo details..."
-                      value={formData.description}
-                      onChange={handleChange}
-                    />
+                  <div className="col-md-4">
+                    <label className="form-label small fw-semibold" style={{ color: labelColor }}>
+                      Start Date
+                    </label>
+                    <div className="input-group">
+                      <span className="input-group-text" style={peachAddonStyle}>
+                        <Calendar size={16} />
+                      </span>
+                      <input
+                        type="date"
+                        name="startDate"
+                        className="form-control"
+                        style={inputStyle}
+                        min={today}
+                        value={formData.startDate}
+                        onChange={handleChange}
+                        required
+                      />
+                    </div>
                   </div>
 
-                  {currentSuggestion && (
-                    <div
-                      className="mt-2 p-2 rounded-2 small"
-                      style={{
-                        backgroundColor: isDark ? "#1e293b" : "#f8fafc",
-                        border: `1px dashed ${borderCol}`,
-                        color: textSub,
-                        fontSize: "0.78rem",
-                      }}
-                    >
-                      <strong style={{ color: textMain }}>Suggested description:</strong>{" "}
-                      {currentSuggestion}
+                  <div className="col-md-4">
+                    <label className="form-label small fw-semibold" style={{ color: labelColor }}>
+                      End Date
+                    </label>
+                    <div className="input-group">
+                      <span className="input-group-text" style={mintAddonStyle}>
+                        <Calendar size={16} />
+                      </span>
+                      <input
+                        type="date"
+                        name="endDate"
+                        className="form-control"
+                        style={inputStyle}
+                        min={formData.startDate || today}
+                        value={formData.endDate}
+                        onChange={handleChange}
+                        required
+                      />
                     </div>
-                  )}
+                  </div>
+
+                  <div className="col-md-6">
+                    <label className="form-label small fw-semibold" style={{ color: labelColor }}>
+                      Status
+                    </label>
+                    <div className="input-group">
+                      <span className="input-group-text" style={peachAddonStyle}>
+                        <Flag size={16} />
+                      </span>
+                      <select
+                        name="status"
+                        className="form-select"
+                        style={inputStyle}
+                        value={formData.status}
+                        onChange={handleChange}
+                      >
+                        <option value="Draft">Draft</option>
+                        <option value="Published">Published</option>
+                        <option value="Ongoing">Ongoing</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Cancelled">Cancelled</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="col-md-6">
+                    <label className="form-label small fw-semibold" style={{ color: labelColor }}>
+                      Registration Status
+                    </label>
+                    <div className="input-group">
+                      <span className="input-group-text" style={mintAddonStyle}>
+                        <DoorOpen size={16} />
+                      </span>
+                      <select
+                        name="registrationOpen"
+                        className="form-select"
+                        style={inputStyle}
+                        value={String(formData.registrationOpen)}
+                        onChange={handleChange}
+                      >
+                        <option value="true">Open</option>
+                        <option value="false">Closed</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="col-12">
+                    <label className="form-label small fw-semibold" style={{ color: labelColor }}>
+                      Cover Image
+                    </label>
+                    <div className="input-group">
+                      <span className="input-group-text" style={peachAddonStyle}>
+                        <ImagePlus size={16} />
+                      </span>
+                      <input
+                        id="expo-cover-image"
+                        type="file"
+                        accept="image/*"
+                        className="form-control"
+                        style={inputStyle}
+                        onChange={handleImageChange}
+                      />
+                      {formData.coverImage && (
+                        <button
+                          type="button"
+                          className="btn btn-outline-danger btn-sm"
+                          onClick={handleRemoveImage}
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                    <small className="d-block mt-1" style={{ color: textSub }}>
+                      {compressing
+                        ? "Compressing image..."
+                        : "Optional: Upload expo banner/cover image (auto-compressed)"}
+                    </small>
+
+                    {formData.coverImage && (
+                      <div className="mt-2">
+                        <img
+                          src={formData.coverImage}
+                          alt="Expo Cover Preview"
+                          style={{
+                            maxHeight: "150px",
+                            width: "auto",
+                            maxWidth: "100%",
+                            borderRadius: "8px",
+                            border: `1px solid ${borderCol}`,
+                            objectFit: "cover",
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="col-12">
+                    <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+                      <label className="form-label small fw-semibold mb-0" style={{ color: labelColor }}>
+                        Description
+                      </label>
+                      {currentSuggestion && (
+                        <div className="d-flex align-items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={handleApplySuggestion}
+                            style={{
+                              background: isDark
+                                ? "linear-gradient(135deg, rgba(167, 243, 208, 0.24) 0%, rgba(254, 215, 170, 0.24) 100%)"
+                                : "linear-gradient(135deg, #d1fae5 0%, #ffedd5 100%)",
+                              border: `1px solid ${
+                                isDark ? "rgba(167, 243, 208, 0.45)" : "#99f6e4"
+                              }`,
+                              color: isDark ? "#a7f3d0" : "#0f766e",
+                              borderRadius: "999px",
+                              padding: "2px 10px",
+                              fontSize: "0.72rem",
+                              fontWeight: 600,
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: "4px",
+                              cursor: "pointer",
+                            }}
+                          >
+                            <Sparkles size={11} />
+                            <span>Use Suggestion</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleNextSuggestion}
+                            title="Next suggestion"
+                            style={{
+                              backgroundColor: isDark ? "#1e293b" : "#fff7ed",
+                              border: `1px solid ${borderCol}`,
+                              color: isDark ? "#fed7aa" : "#9a3412",
+                              borderRadius: "999px",
+                              padding: "2px 8px",
+                              fontSize: "0.72rem",
+                              fontWeight: 600,
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: "3px",
+                              cursor: "pointer",
+                            }}
+                          >
+                            <RefreshCw size={10} />
+                            <span>Next</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="input-group">
+                      <span className="input-group-text" style={peachAddonStyle}>
+                        <FileText size={16} />
+                      </span>
+                      <textarea
+                        name="description"
+                        rows={4}
+                        className="form-control"
+                        style={inputStyle}
+                        placeholder="Write expo details..."
+                        value={formData.description}
+                        onChange={handleChange}
+                      />
+                    </div>
+
+                    {currentSuggestion && (
+                      <div
+                        className="mt-2 p-2 rounded-2 small"
+                        style={{
+                          backgroundColor: isDark ? "#1e293b" : "#f8fafc",
+                          border: `1px dashed ${borderCol}`,
+                          color: textSub,
+                          fontSize: "0.78rem",
+                        }}
+                      >
+                        <strong style={{ color: textMain }}>Suggested description:</strong>{" "}
+                        {currentSuggestion}
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
 
-              <hr className="my-4" style={{ borderColor: borderCol, opacity: 1 }} />
+                <hr className="my-4" style={{ borderColor: borderCol, opacity: 1 }} />
 
-              <div className="d-flex flex-wrap justify-content-end gap-2">
-                <button
-                  type="button"
-                  onClick={handleReset}
-                  disabled={saving || compressing}
-                  className="btn btn-sm d-inline-flex align-items-center gap-2"
-                  style={{
-                    backgroundColor: isDark ? "#1e293b" : "#f8fafc",
-                    color: textMain,
-                    border: `1px solid ${borderCol}`,
-                    padding: "10px 16px",
-                    borderRadius: "8px",
-                    fontWeight: 600,
-                  }}
-                >
-                  <RotateCcw size={15} />
-                  <span>Reset</span>
-                </button>
+                <div className="d-flex flex-wrap justify-content-end gap-2">
+                  <Link
+                    to="/admin/showexpo"
+                    onMouseEnter={() => setHoveredKey("cancel")}
+                    onMouseLeave={() => {
+                      setHoveredKey(null);
+                      setActiveKey(null);
+                    }}
+                    onMouseDown={() => setActiveKey("cancel")}
+                    onMouseUp={() => setActiveKey(null)}
+                    style={getAnimStyle(
+                      cancelBtnBase,
+                      hoveredKey === "cancel",
+                      activeKey === "cancel",
+                      isDark
+                        ? "0 5px 12px rgba(0, 0, 0, 0.4)"
+                        : "0 5px 12px rgba(254, 205, 211, 0.75)"
+                    )}
+                  >
+                    <span>Cancel</span>
+                  </Link>
 
-                <Link
-                  to="/admin/showexpo"
-                  onMouseEnter={() => setHoveredKey("cancel")}
-                  onMouseLeave={() => {
-                    setHoveredKey(null);
-                    setActiveKey(null);
-                  }}
-                  onMouseDown={() => setActiveKey("cancel")}
-                  onMouseUp={() => setActiveKey(null)}
-                  style={getAnimStyle(
-                    cancelBtnBase,
-                    hoveredKey === "cancel",
-                    activeKey === "cancel",
-                    isDark
-                      ? "0 5px 12px rgba(0, 0, 0, 0.4)"
-                      : "0 5px 12px rgba(254, 205, 211, 0.75)"
-                  )}
-                >
-                  <span>Cancel</span>
-                </Link>
-
-                <button
-                  type="submit"
-                  disabled={saving || compressing}
-                  onMouseEnter={() => setHoveredKey("create")}
-                  onMouseLeave={() => {
-                    setHoveredKey(null);
-                    setActiveKey(null);
-                  }}
-                  onMouseDown={() => setActiveKey("create")}
-                  onMouseUp={() => setActiveKey(null)}
-                  style={getAnimStyle(
-                    createBtnBase,
-                    hoveredKey === "create",
-                    activeKey === "create",
-                    isDark
-                      ? "0 6px 16px rgba(0, 0, 0, 0.45)"
-                      : "0 6px 16px rgba(254, 215, 170, 0.75)"
-                  )}
-                >
-                  <Plus size={16} />
-                  <span>
-                    {compressing
-                      ? "Compressing..."
-                      : saving
-                      ? "Saving Expo..."
-                      : "Create Expo"}
-                  </span>
-                </button>
-              </div>
-            </form>
+                  <button
+                    type="submit"
+                    disabled={saving || compressing}
+                    onMouseEnter={() => setHoveredKey("update")}
+                    onMouseLeave={() => {
+                      setHoveredKey(null);
+                      setActiveKey(null);
+                    }}
+                    onMouseDown={() => setActiveKey("update")}
+                    onMouseUp={() => setActiveKey(null)}
+                    style={getAnimStyle(
+                      updateBtnBase,
+                      hoveredKey === "update",
+                      activeKey === "update",
+                      isDark
+                        ? "0 6px 16px rgba(0, 0, 0, 0.45)"
+                        : "0 6px 16px rgba(254, 215, 170, 0.75)"
+                    )}
+                  >
+                    <Save size={16} />
+                    <span>
+                      {compressing
+                        ? "Compressing..."
+                        : saving
+                        ? "Updating Expo..."
+                        : "Update Expo"}
+                    </span>
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       </div>

@@ -1,20 +1,36 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import imageCompression from "browser-image-compression";
 import {
   CalendarPlus,
   ArrowLeft,
   Type,
-  FileText,
   MapPin,
+  Palette,
   Calendar,
-  Tag,
-  Plus,
+  Flag,
+  DoorOpen,
+  FileText,
+  Save,
+  Search,
+  Check,
+  X,
+  Sparkles,
+  RefreshCw,
+  ImagePlus,
   RotateCcw,
-  ExternalLink,
 } from "lucide-react";
 import { useThemeMode } from "./Adminsidebar";
 
-const EXPOS_API = "http://localhost:5000/expos";
+const API_URL = "http://localhost:5000/expos";
+
+const QUICK_PK_SPOTS = [
+  { label: "Karachi Expo Centre", lat: 24.9012, lng: 67.0764 },
+  { label: "North Nazimabad, Karachi", lat: 24.9285, lng: 67.0326 },
+  { label: "Clifton, Karachi", lat: 24.8138, lng: 67.0300 },
+  { label: "Expo Centre Lahore", lat: 31.4715, lng: 74.2654 },
+  { label: "Jinnah Convention Centre, ISB", lat: 33.7115, lng: 73.0956 },
+];
 
 function getAuthHeaders() {
   const token =
@@ -30,6 +46,163 @@ function getAuthHeaders() {
   return headers;
 }
 
+function getTodayDateString() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+// Smart Title-Based Theme Suggestions
+function buildSuggestedThemes(title) {
+  const cleanTitle = title.trim();
+  if (!cleanTitle) return [];
+
+  const lower = cleanTitle.toLowerCase();
+
+  if (/\b(book|books|literature|reading|author|publish|library)\b/.test(lower)) {
+    return [
+      "Books, Literature & Learning",
+      "Reading Culture & Modern Publishing",
+      "Knowledge, Authors & Creative Minds",
+    ];
+  }
+
+  if (/\b(tech|technology|ai|software|it|digital|cyber|robot|code|startup)\b/.test(lower)) {
+    return [
+      "Future Tech, AI & Digital Innovation",
+      "Smart Systems & Startup Ecosystem",
+      "Next-Gen Computing & Automation",
+    ];
+  }
+
+  if (/\b(fashion|bridal|textile|garment|apparel|lifestyle|beauty|jewel)\b/.test(lower)) {
+    return [
+      "Contemporary Style, Heritage & Design",
+      "Modern Fashion & Lifestyle Showcase",
+      "Artisan Craft & Seasonal Trends",
+    ];
+  }
+
+  if (/\b(food|culinary|halal|agri|agriculture|organic|cafe|taste|chef)\b/.test(lower)) {
+    return [
+      "Culinary Arts, Taste & Hospitality",
+      "Farm-to-Table & Modern Food Culture",
+      "Flavors, Nutrition & Food Innovation",
+    ];
+  }
+
+  if (/\b(property|real estate|housing|construction|build|interior|architecture)\b/.test(lower)) {
+    return [
+      "Smart Living, Architecture & Urban Growth",
+      "Modern Real Estate & Sustainable Spaces",
+      "Construction & Interior Excellence",
+    ];
+  }
+
+  if (/\b(health|medical|pharma|hospital|wellness|fitness|dental)\b/.test(lower)) {
+    return [
+      "Healthcare Innovation & Holistic Wellness",
+      "Modern Medicine & Preventive Care",
+      "Healthy Living & Clinical Advances",
+    ];
+  }
+
+  if (/\b(job|career|education|university|study|student|skill|training)\b/.test(lower)) {
+    return [
+      "Future Careers, Skills & Higher Education",
+      "Youth Empowerment & Talent Growth",
+      "Learning, Mentorship & Opportunity",
+    ];
+  }
+
+  if (/\b(auto|car|motor|bike|ev|vehicle|transport)\b/.test(lower)) {
+    return [
+      "Next-Gen Mobility & Electric Vehicles",
+      "Automotive Engineering & Performance",
+      "Smart Transport & Road Innovation",
+    ];
+  }
+
+  return [
+    "Innovation, Growth & Industry Connect",
+    "Modern Showcase & Collaborative Ideas",
+    "Excellence, Networking & Discovery",
+  ];
+}
+
+// Smart Title-Based Description Generator
+function buildSuggestedDescriptions(title, theme = "", location = "") {
+  const cleanTitle = title.trim();
+  if (!cleanTitle) return [];
+
+  const lower = `${cleanTitle} ${theme}`.toLowerCase();
+  const venueNote = location.trim() ? ` at ${location.trim()}` : "";
+  const themeNote = theme.trim() ? ` centered around "${theme.trim()}"` : "";
+
+  if (/\b(book|books|literature|reading|author|publish|library)\b/.test(lower)) {
+    return [
+      `${cleanTitle}${venueNote} brings together leading publishers, renowned authors, educators, and book lovers for book launches, live reading sessions, panel talks, and exclusive literary stalls.`,
+      `Discover thousands of titles, academic resources, and interactive storytelling corners at ${cleanTitle}${venueNote}${themeNote}.`,
+    ];
+  }
+
+  if (/\b(tech|technology|ai|software|it|digital|cyber|robot|code|startup)\b/.test(lower)) {
+    return [
+      `${cleanTitle}${venueNote} is a premier technology showcase${themeNote}, featuring live product demos, AI & software pavilions, startup pitch stages, and industry networking sessions.`,
+      `Explore emerging digital solutions, hands-on innovation booths, and keynote talks from tech leaders at ${cleanTitle}${venueNote}.`,
+    ];
+  }
+
+  if (/\b(fashion|bridal|textile|garment|apparel|lifestyle|beauty|jewel)\b/.test(lower)) {
+    return [
+      `${cleanTitle}${venueNote} showcases top designers, contemporary collections, textile exhibitors, and lifestyle brands${themeNote} with live runway previews and curated shopping pavilions.`,
+      `Experience seasonal trends, artisan craftsmanship, and exclusive designer booths at ${cleanTitle}${venueNote}.`,
+    ];
+  }
+
+  if (/\b(food|culinary|halal|agri|agriculture|organic|cafe|taste|chef)\b/.test(lower)) {
+    return [
+      `${cleanTitle}${venueNote} celebrates culinary innovation, food brands, live cooking demonstrations, and hospitality exhibitors${themeNote} for trade visitors and food enthusiasts.`,
+      `Sample specialty products, meet food producers, and explore modern hospitality trends at ${cleanTitle}${venueNote}.`,
+    ];
+  }
+
+  if (/\b(property|real estate|housing|construction|build|interior|architecture)\b/.test(lower)) {
+    return [
+      `${cleanTitle}${venueNote} connects top real estate developers, architects, builders, and investors${themeNote} with project showcases, consultation desks, and exclusive property offers.`,
+      `Explore residential, commercial, and modern interior solutions under one roof at ${cleanTitle}${venueNote}.`,
+    ];
+  }
+
+  if (/\b(health|medical|pharma|hospital|wellness|fitness|dental)\b/.test(lower)) {
+    return [
+      `${cleanTitle}${venueNote} highlights modern healthcare technologies, pharmaceutical exhibitors, wellness workshops, and expert medical panels${themeNote}.`,
+      `Connect with healthcare innovators, diagnostic brands, and wellness specialists at ${cleanTitle}${venueNote}.`,
+    ];
+  }
+
+  if (/\b(job|career|education|university|study|student|skill|training)\b/.test(lower)) {
+    return [
+      `${cleanTitle}${venueNote} connects students, graduates, universities, and top employers${themeNote} through career counseling, on-spot interviews, and skill-building workshops.`,
+      `Explore higher education opportunities, scholarship guidance, and industry recruitment booths at ${cleanTitle}${venueNote}.`,
+    ];
+  }
+
+  if (/\b(auto|car|motor|bike|ev|vehicle|transport)\b/.test(lower)) {
+    return [
+      `${cleanTitle}${venueNote} features next-generation vehicles, electric mobility showcases, auto accessories, and live test-drive zones${themeNote}.`,
+      `Discover automotive innovations, custom builds, and leading mobility brands at ${cleanTitle}${venueNote}.`,
+    ];
+  }
+
+  return [
+    `${cleanTitle}${venueNote} is a flagship exhibition${themeNote} bringing together industry exhibitors, keynote speakers, live demonstrations, and networking opportunities for attendees and partners.`,
+    `Join exhibitors, innovators, and visitors at ${cleanTitle}${venueNote}${themeNote} for interactive showcases, expert sessions, and business collaboration.`,
+  ];
+}
+
 const getAnimStyle = (baseStyle, isHovered, isActive, hoverShadow) => ({
   ...baseStyle,
   backgroundPosition: isHovered ? "100% 50%" : "0% 50%",
@@ -41,26 +214,76 @@ const getAnimStyle = (baseStyle, isHovered, isActive, hoverShadow) => ({
   boxShadow: isHovered ? hoverShadow : baseStyle.boxShadow,
 });
 
+function loadLeaflet() {
+  return new Promise((resolve, reject) => {
+    if (window.L) {
+      resolve(window.L);
+      return;
+    }
+
+    if (!document.getElementById("leaflet-css")) {
+      const link = document.createElement("link");
+      link.id = "leaflet-css";
+      link.rel = "stylesheet";
+      link.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+      document.head.appendChild(link);
+    }
+
+    const existingScript = document.getElementById("leaflet-js");
+    if (existingScript) {
+      existingScript.addEventListener("load", () => resolve(window.L));
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.id = "leaflet-js";
+    script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+    script.async = true;
+    script.onload = () => resolve(window.L);
+    script.onerror = () => reject(new Error("Map library failed to load."));
+    document.body.appendChild(script);
+  });
+}
+
+const INITIAL_FORM_STATE = {
+  title: "",
+  description: "",
+  location: "",
+  theme: "",
+  startDate: "",
+  endDate: "",
+  status: "Draft",
+  registrationOpen: false,
+  coverImage: "",
+};
+
 export default function AddExpo() {
   const navigate = useNavigate();
   const { isDark } = useThemeMode();
+  const today = getTodayDateString();
 
-  const [formData, setFormData] = useState({
-    title: "",
-    description: "",
-    location: "",
-    startDate: "",
-    endDate: "",
-    category: "Technology",
-    status: "upcoming",
-  });
-
-  const [createdExpoId, setCreatedExpoId] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [formData, setFormData] = useState(INITIAL_FORM_STATE);
+  const [themeSuggestionIndex, setThemeSuggestionIndex] = useState(0);
+  const [suggestionIndex, setSuggestionIndex] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [compressing, setCompressing] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [hoveredKey, setHoveredKey] = useState(null);
   const [activeKey, setActiveKey] = useState(null);
+
+  // Map Picker States (Default: Karachi Expo Centre, Pakistan)
+  const [showMapModal, setShowMapModal] = useState(false);
+  const [mapSearch, setMapSearch] = useState("");
+  const [mapSearching, setMapSearching] = useState(false);
+  const [mapError, setMapError] = useState("");
+  const [pickedAddress, setPickedAddress] = useState("");
+  const [pickedCoords, setPickedCoords] = useState({ lat: 24.9012, lng: 67.0764 });
+  const [fetchingAddress, setFetchingAddress] = useState(false);
+
+  const mapContainerRef = useRef(null);
+  const mapInstanceRef = useRef(null);
+  const markerRef = useRef(null);
 
   const pageBg = isDark ? "#0b1120" : "#ffffff";
   const cardBg = isDark ? "#0f172a" : "#ffffff";
@@ -69,71 +292,307 @@ export default function AddExpo() {
   const textSub = isDark ? "#94a3b8" : "#64748b";
   const labelColor = isDark ? "#ffffff" : "#0f172a";
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+  // Theme Suggestions
+  const suggestedThemes = buildSuggestedThemes(formData.title);
+  const currentThemeSuggestion =
+    suggestedThemes.length > 0
+      ? suggestedThemes[themeSuggestionIndex % suggestedThemes.length]
+      : "";
+
+  const handleApplyThemeSuggestion = () => {
+    if (!currentThemeSuggestion) return;
+    setFormData((prev) => ({ ...prev, theme: currentThemeSuggestion }));
+  };
+
+  const handleNextThemeSuggestion = () => {
+    setThemeSuggestionIndex((prev) => prev + 1);
+  };
+
+  // Description Suggestions
+  const suggestedDescriptions = buildSuggestedDescriptions(
+    formData.title,
+    formData.theme,
+    formData.location
+  );
+  const currentSuggestion =
+    suggestedDescriptions.length > 0
+      ? suggestedDescriptions[suggestionIndex % suggestedDescriptions.length]
+      : "";
+
+  const handleApplySuggestion = () => {
+    if (!currentSuggestion) return;
+    setFormData((prev) => ({ ...prev, description: currentSuggestion }));
+  };
+
+  const handleNextSuggestion = () => {
+    setSuggestionIndex((prev) => prev + 1);
+  };
+
+  const reverseGeocode = async (lat, lng) => {
+    setFetchingAddress(true);
+    setMapError("");
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=json&accept-language=en&lat=${lat}&lon=${lng}`
+      );
+      const data = await res.json();
+      if (data?.display_name) {
+        setPickedAddress(data.display_name);
+      } else {
+        setPickedAddress(`${lat.toFixed(5)}, ${lng.toFixed(5)}`);
+      }
+    } catch {
+      setPickedAddress(`${lat.toFixed(5)}, ${lng.toFixed(5)}`);
+    } finally {
+      setFetchingAddress(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!showMapModal) return;
+
+    let cancelled = false;
+    setMapError("");
+
+    loadLeaflet()
+      .then((L) => {
+        if (cancelled || !mapContainerRef.current) return;
+
+        if (mapInstanceRef.current) {
+          mapInstanceRef.current.remove();
+          mapInstanceRef.current = null;
+        }
+
+        const map = L.map(mapContainerRef.current).setView(
+          [pickedCoords.lat, pickedCoords.lng],
+          14
+        );
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "&copy; OpenStreetMap contributors",
+        }).addTo(map);
+
+        const marker = L.marker([pickedCoords.lat, pickedCoords.lng]).addTo(map);
+        markerRef.current = marker;
+        mapInstanceRef.current = map;
+
+        if (!pickedAddress) {
+          reverseGeocode(pickedCoords.lat, pickedCoords.lng);
+        }
+
+        map.on("click", (e) => {
+          const { lat, lng } = e.latlng;
+          setPickedCoords({ lat, lng });
+          marker.setLatLng([lat, lng]);
+          reverseGeocode(lat, lng);
+        });
+
+        setTimeout(() => {
+          map.invalidateSize();
+        }, 150);
+      })
+      .catch(() => {
+        setMapError("Unable to load interactive map. Check your internet connection.");
+      });
+
+    return () => {
+      cancelled = true;
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
+      }
+    };
+  }, [showMapModal]);
+
+  const moveMarkerToSpot = (lat, lng, fallbackLabel = "") => {
+    setPickedCoords({ lat, lng });
+    if (mapInstanceRef.current && markerRef.current) {
+      mapInstanceRef.current.setView([lat, lng], 15);
+      markerRef.current.setLatLng([lat, lng]);
+    }
+    if (fallbackLabel) {
+      setPickedAddress(fallbackLabel);
+    }
+    reverseGeocode(lat, lng);
+  };
+
+  const handleMapSearch = async (e) => {
+    e.preventDefault();
+    const query = mapSearch.trim();
+    if (!query) return;
+
+    setMapSearching(true);
+    setMapError("");
+    try {
+      let res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&accept-language=en&countrycodes=pk&q=${encodeURIComponent(
+          query
+        )}&limit=1`
+      );
+      let results = await res.json();
+
+      if (!results || results.length === 0) {
+        res = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&accept-language=en&q=${encodeURIComponent(
+            query
+          )}&limit=1`
+        );
+        results = await res.json();
+      }
+
+      if (results && results.length > 0) {
+        const lat = parseFloat(results[0].lat);
+        const lng = parseFloat(results[0].lon);
+        setPickedCoords({ lat, lng });
+        setPickedAddress(results[0].display_name);
+
+        if (mapInstanceRef.current && markerRef.current) {
+          mapInstanceRef.current.setView([lat, lng], 15);
+          markerRef.current.setLatLng([lat, lng]);
+        }
+      } else {
+        setMapError("Location not found. Try a city or landmark name like 'Karachi' or 'Gulshan'.");
+      }
+    } catch {
+      setMapError("Search request failed. Please try again.");
+    } finally {
+      setMapSearching(false);
+    }
+  };
+
+  const handleConfirmMapLocation = () => {
+    if (pickedAddress) {
+      setFormData((prev) => ({ ...prev, location: pickedAddress }));
+    }
+    setShowMapModal(false);
+  };
+
+  // Expo Cover Image Upload (compressed with browser-image-compression)
+  const handleImageChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setError("Please select a valid image file.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 4 * 1024 * 1024) {
+      setError("Please choose an image smaller than 4MB.");
+      e.target.value = "";
+      return;
+    }
+
+    setCompressing(true);
+    setError("");
+
+    try {
+      const compressedFile = await imageCompression(file, {
+        maxSizeMB: 0.1,
+        maxWidthOrHeight: 900,
+        useWebWorker: true,
+      });
+
+      const reader = new FileReader();
+
+      reader.onloadend = () => {
+        setFormData((prev) => ({
+          ...prev,
+          coverImage: reader.result,
+        }));
+        setCompressing(false);
+      };
+
+      reader.onerror = () => {
+        setError("Unable to read this image. Please try another one.");
+        setCompressing(false);
+      };
+
+      reader.readAsDataURL(compressedFile);
+    } catch {
+      setError("Image compression failed. Please try another image.");
+      setCompressing(false);
+    }
+  };
+
+  const handleRemoveImage = () => {
     setFormData((prev) => ({
       ...prev,
-      [name]: value,
+      coverImage: "",
     }));
+
+    const imageInput = document.getElementById("expo-cover-image");
+    if (imageInput) imageInput.value = "";
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setFormData((prev) => {
+      const nextValue = name === "registrationOpen" ? value === "true" : value;
+      const updated = { ...prev, [name]: nextValue };
+
+      if (name === "startDate" && updated.endDate && updated.endDate < value) {
+        updated.endDate = value;
+      }
+
+      return updated;
+    });
+
     if (error) setError("");
   };
 
   const handleReset = () => {
-    setFormData({
-      title: "",
-      description: "",
-      location: "",
-      startDate: "",
-      endDate: "",
-      category: "Technology",
-      status: "upcoming",
-    });
-    setCreatedExpoId("");
+    setFormData(INITIAL_FORM_STATE);
+    setThemeSuggestionIndex(0);
+    setSuggestionIndex(0);
     setError("");
     setSuccess("");
+    const imageInput = document.getElementById("expo-cover-image");
+    if (imageInput) imageInput.value = "";
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.title.trim()) {
-      setError("Please enter an expo title.");
-      return;
-    }
+    if (compressing) return;
 
-    setSaving(true);
     setError("");
     setSuccess("");
 
-    const payload = {
-      title: formData.title.trim(),
-      description: formData.description.trim(),
-      location: formData.location.trim(),
-      startDate: formData.startDate,
-      endDate: formData.endDate,
-      category: formData.category,
-      status: formData.status,
-    };
+    if (
+      (formData.startDate && formData.startDate < today) ||
+      (formData.endDate && formData.endDate < today)
+    ) {
+      setError("Past dates cannot be selected for start date or end date.");
+      return;
+    }
 
+    if (formData.startDate && formData.endDate && formData.endDate < formData.startDate) {
+      setError("End date start date se pehle nahi ho sakti.");
+      return;
+    }
+
+    setLoading(true);
     try {
-      const res = await fetch(EXPOS_API, {
+      const res = await fetch(API_URL, {
         method: "POST",
         headers: getAuthHeaders(),
-        body: JSON.stringify(payload),
+        body: JSON.stringify(formData),
       });
+
       const data = await res.json();
 
       if (!res.ok || data.success === false) {
-        setError(data.message || data.error || "Unable to create expo.");
+        setError(data.message || "Expo create nahi ho saka.");
       } else {
-        const newId = data?.expo?._id || data?.data?._id || data?._id || "";
-        setCreatedExpoId(newId);
         setSuccess(data.message || "Expo created successfully!");
-        navigate("/admin/showexpos");
+        navigate("/admin/showexpo");
       }
     } catch {
-      setError("Unable to connect to server while creating expo.");
+      setError("Unable to connect to the server. Please check your backend.");
     } finally {
-      setSaving(false);
+      setLoading(false);
     }
   };
 
@@ -153,28 +612,10 @@ export default function AddExpo() {
     alignItems: "center",
     gap: "8px",
     cursor: "pointer",
-    transition:
-      "transform 0.2s ease, box-shadow 0.25s ease, background-position 0.3s ease",
-  };
-
-  const submitBtnBase = {
-    background: isDark
-      ? "linear-gradient(135deg, rgba(167, 243, 208, 0.28) 0%, rgba(254, 215, 170, 0.28) 100%)"
-      : "linear-gradient(135deg, #a7f3d0 0%, #fed7aa 100%)",
-    backgroundSize: "140% 140%",
-    backgroundPosition: "0% 50%",
-    border: isDark ? "1px solid rgba(167, 243, 208, 0.45)" : "1px solid #99f6e4",
-    color: isDark ? "#f8fafc" : "#1e293b",
-    borderRadius: "8px",
-    padding: "10px 22px",
-    fontWeight: 600,
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "8px",
-    cursor: "pointer",
-    transition:
-      "transform 0.2s ease, box-shadow 0.25s ease, background-position 0.3s ease",
+    transition: "transform 0.2s ease, box-shadow 0.25s ease, background-position 0.3s ease",
+    boxShadow: isDark
+      ? "0 2px 6px rgba(0, 0, 0, 0.3)"
+      : "0 2px 6px rgba(203, 213, 225, 0.4)",
   };
 
   const resetBtnBase = {
@@ -193,8 +634,50 @@ export default function AddExpo() {
     justifyContent: "center",
     gap: "8px",
     cursor: "pointer",
-    transition:
-      "transform 0.2s ease, box-shadow 0.25s ease, background-position 0.3s ease",
+    transition: "transform 0.2s ease, box-shadow 0.25s ease, background-position 0.3s ease",
+    boxShadow: isDark
+      ? "0 2px 8px rgba(0, 0, 0, 0.3)"
+      : "0 2px 8px rgba(254, 205, 211, 0.45)",
+  };
+
+  const submitBtnBase = {
+    background: isDark
+      ? "linear-gradient(135deg, rgba(167, 243, 208, 0.28) 0%, rgba(254, 215, 170, 0.28) 100%)"
+      : "linear-gradient(135deg, #a7f3d0 0%, #fed7aa 100%)",
+    backgroundSize: "140% 140%",
+    backgroundPosition: "0% 50%",
+    border: isDark ? "1px solid rgba(167, 243, 208, 0.45)" : "1px solid #99f6e4",
+    color: isDark ? "#f8fafc" : "#1e293b",
+    borderRadius: "8px",
+    padding: "10px 22px",
+    fontWeight: 600,
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "8px",
+    cursor: "pointer",
+    transition: "transform 0.2s ease, box-shadow 0.25s ease, background-position 0.3s ease",
+    boxShadow: isDark
+      ? "0 3px 10px rgba(0, 0, 0, 0.35)"
+      : "0 3px 10px rgba(167, 243, 208, 0.45)",
+  };
+
+  const mapPickerBtnBase = {
+    background: isDark
+      ? "linear-gradient(135deg, rgba(167, 243, 208, 0.22) 0%, rgba(254, 215, 170, 0.22) 100%)"
+      : "linear-gradient(135deg, #d1fae5 0%, #ffedd5 100%)",
+    backgroundSize: "140% 140%",
+    backgroundPosition: "0% 50%",
+    border: `1px solid ${isDark ? "rgba(167, 243, 208, 0.4)" : "#99f6e4"}`,
+    color: isDark ? "#a7f3d0" : "#0f766e",
+    fontWeight: 600,
+    fontSize: "0.84rem",
+    padding: "0 14px",
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "6px",
+    cursor: "pointer",
+    transition: "transform 0.2s ease, box-shadow 0.25s ease, background-position 0.3s ease",
   };
 
   const inputStyle = {
@@ -255,38 +738,14 @@ export default function AddExpo() {
                   Add New Expo
                 </h4>
                 <small style={{ color: textSub }}>
-                  EventSphere Admin — Create an expo and open it on the user side
+                  EventSphere Admin Panel — Create expo schedule, venue, theme & details
                 </small>
               </div>
             </div>
 
-            <div className="d-flex flex-wrap gap-2">
+            <div>
               <Link
-                to={createdExpoId ? `/expos/${createdExpoId}` : "/expos"}
-                target="_blank"
-                rel="noreferrer"
-                onMouseEnter={() => setHoveredKey("userView")}
-                onMouseLeave={() => {
-                  setHoveredKey(null);
-                  setActiveKey(null);
-                }}
-                onMouseDown={() => setActiveKey("userView")}
-                onMouseUp={() => setActiveKey(null)}
-                style={getAnimStyle(
-                  backBtnBase,
-                  hoveredKey === "userView",
-                  activeKey === "userView",
-                  isDark
-                    ? "0 6px 14px rgba(0,0,0,0.4)"
-                    : "0 6px 14px rgba(254,215,170,0.65)"
-                )}
-              >
-                <ExternalLink size={15} />
-                <span>User Expo Page</span>
-              </Link>
-
-              <Link
-                to="/admin/showexpos"
+                to="/admin/showexpo"
                 onMouseEnter={() => setHoveredKey("back")}
                 onMouseLeave={() => {
                   setHoveredKey(null);
@@ -299,8 +758,8 @@ export default function AddExpo() {
                   hoveredKey === "back",
                   activeKey === "back",
                   isDark
-                    ? "0 6px 14px rgba(0,0,0,0.4)"
-                    : "0 6px 14px rgba(254,215,170,0.65)"
+                    ? "0 6px 14px rgba(0, 0, 0, 0.4)"
+                    : "0 6px 14px rgba(254, 215, 170, 0.65)"
                 )}
               >
                 <ArrowLeft size={15} />
@@ -309,9 +768,6 @@ export default function AddExpo() {
             </div>
           </div>
         </div>
-
-        {error && <div className="alert alert-danger py-2 small">{error}</div>}
-        {success && <div className="alert alert-success py-2 small">{success}</div>}
 
         {/* Add Expo Form Card */}
         <div
@@ -323,18 +779,15 @@ export default function AddExpo() {
           }}
         >
           <div className="card-body p-4 p-md-5">
-            <h6 className="fw-bold mb-3" style={{ color: textMain }}>
-              Expo Details
-            </h6>
+            {error && <div className="alert alert-danger py-2 small">{error}</div>}
+            {success && <div className="alert alert-success py-2 small">{success}</div>}
 
             <form onSubmit={handleSubmit}>
               <div className="row g-4">
+                {/* Title */}
                 <div className="col-md-6">
-                  <label
-                    className="form-label small fw-semibold"
-                    style={{ color: labelColor }}
-                  >
-                    Expo Title *
+                  <label className="form-label small fw-semibold" style={{ color: labelColor }}>
+                    Expo Title
                   </label>
                   <div className="input-group">
                     <span className="input-group-text" style={mintAddonStyle}>
@@ -345,7 +798,7 @@ export default function AddExpo() {
                       name="title"
                       className="form-control"
                       style={inputStyle}
-                      placeholder="e.g. Global Tech & AI Expo 2026"
+                      placeholder="Enter expo title"
                       value={formData.title}
                       onChange={handleChange}
                       required
@@ -353,12 +806,10 @@ export default function AddExpo() {
                   </div>
                 </div>
 
+                {/* Location with Map Picker Button */}
                 <div className="col-md-6">
-                  <label
-                    className="form-label small fw-semibold"
-                    style={{ color: labelColor }}
-                  >
-                    Location / Venue *
+                  <label className="form-label small fw-semibold" style={{ color: labelColor }}>
+                    Location
                   </label>
                   <div className="input-group">
                     <span className="input-group-text" style={peachAddonStyle}>
@@ -369,23 +820,181 @@ export default function AddExpo() {
                       name="location"
                       className="form-control"
                       style={inputStyle}
-                      placeholder="e.g. Expo Centre Hall 1"
+                      placeholder="Type venue/city or pick from map"
                       value={formData.location}
                       onChange={handleChange}
                       required
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowMapModal(true)}
+                      onMouseEnter={() => setHoveredKey("mappick")}
+                      onMouseLeave={() => {
+                        setHoveredKey(null);
+                        setActiveKey(null);
+                      }}
+                      onMouseDown={() => setActiveKey("mappick")}
+                      onMouseUp={() => setActiveKey(null)}
+                      style={getAnimStyle(
+                        mapPickerBtnBase,
+                        hoveredKey === "mappick",
+                        activeKey === "mappick",
+                        isDark
+                          ? "0 4px 10px rgba(0, 0, 0, 0.35)"
+                          : "0 4px 10px rgba(167, 243, 208, 0.55)"
+                      )}
+                      title="Select location from Map"
+                    >
+                      <span>Map</span>
+                    </button>
                   </div>
                 </div>
 
+                {/* Theme with Auto Title-Based Suggestion */}
                 <div className="col-md-4">
-                  <label
-                    className="form-label small fw-semibold"
-                    style={{ color: labelColor }}
-                  >
-                    Start Date *
-                  </label>
+                  <div className="d-flex align-items-center justify-content-between gap-1 mb-1">
+                    <label className="form-label small fw-semibold mb-0" style={{ color: labelColor }}>
+                      Theme
+                    </label>
+                    {currentThemeSuggestion && (
+                      <div className="d-flex align-items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={handleApplyThemeSuggestion}
+                          style={{
+                            background: isDark
+                              ? "linear-gradient(135deg, rgba(167, 243, 208, 0.24) 0%, rgba(254, 215, 170, 0.24) 100%)"
+                              : "linear-gradient(135deg, #d1fae5 0%, #ffedd5 100%)",
+                            border: `1px solid ${
+                              isDark ? "rgba(167, 243, 208, 0.45)" : "#99f6e4"
+                            }`,
+                            color: isDark ? "#a7f3d0" : "#0f766e",
+                            borderRadius: "999px",
+                            padding: "2px 9px",
+                            fontSize: "0.72rem",
+                            fontWeight: 600,
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "4px",
+                            cursor: "pointer",
+                          }}
+                        >
+                          <Sparkles size={11} />
+                          <span>Use Theme</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleNextThemeSuggestion}
+                          title="Next theme suggestion"
+                          style={{
+                            backgroundColor: isDark ? "#1e293b" : "#fff7ed",
+                            border: `1px solid ${borderCol}`,
+                            color: isDark ? "#fed7aa" : "#9a3412",
+                            borderRadius: "999px",
+                            padding: "2px 7px",
+                            fontSize: "0.7rem",
+                            fontWeight: 600,
+                            display: "inline-flex",
+                            alignItems: "center",
+                            cursor: "pointer",
+                          }}
+                        >
+                          <RefreshCw size={10} />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
                   <div className="input-group">
                     <span className="input-group-text" style={mintAddonStyle}>
+                      <Palette size={16} />
+                    </span>
+                    <input
+                      type="text"
+                      name="theme"
+                      className="form-control"
+                      style={inputStyle}
+                      placeholder="e.g. Tech & Innovation"
+                      value={formData.theme}
+                      onChange={handleChange}
+                    />
+                  </div>
+
+                  {currentThemeSuggestion && (
+                    <div
+                      className="mt-1 p-2 rounded-2 small"
+                      style={{
+                        backgroundColor: isDark ? "#1e293b" : "#f8fafc",
+                        border: `1px dashed ${borderCol}`,
+                        color: textSub,
+                        fontSize: "0.76rem",
+                      }}
+                    >
+                      <strong style={{ color: textMain }}>Suggested theme:</strong>{" "}
+                      {currentThemeSuggestion}
+                    </div>
+                  )}
+                </div>
+
+                {/* Expo Cover Image */}
+                <div className="col-md-8">
+                  <label className="form-label small fw-semibold" style={{ color: labelColor }}>
+                    Expo Cover Image
+                  </label>
+                  <div className="input-group">
+                    <span className="input-group-text" style={peachAddonStyle}>
+                      <ImagePlus size={16} />
+                    </span>
+                    <input
+                      id="expo-cover-image"
+                      type="file"
+                      accept="image/*"
+                      className="form-control"
+                      style={inputStyle}
+                      onChange={handleImageChange}
+                    />
+                    {formData.coverImage && (
+                      <button
+                        type="button"
+                        className="btn btn-outline-danger btn-sm"
+                        onClick={handleRemoveImage}
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+
+                  <small className="d-block mt-1" style={{ color: textSub }}>
+                    {compressing
+                      ? "Compressing image (~100KB) for fast loading..."
+                      : "Upload an image for your exhibition. Max 4MB (auto-compressed)."}
+                  </small>
+
+                  {formData.coverImage && (
+                    <div className="mt-2">
+                      <img
+                        src={formData.coverImage}
+                        alt="Expo Cover Preview"
+                        style={{
+                          maxHeight: "150px",
+                          width: "auto",
+                          maxWidth: "100%",
+                          borderRadius: "8px",
+                          border: `1px solid ${borderCol}`,
+                          objectFit: "cover",
+                        }}
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {/* Start Date */}
+                <div className="col-md-4">
+                  <label className="form-label small fw-semibold" style={{ color: labelColor }}>
+                    Start Date
+                  </label>
+                  <div className="input-group">
+                    <span className="input-group-text" style={peachAddonStyle}>
                       <Calendar size={16} />
                     </span>
                     <input
@@ -393,6 +1002,7 @@ export default function AddExpo() {
                       name="startDate"
                       className="form-control"
                       style={inputStyle}
+                      min={today}
                       value={formData.startDate}
                       onChange={handleChange}
                       required
@@ -400,15 +1010,13 @@ export default function AddExpo() {
                   </div>
                 </div>
 
+                {/* End Date */}
                 <div className="col-md-4">
-                  <label
-                    className="form-label small fw-semibold"
-                    style={{ color: labelColor }}
-                  >
-                    End Date *
+                  <label className="form-label small fw-semibold" style={{ color: labelColor }}>
+                    End Date
                   </label>
                   <div className="input-group">
-                    <span className="input-group-text" style={peachAddonStyle}>
+                    <span className="input-group-text" style={mintAddonStyle}>
                       <Calendar size={16} />
                     </span>
                     <input
@@ -416,6 +1024,7 @@ export default function AddExpo() {
                       name="endDate"
                       className="form-control"
                       style={inputStyle}
+                      min={formData.startDate || today}
                       value={formData.endDate}
                       onChange={handleChange}
                       required
@@ -423,75 +1032,139 @@ export default function AddExpo() {
                   </div>
                 </div>
 
-                <div className="col-md-4">
-                  <label
-                    className="form-label small fw-semibold"
-                    style={{ color: labelColor }}
-                  >
-                    Category
+                {/* Status */}
+                <div className="col-md-6">
+                  <label className="form-label small fw-semibold" style={{ color: labelColor }}>
+                    Status
                   </label>
                   <div className="input-group">
-                    <span className="input-group-text" style={mintAddonStyle}>
-                      <Tag size={16} />
+                    <span className="input-group-text" style={peachAddonStyle}>
+                      <Flag size={16} />
                     </span>
                     <select
-                      name="category"
+                      name="status"
                       className="form-select"
                       style={inputStyle}
-                      value={formData.category}
+                      value={formData.status}
                       onChange={handleChange}
                     >
-                      <option value="Technology">Technology</option>
-                      <option value="Business">Business</option>
-                      <option value="Healthcare">Healthcare</option>
-                      <option value="Education">Education</option>
-                      <option value="Real Estate">Real Estate</option>
-                      <option value="Lifestyle">Lifestyle</option>
+                      <option value="Draft">Draft</option>
+                      <option value="Published">Published</option>
+                      <option value="Ongoing">Ongoing</option>
+                      <option value="Completed">Completed</option>
+                      <option value="Cancelled">Cancelled</option>
                     </select>
                   </div>
                 </div>
 
-                <div className="col-md-4">
-                  <label
-                    className="form-label small fw-semibold"
-                    style={{ color: labelColor }}
-                  >
-                    Status
+                {/* Registration Open */}
+                <div className="col-md-6">
+                  <label className="form-label small fw-semibold" style={{ color: labelColor }}>
+                    Registration
                   </label>
-                  <select
-                    name="status"
-                    className="form-select"
-                    style={inputStyle}
-                    value={formData.status}
-                    onChange={handleChange}
-                  >
-                    <option value="upcoming">Upcoming</option>
-                    <option value="active">Active</option>
-                    <option value="completed">Completed</option>
-                  </select>
+                  <div className="input-group">
+                    <span className="input-group-text" style={mintAddonStyle}>
+                      <DoorOpen size={16} />
+                    </span>
+                    <select
+                      name="registrationOpen"
+                      className="form-select"
+                      style={inputStyle}
+                      value={String(formData.registrationOpen)}
+                      onChange={handleChange}
+                    >
+                      <option value="true">Open</option>
+                      <option value="false">Closed</option>
+                    </select>
+                  </div>
                 </div>
 
-                <div className="col-md-8">
-                  <label
-                    className="form-label small fw-semibold"
-                    style={{ color: labelColor }}
-                  >
-                    Description
-                  </label>
+                {/* Description with Auto Title-Based Suggestion */}
+                <div className="col-12">
+                  <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                    <label className="form-label small fw-semibold mb-0" style={{ color: labelColor }}>
+                      Description
+                    </label>
+                    {currentSuggestion && (
+                      <div className="d-flex align-items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={handleApplySuggestion}
+                          style={{
+                            background: isDark
+                              ? "linear-gradient(135deg, rgba(167, 243, 208, 0.24) 0%, rgba(254, 215, 170, 0.24) 100%)"
+                              : "linear-gradient(135deg, #d1fae5 0%, #ffedd5 100%)",
+                            border: `1px solid ${
+                              isDark ? "rgba(167, 243, 208, 0.45)" : "#99f6e4"
+                            }`,
+                            color: isDark ? "#a7f3d0" : "#0f766e",
+                            borderRadius: "999px",
+                            padding: "2px 10px",
+                            fontSize: "0.72rem",
+                            fontWeight: 600,
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "4px",
+                            cursor: "pointer",
+                          }}
+                        >
+                          <Sparkles size={11} />
+                          <span>Use Suggestion</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleNextSuggestion}
+                          title="Next suggestion"
+                          style={{
+                            backgroundColor: isDark ? "#1e293b" : "#fff7ed",
+                            border: `1px solid ${borderCol}`,
+                            color: isDark ? "#fed7aa" : "#9a3412",
+                            borderRadius: "999px",
+                            padding: "2px 8px",
+                            fontSize: "0.72rem",
+                            fontWeight: 600,
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "3px",
+                            cursor: "pointer",
+                          }}
+                        >
+                          <RefreshCw size={10} />
+                          <span>Next</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
                   <div className="input-group">
                     <span className="input-group-text" style={peachAddonStyle}>
                       <FileText size={16} />
                     </span>
                     <textarea
                       name="description"
-                      rows={3}
+                      rows={4}
                       className="form-control"
                       style={inputStyle}
-                      placeholder="Write expo overview, highlights, and exhibitor details..."
+                      placeholder="Write expo details..."
                       value={formData.description}
                       onChange={handleChange}
                     />
                   </div>
+
+                  {currentSuggestion && (
+                    <div
+                      className="mt-2 p-2 rounded-2 small"
+                      style={{
+                        backgroundColor: isDark ? "#1e293b" : "#f8fafc",
+                        border: `1px dashed ${borderCol}`,
+                        color: textSub,
+                        fontSize: "0.78rem",
+                      }}
+                    >
+                      <strong style={{ color: textMain }}>Suggested description:</strong>{" "}
+                      {currentSuggestion}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -501,7 +1174,7 @@ export default function AddExpo() {
                 <button
                   type="button"
                   onClick={handleReset}
-                  disabled={saving}
+                  disabled={loading || compressing}
                   onMouseEnter={() => setHoveredKey("reset")}
                   onMouseLeave={() => {
                     setHoveredKey(null);
@@ -514,8 +1187,8 @@ export default function AddExpo() {
                     hoveredKey === "reset",
                     activeKey === "reset",
                     isDark
-                      ? "0 5px 12px rgba(0,0,0,0.4)"
-                      : "0 5px 12px rgba(254,205,211,0.75)"
+                      ? "0 5px 12px rgba(0, 0, 0, 0.4)"
+                      : "0 5px 12px rgba(254, 205, 211, 0.75)"
                   )}
                 >
                   <RotateCcw size={15} />
@@ -524,7 +1197,7 @@ export default function AddExpo() {
 
                 <button
                   type="submit"
-                  disabled={saving}
+                  disabled={loading || compressing}
                   onMouseEnter={() => setHoveredKey("submit")}
                   onMouseLeave={() => {
                     setHoveredKey(null);
@@ -537,18 +1210,213 @@ export default function AddExpo() {
                     hoveredKey === "submit",
                     activeKey === "submit",
                     isDark
-                      ? "0 6px 16px rgba(0,0,0,0.45)"
-                      : "0 6px 16px rgba(254,215,170,0.75)"
+                      ? "0 6px 16px rgba(0, 0, 0, 0.45)"
+                      : "0 6px 16px rgba(254, 215, 170, 0.75)"
                   )}
                 >
-                  <Plus size={16} />
-                  <span>{saving ? "Saving Expo..." : "Save Expo"}</span>
+                  {loading ? <Save size={16} /> : <CalendarPlus size={16} />}
+                  <span>
+                    {compressing
+                      ? "Compressing Image..."
+                      : loading
+                      ? "Saving Expo..."
+                      : "Save Expo"}
+                  </span>
                 </button>
               </div>
             </form>
           </div>
         </div>
       </div>
+
+      {/* Interactive Map Picker Modal */}
+      {showMapModal && (
+        <div
+          className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
+          style={{
+            backgroundColor: "rgba(15, 23, 42, 0.55)",
+            zIndex: 1050,
+          }}
+        >
+          <div
+            className="card border shadow-lg w-100"
+            style={{
+              maxWidth: "760px",
+              backgroundColor: cardBg,
+              borderColor: borderCol,
+              color: textMain,
+              borderRadius: "14px",
+              overflow: "hidden",
+            }}
+          >
+            {/* Modal Header */}
+            <div
+              className="card-header d-flex align-items-center justify-content-between py-3 px-4"
+              style={{
+                background: isDark
+                  ? "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)"
+                  : "linear-gradient(135deg, #f0fdf4 0%, #fff7ed 100%)",
+                borderBottom: `1px solid ${borderCol}`,
+              }}
+            >
+              <div>
+                <h6 className="fw-bold mb-0" style={{ color: textMain }}>
+                  Pick Expo Location on Map
+                </h6>
+                <small style={{ color: textSub }}>
+                  Search a place or click anywhere on the map to drop the pin
+                </small>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowMapModal(false)}
+                className="btn btn-sm"
+                style={{
+                  backgroundColor: isDark ? "#334155" : "#ffffff",
+                  color: textMain,
+                  border: `1px solid ${borderCol}`,
+                  borderRadius: "8px",
+                }}
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="card-body p-3 p-md-4">
+              {/* Quick Pakistan Venues */}
+              <div className="d-flex flex-wrap gap-1 mb-3">
+                {QUICK_PK_SPOTS.map((spot) => (
+                  <button
+                    key={spot.label}
+                    type="button"
+                    onClick={() => moveMarkerToSpot(spot.lat, spot.lng, spot.label)}
+                    className="btn btn-sm"
+                    style={{
+                      backgroundColor: isDark ? "#1e293b" : "#f8fafc",
+                      color: textMain,
+                      border: `1px solid ${borderCol}`,
+                      borderRadius: "999px",
+                      fontSize: "0.74rem",
+                      padding: "3px 10px",
+                    }}
+                  >
+                    {spot.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Search Bar inside Map */}
+              <form onSubmit={handleMapSearch} className="mb-3">
+                <div className="input-group input-group-sm">
+                  <span className="input-group-text" style={mintAddonStyle}>
+                    <Search size={15} />
+                  </span>
+                  <input
+                    type="text"
+                    className="form-control"
+                    style={inputStyle}
+                    placeholder="Search city, venue, or area (e.g. Expo Centre Karachi)..."
+                    value={mapSearch}
+                    onChange={(e) => setMapSearch(e.target.value)}
+                  />
+                  <button
+                    type="submit"
+                    disabled={mapSearching}
+                    className="btn"
+                    style={{
+                      backgroundColor: isDark ? "#1e293b" : "#f0fdf4",
+                      color: textMain,
+                      border: `1px solid ${borderCol}`,
+                      fontWeight: 600,
+                    }}
+                  >
+                    {mapSearching ? "Searching..." : "Search"}
+                  </button>
+                </div>
+              </form>
+
+              {mapError && (
+                <div className="alert alert-warning py-1 px-2 small mb-2">{mapError}</div>
+              )}
+
+              {/* Map Canvas */}
+              <div
+                ref={mapContainerRef}
+                style={{
+                  width: "100%",
+                  height: "340px",
+                  borderRadius: "10px",
+                  border: `1px solid ${borderCol}`,
+                  overflow: "hidden",
+                }}
+              />
+
+              {/* Selected Address Preview */}
+              <div
+                className="mt-3 p-2 px-3 rounded-3 small"
+                style={{
+                  backgroundColor: isDark ? "#1e293b" : "#f8fafc",
+                  border: `1px solid ${borderCol}`,
+                }}
+              >
+                <div className="fw-semibold mb-1" style={{ color: textMain }}>
+                  Selected Address:
+                </div>
+                <div style={{ color: textSub }}>
+                  {fetchingAddress
+                    ? "Fetching address..."
+                    : pickedAddress || "Click on the map to select a location"}
+                </div>
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div
+              className="card-footer d-flex justify-content-end gap-2 py-3 px-4"
+              style={{
+                backgroundColor: isDark ? "#0f172a" : "#ffffff",
+                borderTop: `1px solid ${borderCol}`,
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => setShowMapModal(false)}
+                className="btn btn-sm"
+                style={{
+                  backgroundColor: isDark ? "#1e293b" : "#ffe4e6",
+                  color: isDark ? "#fecdd3" : "#9f1239",
+                  border: `1px solid ${borderCol}`,
+                  borderRadius: "8px",
+                  padding: "8px 16px",
+                  fontWeight: 600,
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmMapLocation}
+                disabled={!pickedAddress || fetchingAddress}
+                className="btn btn-sm d-inline-flex align-items-center gap-1"
+                style={{
+                  background: isDark
+                    ? "linear-gradient(135deg, rgba(167, 243, 208, 0.28) 0%, rgba(254, 215, 170, 0.28) 100%)"
+                    : "linear-gradient(135deg, #a7f3d0 0%, #fed7aa 100%)",
+                  color: isDark ? "#f8fafc" : "#1e293b",
+                  border: `1px solid ${borderCol}`,
+                  borderRadius: "8px",
+                  padding: "8px 18px",
+                  fontWeight: 600,
+                }}
+              >
+                <Check size={15} />
+                <span>Use This Location</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
