@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import "./pages.css";
-
+import FloatingMessageWidget from "../components/FloatingMessageWidget"
 import fashion from "../assets/fashion.jpg";
 import tech from "../assets/tech.jpg";
 import gaming from "../assets/gaming.jpg";
@@ -446,7 +446,7 @@ function Home() {
           </Reveal>
         </div>
       </section>
-
+<FloatingMessageWidget />
     </div>
   );
 }

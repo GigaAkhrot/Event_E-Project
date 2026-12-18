@@ -1,7 +1,6 @@
-
-/* =====================================
+/* ==================================
    EVENTSPHERE HEADER
-===================================== */
+==================================== */
 
 .main-header {
   position: fixed;
@@ -111,7 +110,9 @@
 
 .brand-logo {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
   flex-shrink: 0;
 
   color: #f5f0e8;
@@ -128,6 +129,24 @@
   opacity: 0.8;
 }
 
+.brand-image {
+  width: 55px;
+  height: 55px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 9px rgba(139, 92, 246, 0.7));
+  transition: transform 0.3s ease;
+}
+
+.brand-logo:hover .brand-image {
+  transform: scale(1.08) rotate(-5deg);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
 .brand-logo span {
   color: #b9a0ee;
 }
@@ -139,7 +158,6 @@
   font-weight: 500;
   letter-spacing: 2.5px;
 }
-
 /* NAVIGATION */
 
 .main-nav {
@@ -848,4 +866,45 @@
   .footer-explore span {
     transition: none !important;
   }
+}
+
+/* EventSphere Header Logo */
+
+.brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.brand-image {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px rgba(139, 92, 246, 0.7));
+  transition: transform 0.3s ease;
+}
+
+.brand-logo:hover .brand-image {
+  transform: scale(1.08) rotate(-5deg);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+/* LOGO HOVER GLOW */
+
+.brand-image {
+  transition: transform 0.3s ease, filter 0.3s ease;
+  cursor: pointer;
+}
+
+.brand-logo:hover .brand-image {
+  transform: scale(1.12);
+
+  filter:
+    drop-shadow(0 0 12px #8b5cf6)
+    drop-shadow(0 0 25px #a78bfa)
+    drop-shadow(0 0 40px rgba(139, 92, 246, 0.8));
 }
