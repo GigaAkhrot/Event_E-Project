@@ -25,6 +25,10 @@ app.use(express.json());
 // Existing routes
 app.use("/register", require("./routes/register"));
 
+// Exhibition routes
+app.use("/expos", require("./routes/expo"));
+app.use("/booth", require("./routes/boothRoutes"));
+
 // Forgot & Reset password routes (matches /forgot-password and /reset-password/:token)
 app.use("/", require("./routes/passwordReset"));
 
