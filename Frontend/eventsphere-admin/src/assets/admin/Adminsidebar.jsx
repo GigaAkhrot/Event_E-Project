@@ -12,6 +12,7 @@ import {
   Building2,
   Briefcase,
   BookmarkCheck,
+  MessageSquare,
   Home,
   Calendar,
   LogOut,
@@ -70,6 +71,7 @@ const ADMIN_ITEMS = [
   { key: "showbooths", label: "Show Booths", to: "/admin/showbooths", icon: Grid },
   { key: "requests", label: "Exhibitor Requests", to: "/admin/exhibitor-requests", icon: Building2 },
   { key: "companies", label: "Show Companies", to: "/admin/companies", icon: Briefcase },
+  { key: "messages", label: "Messages", to: "/admin/messages", icon: MessageSquare },
   { key: "pageeditor", label: "Page Editor", to: "/admin/page-editor", icon: FileEdit },
 ];
 

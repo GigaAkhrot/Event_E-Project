@@ -37,6 +37,7 @@ import ExhibitorDashboard from "./assets/admin/pages/exhibitor/Dashboard";
 import CompanyProfile from "./assets/admin/pages/exhibitor/CompanyProfile";
 import ExhibitorBookBooths from "./assets/admin/pages/exhibitor/BookBooths";
 import MyBookings from "./assets/admin/pages/exhibitor/MyBookings";
+import AdminMessages from "./assets/admin/AdminMessages";
 
 function App() {
   return (
@@ -81,6 +82,7 @@ function App() {
             <Route path="schedule/update/:sessionId" element={<UpdateSession />} />
 
             <Route path="companies" element={<ShowCompanies />} />
+            <Route path="messages" element={<AdminMessages/>} />
           </Route>
 
           {/* EXHIBITOR PANEL */}
