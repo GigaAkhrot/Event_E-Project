@@ -379,4 +379,4 @@ router.get("/exhibitor-inbox", verifyToken, checkRole(["exhibitor"]), async (req
   }
 });
 
-module.exports = router;s
+module.exports = router;
