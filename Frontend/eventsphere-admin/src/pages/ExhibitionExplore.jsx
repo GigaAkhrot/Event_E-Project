@@ -1,54 +1,110 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import {
+  MapPin,
+  CalendarDays,
+  Ticket,
+  LayoutGrid,
+  List,
+  ArrowLeft,
+  Globe,
+  Building2,
+  Sparkles,
+} from "lucide-react";
 import "./ExhibitionExplore.css";
 
-const API_URL = "http://localhost:5000/expos";
-
-const zones = ["All Zones", "A", "B", "C"];
-
-const placeholderBooths = [
-  { id: "A01", zone: "A", name: "Booth A01" },
-  { id: "A02", zone: "A", name: "Booth A02" },
-  { id: "A03", zone: "A", name: "Booth A03" },
-  { id: "A04", zone: "A", name: "Booth A04" },
-  { id: "B01", zone: "B", name: "Booth B01" },
-  { id: "B02", zone: "B", name: "Booth B02" },
-  { id: "B03", zone: "B", name: "Booth B03" },
-  { id: "B04", zone: "B", name: "Booth B04" },
-  { id: "C01", zone: "C", name: "Booth C01" },
-  { id: "C02", zone: "C", name: "Booth C02" },
-  { id: "C03", zone: "C", name: "Booth C03" },
-  { id: "C04", zone: "C", name: "Booth C04" },
-];
+const API_URL = "http://localhost:5000";
 
 function ExhibitionExplore() {
   const { expoId } = useParams();
   const navigate = useNavigate();
 
   const [expo, setExpo] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [activeZone, setActiveZone] = useState("All Zones");
-  const [view, setView] = useState("map");
+  const [booths, setBooths] = useState([]);
   const [selectedBooth, setSelectedBooth] = useState(null);
 
+  const [loading, setLoading] = useState(true);
+  const [boothLoading, setBoothLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const [activeZone, setActiveZone] = useState("All Zones");
+  const [view, setView] = useState("map");
+
+  // Get company information from a booth
+  const getCompanyInfo = (booth) => {
+    const details = booth?.boothDetails || {};
+    const company = booth?.companyProfile || {};
+    const exhibitor =
+      typeof booth?.exhibitorId === "object"
+        ? booth.exhibitorId
+        : {};
+
+    return {
+      name:
+        booth?.companyName ||
+        details.companyName ||
+        company.companyName ||
+        exhibitor.companyName ||
+        exhibitor.name ||
+        "Exhibitor",
+
+      description:
+        booth?.description ||
+        details.description ||
+        company.description ||
+        exhibitor.description ||
+        "This exhibitor has not added a company description yet.",
+
+      industry:
+        booth?.industry ||
+        details.industry ||
+        company.industry ||
+        booth?.businessCategory ||
+        "Exhibitor",
+
+      website:
+        booth?.website ||
+        details.website ||
+        company.website ||
+        "",
+
+      image:
+        booth?.companyLogo ||
+        booth?.logo ||
+        booth?.companyImage ||
+        booth?.image ||
+        details.companyLogo ||
+        company.companyLogo ||
+        company.logo ||
+        company.image ||
+        "",
+
+      products:
+        booth?.products ||
+        details.products ||
+        company.products ||
+        [],
+    };
+  };
+
+  // Fetch exhibition information
   useEffect(() => {
     const fetchExpo = async () => {
       try {
         setLoading(true);
         setError("");
 
-        const response = await fetch(`${API_URL}/${expoId}`);
-        const data = await response.json();
+        const response = await fetch(`${API_URL}/expos/${expoId}`);
 
         if (!response.ok) {
-          throw new Error(data.message || "Could not load exhibition.");
+          throw new Error("Could not load this exhibition.");
         }
 
-        setExpo(data.expo);
+        const data = await response.json();
+        setExpo(data.expo || data);
       } catch (err) {
-        setError(err.message || "Something went wrong.");
+        setError(err.message);
       } finally {
         setLoading(false);
       }
@@ -57,10 +113,87 @@ function ExhibitionExplore() {
     fetchExpo();
   }, [expoId]);
 
+  // Fetch booths belonging to this exhibition
+  useEffect(() => {
+    const fetchBooths = async () => {
+      try {
+        setBoothLoading(true);
+
+        const response = await fetch(
+          `${API_URL}/booth/expo/${expoId}`
+        );
+
+        if (!response.ok) {
+          throw new Error("Could not load exhibition booths.");
+        }
+
+        const data = await response.json();
+
+        const boothList = Array.isArray(data)
+          ? data
+          : data.booths || data.data || [];
+
+        // Visitors only see booked booths
+        const bookedBooths = boothList.filter(
+          (booth) => booth.status?.toLowerCase() === "booked"
+        );
+
+        const formattedBooths = bookedBooths.map((booth) => ({
+          ...booth,
+          id: booth._id,
+          company: getCompanyInfo(booth),
+        }));
+
+        setBooths(formattedBooths);
+      } catch (err) {
+        console.error(err);
+        setBooths([]);
+      } finally {
+        setBoothLoading(false);
+      }
+    };
+
+    fetchBooths();
+  }, [expoId]);
+
+  // Build zone tabs from the actual booked booths
+  const zones = useMemo(() => {
+    const boothZones = [
+      ...new Set(booths.map((booth) => booth.zone).filter(Boolean)),
+    ];
+
+    return ["All Zones", ...boothZones];
+  }, [booths]);
+
+  // Filter booths by selected zone
+  const filteredBooths = useMemo(() => {
+    if (activeZone === "All Zones") return booths;
+
+    return booths.filter((booth) => booth.zone === activeZone);
+  }, [booths, activeZone]);
+
+  // Select first available booth when booths load
+  useEffect(() => {
+    if (booths.length > 0 && !selectedBooth) {
+      setSelectedBooth(booths[0]);
+    }
+  }, [booths, selectedBooth]);
+
+  // Date formatting
+  const formatDate = (date) => {
+    if (!date) return "Date not announced";
+
+    return new Date(date).toLocaleDateString("en-US", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+  };
+
   if (loading) {
     return (
-      <div className="explore-state">
-        <div className="explore-spinner" />
+      <div className="explore-loading">
+        <div className="explore-spinner"></div>
         <p>Preparing your exhibition...</p>
       </div>
     );
@@ -68,7 +201,7 @@ function ExhibitionExplore() {
 
   if (error || !expo) {
     return (
-      <div className="explore-state">
+      <div className="explore-error">
         <h2>Exhibition unavailable</h2>
         <p>{error || "We couldn't find this exhibition."}</p>
         <button onClick={() => navigate("/events")}>
@@ -78,58 +211,34 @@ function ExhibitionExplore() {
     );
   }
 
-  const startDate = expo.startDate
-    ? new Date(expo.startDate).toLocaleDateString()
-    : "Date to be announced";
-
-  const endDate = expo.endDate
-    ? new Date(expo.endDate).toLocaleDateString()
-    : "";
-
-  const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    expo.location || ""
-  )}`;
-
-  const filteredBooths =
-    activeZone === "All Zones"
-      ? placeholderBooths
-      : placeholderBooths.filter((booth) => booth.zone === activeZone);
-
-  const handleEntryPass = () => {
-    alert("Attendee Entry Pass registration will be connected here.");
-  };
-
   return (
-    <main className="exhibition-explore">
+    <div className="exhibition-explore-page">
 
-      {/* EVENT HERO */}
-      <section className="explore-hero">
-        <div className="explore-hero-overlay" />
-
-        <div className="explore-topbar">
-          <div className="explore-brand">
-            <img src="/transparentBgLogo.png" alt="EventSphere" />
-            <div>
-              <strong>EventSphere</strong>
-              <small>EXHIBITION EXPERIENCE</small>
-            </div>
-          </div>
-
-          <button
-            className="back-events-btn"
-            onClick={() => navigate("/events")}
-          >
-            ← Back to Events
-          </button>
-        </div>
-
+      {/* EXHIBITION OVERVIEW */}
+      <section
+        className="explore-hero"
+        style={
+          expo.coverImage
+            ? {
+                backgroundImage: `linear-gradient(
+                  90deg,
+                  rgba(10, 10, 20, 0.96),
+                  rgba(10, 10, 20, 0.72),
+                  rgba(10, 10, 20, 0.45)
+                ), url(${expo.coverImage})`,
+              }
+            : {}
+        }
+      >
         <div className="explore-hero-content">
-          <div className="explore-badges">
-            <span className="theme-badge">
-              {expo.theme || "Exhibition"}
+
+          <div className="explore-hero-top">
+            <span className="explore-theme-badge">
+              <Sparkles size={14} />
+              {expo.theme || "Featured Exhibition"}
             </span>
 
-            <span className={`status-badge ${expo.status?.toLowerCase() || ""}`}>
+            <span className={`explore-status ${expo.status?.toLowerCase()}`}>
               {expo.status || "Upcoming"}
             </span>
           </div>
@@ -137,247 +246,322 @@ function ExhibitionExplore() {
           <h1>{expo.title}</h1>
 
           <p className="explore-description">
-            {expo.description || "Discover the exhibitors, innovations and experiences waiting for you."}
+            {expo.description || "Explore this exhibition and discover its exhibitors."}
           </p>
 
           <div className="explore-event-info">
-            <span>
-              <span className="info-icon">◷</span>
-              {startDate}{endDate ? ` – ${endDate}` : ""}
-            </span>
+            <div>
+              <CalendarDays size={18} />
+              <span>
+                {formatDate(expo.startDate)} - {formatDate(expo.endDate)}
+              </span>
+            </div>
 
-            <a href={mapLink} target="_blank" rel="noreferrer">
-              <span className="info-icon">⌖</span>
-              {expo.location || "Location to be announced"} ↗
-            </a>
+            <div>
+              <MapPin size={18} />
+              <span>{expo.location || "Location not announced"}</span>
+            </div>
+
+            <div>
+              <Building2 size={18} />
+              <span>{booths.length} booked exhibitors</span>
+            </div>
           </div>
 
-          <button
-            className="entry-pass-btn"
-            disabled={!expo.registrationOpen}
-            onClick={handleEntryPass}
-          >
-            {expo.registrationOpen
-              ? "Get Attendee Entry Pass ↗"
-              : "Registration Currently Closed"}
-          </button>
-        </div>
+          {expo.location && (
+            <a
+              className="explore-map-link"
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(expo.location)}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              View Location on Map <Globe size={15} />
+            </a>
+          )}
 
-        <div className="hero-bottom-label">
-          <span className="hero-line" />
-          YOUR NEXT DISCOVERY STARTS HERE
+          <button
+            className="entry-pass-button"
+            disabled={!expo.registrationOpen}
+            onClick={() =>
+              alert("Entry pass registration will be connected to the backend next.")
+            }
+          >
+            <Ticket size={18} />
+            {expo.registrationOpen
+              ? "Get Free Entry Pass"
+              : "Registration Closed"}
+          </button>
+
         </div>
       </section>
 
-      {/* EXHIBITION AREA */}
-      <section className="explore-booths">
+      {/* EXHIBITOR DISCOVERY */}
+      <section className="explore-booths-section">
 
-        <div className="booths-heading">
+        <div className="explore-section-heading">
           <div>
-            <span className="section-eyebrow">THE EXHIBITION FLOOR</span>
-            <h2>Explore Exhibitors & Booths</h2>
-            <p>
-              Navigate the exhibition, discover companies and explore what
-              they have to offer.
-            </p>
+            <span className="explore-eyebrow">DISCOVER THE EXHIBITORS</span>
+            <h2>Explore the Exhibition</h2>
+            <p>Find companies, explore their booths and see what they offer.</p>
           </div>
 
-          <div className="exhibitor-count">
-            <span className="count-icon">✦</span>
-            <div>
-              <strong>--</strong>
-              <small>EXHIBITORS</small>
-            </div>
-          </div>
-        </div>
-
-        {/* MAP CONTROLS */}
-        <div className="exhibition-toolbar">
-          <div className="zone-tabs">
-            {zones.map((zone) => (
-              <button
-                key={zone}
-                className={activeZone === zone ? "active" : ""}
-                onClick={() => setActiveZone(zone)}
-              >
-                {zone === "All Zones" ? zone : `Zone ${zone}`}
-              </button>
-            ))}
-          </div>
-
-          <div className="view-switch">
+          <div className="explore-view-toggle">
             <button
               className={view === "map" ? "active" : ""}
               onClick={() => setView("map")}
             >
-              ▦ Floor Map
+              <LayoutGrid size={17} />
+              Floor Map
             </button>
+
             <button
               className={view === "list" ? "active" : ""}
               onClick={() => setView("list")}
             >
-              ☷ Company List
+              <List size={17} />
+              Company List
             </button>
           </div>
         </div>
 
-        {/* FLOOR MAP */}
-        {view === "map" && (
-          <div className="floor-map-card">
-            <div className="map-heading">
-              <div>
-                <span className="section-eyebrow">INTERACTIVE FLOOR PLAN</span>
-                <h3>Exhibition Hall</h3>
-              </div>
+        {/* ZONE FILTERS */}
+        <div className="explore-zone-tabs">
+          {zones.map((zone) => (
+            <button
+              key={zone}
+              className={activeZone === zone ? "active" : ""}
+              onClick={() => setActiveZone(zone)}
+            >
+              {zone === "All Zones" ? zone : `Zone ${zone}`}
+            </button>
+          ))}
+        </div>
 
-              <div className="map-legend">
-                <span><i className="legend-available" /> Available</span>
-                <span><i className="legend-booked" /> Exhibitor</span>
-                <span><i className="legend-selected" /> Selected</span>
-              </div>
-            </div>
+        {boothLoading ? (
+          <div className="explore-empty">
+            Loading exhibitors...
+          </div>
+        ) : booths.length === 0 ? (
+          <div className="explore-empty">
+            <Building2 size={35} />
+            <h3>No booked booths yet</h3>
+            <p>Approved exhibitors will appear here once their booths are booked.</p>
+          </div>
+        ) : filteredBooths.length === 0 ? (
+          <div className="explore-empty">
+            No booked booths in this zone.
+          </div>
+        ) : view === "map" ? (
+
+          /* FLOOR MAP */
+          <div className="explore-floor-layout">
 
             <div className="floor-map">
-              <div className="map-side-label">EXHIBITION HALL</div>
-
-              <div className="map-stage">
-                <span>✦</span>
-                <strong>MAIN STAGE</strong>
-                <small>Presentations · Live Sessions · Events</small>
+              <div className="floor-map-top">
+                <span>EXHIBITION FLOOR</span>
+                <span>{filteredBooths.length} BOOTHS</span>
               </div>
 
-              <div className="map-zone-labels">
-                <span>ZONE A</span>
-                <span>ZONE B</span>
-                <span>ZONE C</span>
+              <div className="floor-stage">
+                <Sparkles size={18} />
+                MAIN STAGE
               </div>
 
-              <div className="map-booth-grid">
+              <div className="floor-booths-grid">
                 {filteredBooths.map((booth) => (
                   <button
                     key={booth.id}
-                    className={`map-booth ${
+                    className={`floor-booth ${
                       selectedBooth?.id === booth.id ? "selected" : ""
                     }`}
                     onClick={() => setSelectedBooth(booth)}
                   >
-                    <span className="booth-symbol">◇</span>
-                    <strong>{booth.id}</strong>
-                    <small>Company space</small>
+                    <span className="floor-booth-number">
+                      {booth.boothNumber || "Booth"}
+                    </span>
+                    <span className="floor-booth-company">
+                      {booth.company.name}
+                    </span>
                   </button>
                 ))}
               </div>
 
-              <div className="map-aisle">
-                <span>MAIN WALKWAY</span>
-              </div>
-
-              <div className="map-entrance">
-                <span>↓</span>
-                <strong>MAIN ENTRANCE</strong>
-              </div>
-
-              <div className="map-side-decoration">
-                <span>EVENT</span>
-                <span>SPHERE</span>
+              <div className="floor-entrance">
+                ↓ MAIN ENTRANCE ↓
               </div>
             </div>
 
-            <div className="map-footer">
-              <span>✦ Select a booth to explore its company details.</span>
-              <span>Floor plan preview</span>
-            </div>
-          </div>
-        )}
+            {/* SELECTED COMPANY PREVIEW */}
+            <div className="floor-selected-company">
+              {selectedBooth && (
+                <>
+                  <span className="explore-eyebrow">SELECTED EXHIBITOR</span>
 
-        {/* COMPANY LIST */}
-        {view === "list" && (
-          <div className="company-list-card">
-            <div className="company-list-heading">
-              <span className="section-eyebrow">EXHIBITOR DIRECTORY</span>
-              <h3>Meet the Companies</h3>
-              <p>Explore the businesses participating in this exhibition.</p>
+                  <h3>{selectedBooth.company.name}</h3>
+
+                  <p>{selectedBooth.company.description}</p>
+
+                  <div className="selected-booth-meta">
+                    <span>
+                      Booth {selectedBooth.boothNumber || "N/A"}
+                    </span>
+                    <span>
+                      Zone {selectedBooth.zone || "N/A"}
+                    </span>
+                  </div>
+
+                  <button
+                    className="view-company-button"
+                    onClick={() => {
+                      document
+                        .getElementById("inside-the-booth")
+                        ?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                  >
+                    Explore This Booth ↗
+                  </button>
+                </>
+              )}
             </div>
 
-            <div className="company-list-placeholder">
-              <div className="placeholder-orbit">✦</div>
-              <h4>Company directory will appear here</h4>
-              <p>
-                Exhibitor names, logos, booth numbers and company information
-                will be displayed once the exhibition data is connected.
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* SELECTED COMPANY DETAILS */}
-        <section className="selected-company-section">
-          <div className="selected-company-heading">
-            <div>
-              <span className="section-eyebrow">DISCOVER THE EXHIBITORS</span>
-              <h3>Inside the Booth</h3>
-            </div>
-            <span className="details-hint">COMPANY SPOTLIGHT</span>
           </div>
 
-          <div className="company-spotlight">
-            <div className="company-visual">
-              <div className="company-logo-placeholder">
-                {selectedBooth ? "◇" : "✦"}
-              </div>
-              <span>
-                {selectedBooth
-                  ? `BOOTH ${selectedBooth.id}`
-                  : "COMPANY LOGO"}
-              </span>
-            </div>
+        ) : (
 
-            <div className="company-information">
-              <span className="company-zone">
-                {selectedBooth
-                  ? `ZONE ${selectedBooth.zone} · ${selectedBooth.id}`
-                  : "SELECT AN EXHIBITOR"}
-              </span>
-
-              <h2>
-                {selectedBooth
-                  ? "Company Name"
-                  : "Your next discovery awaits."}
-              </h2>
-
-              <p>
-                {selectedBooth
-                  ? "Company description and introduction will appear here once exhibitor details are connected."
-                  : "Select a booth on the floor map or choose a company from the directory to explore its profile, products and innovations."}
-              </p>
-
-              <div className="company-products">
-                <div className="products-heading">
-                  <strong>Featured Products & Services</strong>
-                  <span>EXPLORE</span>
+          /* COMPANY DIRECTORY */
+          <div className="company-directory-grid">
+            {filteredBooths.map((booth) => (
+              <button
+                key={booth.id}
+                className={`company-directory-card ${
+                  selectedBooth?.id === booth.id ? "selected" : ""
+                }`}
+                onClick={() => {
+                  setSelectedBooth(booth);
+                  document
+                    .getElementById("inside-the-booth")
+                    ?.scrollIntoView({ behavior: "smooth" });
+                }}
+              >
+                <div className="directory-image">
+                  {booth.company.image ? (
+                    <img
+                      src={booth.company.image}
+                      alt={booth.company.name}
+                    />
+                  ) : (
+                    <Building2 size={30} />
+                  )}
                 </div>
 
-                <div className="product-placeholder-grid">
-                  <div className="product-placeholder">
-                    <span>✧</span>
-                    <small>Product 01</small>
-                  </div>
-                  <div className="product-placeholder">
-                    <span>✧</span>
-                    <small>Product 02</small>
-                  </div>
-                  <div className="product-placeholder">
-                    <span>✧</span>
-                    <small>Product 03</small>
-                  </div>
+                <div className="directory-information">
+                  <span>BOOTH {booth.boothNumber || "N/A"}</span>
+                  <h4>{booth.company.name}</h4>
+                  <p>{booth.company.industry}</p>
                 </div>
-              </div>
-            </div>
+              </button>
+            ))}
           </div>
-        </section>
+        )}
 
       </section>
-    </main>
+
+      {/* INSIDE THE SELECTED COMPANY'S BOOTH */}
+      <section className="inside-booth-section" id="inside-the-booth">
+
+        <div className="inside-booth-heading">
+          <span className="explore-eyebrow">MEET THE EXHIBITOR</span>
+          <h2>Inside the Booth</h2>
+          <p>Get to know the company behind the booth.</p>
+        </div>
+
+        {selectedBooth ? (
+          <div className="inside-booth-card">
+
+            <div className="inside-booth-image">
+              {selectedBooth.company.image ? (
+                <img
+                  src={selectedBooth.company.image}
+                  alt={selectedBooth.company.name}
+                />
+              ) : (
+                <div className="company-image-placeholder">
+                  <Building2 size={55} />
+                  <span>Company Image</span>
+                </div>
+              )}
+            </div>
+
+            <div className="inside-booth-details">
+
+              <div className="inside-booth-meta">
+                <span>{selectedBooth.company.industry}</span>
+                <span>
+                  Booth {selectedBooth.boothNumber || "N/A"}
+                </span>
+              </div>
+
+              <h3>{selectedBooth.company.name}</h3>
+
+              <p>{selectedBooth.company.description}</p>
+
+              {selectedBooth.company.website && (
+                <a
+                  href={
+                    selectedBooth.company.website.startsWith("http")
+                      ? selectedBooth.company.website
+                      : `https://${selectedBooth.company.website}`
+                  }
+                  target="_blank"
+                  rel="noreferrer"
+                  className="company-website"
+                >
+                  Visit Company Website <Globe size={15} />
+                </a>
+              )}
+
+              {selectedBooth.company.products?.length > 0 && (
+                <div className="company-products">
+                  <h4>Products & Services</h4>
+
+                  <div className="company-products-grid">
+                    {selectedBooth.company.products.map((product, index) => (
+                      <div className="company-product" key={index}>
+                        {product.image && (
+                          <img
+                            src={product.image}
+                            alt={product.name || "Product"}
+                          />
+                        )}
+                        <span>{product.name || product.title || "Product"}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+            </div>
+          </div>
+        ) : (
+          <div className="explore-empty">
+            Select a company from the floor map or company list to explore its booth.
+          </div>
+        )}
+
+      </section>
+
+      {/* BACK BUTTON AT THE BOTTOM */}
+      <div className="explore-bottom-back">
+        <button
+          className="back-events-btn"
+          onClick={() => navigate("/events")}
+        >
+          <ArrowLeft size={17} />
+          Back to Events
+        </button>
+      </div>
+
+    </div>
   );
 }
 
