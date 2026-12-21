@@ -57,6 +57,22 @@ function normalizeSpeakers(speakers) {
   return { speakers: cleaned };
 }
 
+function normalizeLocation(rawLocation, expo) {
+  const booth = String(rawLocation?.booth || "").trim();
+  const hallOrRoom = String(rawLocation?.hallOrRoom || "").trim();
+  const requestedType = String(rawLocation?.locationType || "").trim();
+
+  const locationType =
+    requestedType || (booth ? "Booth" : hallOrRoom ? "Hall" : "Booth");
+
+  return {
+    locationType,
+    booth,
+    hallOrRoom,
+    venue: String(rawLocation?.venue || expo?.location || "Karachi Expo Centre").trim(),
+  };
+}
+
 function validateSessionDateWithinExpo(sessionDate, expo) {
   if (!sessionDate) {
     return { error: "Session date is required" };
@@ -105,6 +121,9 @@ router.get("/expo/:expoId", async (req, res) => {
     }
 
     const filter = { expoId };
+    if (req.query.booth) {
+      filter["location.booth"] = req.query.booth;
+    }
     if (req.query.hall) {
       filter["location.hallOrRoom"] = req.query.hall;
     }
@@ -170,6 +189,7 @@ router.post("/", verifyToken, checkRole(["admin"]), async (req, res) => {
       timeSlot,
       location,
       speakers,
+      image,
       category,
       status,
     } = req.body;
@@ -190,9 +210,19 @@ router.post("/", verifyToken, checkRole(["admin"]), async (req, res) => {
       return res.status(400).json({ message: dateCheck.error });
     }
 
+    const normalizedLocation = normalizeLocation(location, expo);
+    if (!normalizedLocation.booth && !normalizedLocation.hallOrRoom) {
+      return res.status(400).json({ message: "Booth or Hall/Room is required" });
+    }
+
     const speakerResult = normalizeSpeakers(speakers);
     if (speakerResult.error) {
       return res.status(400).json({ message: speakerResult.error });
+    }
+
+    const imageCheck = normalizeBase64Image(image);
+    if (imageCheck.error) {
+      return res.status(400).json({ message: imageCheck.error });
     }
 
     const session = await ScheduleSession.create({
@@ -201,11 +231,9 @@ router.post("/", verifyToken, checkRole(["admin"]), async (req, res) => {
       description: description || "",
       sessionDate,
       timeSlot,
-      location: {
-        hallOrRoom: location?.hallOrRoom || "Hall 1",
-        venue: location?.venue || expo.location || "Karachi Expo Centre",
-      },
+      location: normalizedLocation,
       speakers: speakerResult.speakers,
+      image: imageCheck.value || "",
       category: category || "Other",
       status: status || "Scheduled",
     });
@@ -228,7 +256,7 @@ router.put("/:sessionId", verifyToken, checkRole(["admin"]), async (req, res) =>
     }
 
     const existingSession = await ScheduleSession.findById(sessionId)
-      .select("expoId sessionDate")
+      .select("expoId sessionDate location")
       .lean();
     if (!existingSession) {
       return res.status(404).json({ message: "Session not found" });
@@ -254,12 +282,32 @@ router.put("/:sessionId", verifyToken, checkRole(["admin"]), async (req, res) =>
 
     const updateFields = { ...req.body, expoId: expo._id };
 
+    if (req.body.location !== undefined) {
+      const mergedLocation = {
+        ...(existingSession.location || {}),
+        ...req.body.location,
+      };
+      const normalizedLocation = normalizeLocation(mergedLocation, expo);
+      if (!normalizedLocation.booth && !normalizedLocation.hallOrRoom) {
+        return res.status(400).json({ message: "Booth or Hall/Room is required" });
+      }
+      updateFields.location = normalizedLocation;
+    }
+
     if (req.body.speakers !== undefined) {
       const speakerResult = normalizeSpeakers(req.body.speakers);
       if (speakerResult.error) {
         return res.status(400).json({ message: speakerResult.error });
       }
       updateFields.speakers = speakerResult.speakers;
+    }
+
+    if (req.body.image !== undefined) {
+      const imageCheck = normalizeBase64Image(req.body.image);
+      if (imageCheck.error) {
+        return res.status(400).json({ message: imageCheck.error });
+      }
+      updateFields.image = imageCheck.value || "";
     }
 
     const updated = await ScheduleSession.findByIdAndUpdate(

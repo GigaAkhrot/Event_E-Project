@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { CalendarClock, Pencil, ImagePlus, ArrowLeft } from "lucide-react";
@@ -49,7 +48,7 @@ const emptyForm = {
   sessionDate: "",
   startTime: "10:00",
   endTime: "11:30",
-  hallOrRoom: "Hall 1",
+  booth: "",
   venue: "Karachi Expo Centre",
   speakerName: "",
   speakerRoleOrTitle: "",
@@ -74,7 +73,7 @@ function mapSessionToForm(session) {
       : "",
     startTime: session.timeSlot?.startTime || "10:00",
     endTime: session.timeSlot?.endTime || "11:30",
-    hallOrRoom: session.location?.hallOrRoom || "Hall 1",
+    booth: session.location?.booth || session.location?.hallOrRoom || "",
     venue: session.location?.venue || "Karachi Expo Centre",
     speakerName: firstSpeaker?.name || "",
     speakerRoleOrTitle: firstSpeaker?.roleOrTitle || "",
@@ -114,7 +113,6 @@ export default function UpdateSession() {
   const textMain = isDark ? "#f8fafc" : "#0f172a";
   const textSub = isDark ? "#94a3b8" : "#64748b";
 
-  // Consistent colors for labels and dropdown options
   const labelStyle = {
     color: textMain,
   };
@@ -192,6 +190,11 @@ export default function UpdateSession() {
       return;
     }
 
+    if (!formData.booth.trim()) {
+      setError("Please enter a booth number or name.");
+      return;
+    }
+
     if (formData.endTime <= formData.startTime) {
       setError("End time must be after start time.");
       return;
@@ -222,7 +225,8 @@ export default function UpdateSession() {
         endTime: formData.endTime,
       },
       location: {
-        hallOrRoom: formData.hallOrRoom.trim() || "Hall 1",
+        locationType: "Booth",
+        booth: formData.booth.trim(),
         venue: formData.venue.trim() || "Karachi Expo Centre",
       },
       speakers: speakersArray,
@@ -344,7 +348,7 @@ export default function UpdateSession() {
                   Update Schedule Session
                 </h4>
                 <small style={{ color: textSub }}>
-                  EventSphere Admin — Modify session timing, hall, category,
+                  EventSphere Admin — Modify session timing, booth, category,
                   status & speaker
                 </small>
               </div>
@@ -498,14 +502,15 @@ export default function UpdateSession() {
 
                   <div className="col-md-2">
                     <label className="form-label small fw-semibold" style={labelStyle}>
-                      Hall / Room *
+                      Booth *
                     </label>
                     <input
                       type="text"
-                      name="hallOrRoom"
+                      name="booth"
                       className="form-control form-control-sm"
                       style={inputStyle}
-                      value={formData.hallOrRoom}
+                      placeholder="e.g. Booth A-12"
+                      value={formData.booth}
                       onChange={handleChange}
                       required
                     />
