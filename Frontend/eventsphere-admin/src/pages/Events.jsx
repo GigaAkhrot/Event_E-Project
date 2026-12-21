@@ -1,15 +1,18 @@
+
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { Search, MapPin, CalendarDays } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import "./pages.css";
 import { useAlert } from "../AlertContext";
 import cosmicBg from "../assets/cosmic.jpg";
-
 
 const API_URL = "http://localhost:5000";
 
 function Events() {
   const { showAlert } = useAlert();
+  const navigate = useNavigate();
+
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -27,7 +30,7 @@ function Events() {
         const response = await axios.get(`${API_URL}/expos`);
 
         const publicEvents = (response.data.expos || []).filter(
-          (event) => event.status !== "Draft",
+          (event) => event.status !== "Draft"
         );
 
         setEvents(publicEvents);
@@ -52,17 +55,17 @@ function Events() {
     });
   };
 
-  // GET categories
+  // Get categories
   const categories = [
     "All Categories",
     ...new Set(
       events
         .map((event) => event.theme)
-        .filter((theme) => theme && theme.trim() !== ""),
+        .filter((theme) => theme && theme.trim() !== "")
     ),
   ];
 
-  // Filter exhibitions
+  // Filter and sort exhibitions
   const filteredEvents = events
     .filter((event) => {
       const matchesSearch =
@@ -87,12 +90,12 @@ function Events() {
       return 0;
     });
 
-  // Heart/fav
+  // Save / unsave exhibition
   const toggleSaved = (id) => {
     setSaved((previous) =>
       previous.includes(id)
         ? previous.filter((item) => item !== id)
-        : [...previous, id],
+        : [...previous, id]
     );
   };
 
@@ -109,7 +112,8 @@ function Events() {
         <span style={{ "--bubble-left": "72%", "--bubble-size": "7px", "--bubble-duration": "25s", "--bubble-delay": "-11s" }} />
         <span style={{ "--bubble-left": "89%", "--bubble-size": "11px", "--bubble-duration": "30s", "--bubble-delay": "-4s" }} />
       </div>
-      {/* Hero Section */}
+
+      {/* HERO SECTION */}
       <section className="events-hero">
         <p className="events-eyebrow">THE EVENTSPHERE EXPERIENCE</p>
 
@@ -130,7 +134,7 @@ function Events() {
         </div>
       </section>
 
-      {/* Exhibitions Section */}
+      {/* EXHIBITIONS SECTION */}
       <section className="events-section">
         <div className="events-heading">
           <div>
@@ -143,7 +147,7 @@ function Events() {
           </span>
         </div>
 
-        {/* Search and Filters */}
+        {/* SEARCH AND FILTERS */}
         <div className="events-toolbar">
           <div className="events-search">
             <Search size={18} />
@@ -174,7 +178,7 @@ function Events() {
           </select>
         </div>
 
-        {/* Status Tabs */}
+        {/* STATUS TABS */}
         <div className="events-tabs">
           {["All", "Upcoming", "Ongoing", "Saved"].map((item) => (
             <button
@@ -188,7 +192,7 @@ function Events() {
           ))}
         </div>
 
-        {/* Loading */}
+        {/* LOADING */}
         {loading && (
           <div className="events-empty">
             <h3>Discovering exhibitions...</h3>
@@ -196,7 +200,7 @@ function Events() {
           </div>
         )}
 
-        {/* Error */}
+        {/* ERROR */}
         {!loading && error && (
           <div className="events-empty">
             <h3>Something went wrong.</h3>
@@ -204,7 +208,7 @@ function Events() {
           </div>
         )}
 
-        {/* No Exhibitions */}
+        {/* NO EXHIBITIONS */}
         {!loading && !error && events.length === 0 && (
           <div className="events-empty">
             <h3>No exhibitions available yet.</h3>
@@ -212,7 +216,7 @@ function Events() {
           </div>
         )}
 
-        {/* No Filter Results */}
+        {/* NO FILTER RESULTS */}
         {!loading &&
           !error &&
           events.length > 0 &&
@@ -223,7 +227,7 @@ function Events() {
             </div>
           )}
 
-        {/* Exhibition Cards */}
+        {/* EXHIBITION CARDS */}
         {!loading && !error && filteredEvents.length > 0 && (
           <div className="events-grid">
             {filteredEvents.map((event) => (
@@ -244,7 +248,9 @@ function Events() {
                   </span>
 
                   <button
-                    className={`event-save ${saved.includes(event._id) ? "saved" : ""}`}
+                    className={`event-save ${
+                      saved.includes(event._id) ? "saved" : ""
+                    }`}
                     onClick={() => toggleSaved(event._id)}
                     aria-label="Save exhibition"
                   >
@@ -253,7 +259,9 @@ function Events() {
                 </div>
 
                 <div className="event-card-content">
-                  <p className="event-theme">{event.theme || "EXHIBITION"}</p>
+                  <p className="event-theme">
+                    {event.theme || "EXHIBITION"}
+                  </p>
 
                   <h3>{event.title}</h3>
 
@@ -275,11 +283,10 @@ function Events() {
                     </p>
                   </div>
 
+                  {/* OPEN EXPLORE EXHIBITION PAGE */}
                   <button
                     className="event-details-button"
-                    onClick={() =>
-                      showAlert("Exhibition details page coming soon!", "info")
-                    }
+                    onClick={() => navigate(`/events/${event._id}`)}
                   >
                     Explore Exhibition <span>↗</span>
                   </button>
