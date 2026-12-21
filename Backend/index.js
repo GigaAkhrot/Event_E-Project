@@ -1,53 +1,82 @@
+require("dotenv").config();
 const express = require("express");
-const cors = require("cors");
 const mongoose = require("mongoose");
+const cors = require("cors");
+
+const registerRoutes = require("./routes/register");
+const expoRoutes = require("./routes/expo");
+const loginRoutes = require("./routes/login");
+const pageContentRoutes = require("./routes/pageContent");
+const boothRoutes = require("./routes/boothRoutes");
+const exhibitorApplicationRoutes = require("./routes/exhibitorApplicationRoutes");
+const scheduleRoutes = require("./routes/scheduleRoutes");
+const feedbackRoutes = require("./routes/feedback");
+
+// NEW ROUTES
+const companyProfileRoutes = require("./routes/companyProfile");
+const documentsRoutes = require("./routes/documents");
+const messageRoutes = require("./routes/messageRoutes");
+const googleAuthRoutes = require("./routes/googleAuth");
+const passwordResetRoutes = require("./routes/passwordReset");
+const analyticsRoutes = require("./routes/analytics");
 
 const app = express();
 
-const PORT = 5000;
-const MONGO_URI = "mongodb://127.0.0.1:27017/eventsphere";
+// Body parsers & CORS — routes se PEHLE taake Base64 images (10mb) smoothly parse hon
+app.use(cors());
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
 const AUTH_CONFIG = {
   CLIENT_URL: "http://localhost:5173",
-  SMTP_HOST: "smtp.gmail.com",
+  SMTP_HOST: "https://gmail.com",
   SMTP_PORT: 587,
-  SMTP_USER: "erum24085@gmail.com",
-  SMTP_PASS: "your_gmail_app_password",
-  EMAIL_FROM: '"Event Sphere" <erum24085@gmail.com>',
+SMTP_USER: "erum24085@gmail.com",
+  SMTP_PASS: "jnyg ezry cbih cjvb",
+  EMAIL_FROM: '"Event Sphere" erum24085@gmail.com',
 };
 
-// Export before requiring routes so circular require gets AUTH_CONFIG
-module.exports.AUTH_CONFIG = AUTH_CONFIG;
-
-app.use(cors());
-app.use(express.json());
-
-// Existing routes
-app.use("/register", require("./routes/register"));
-
-// Exhibition routes
-app.use("/expos", require("./routes/expo"));
-app.use("/booth", require("./routes/boothRoutes"));
-
-// Forgot & Reset password routes (matches /forgot-password and /reset-password/:token)
-app.use("/", require("./routes/passwordReset"));
-
-// 404 handler MUST stay after all routes
-app.use((req, res) => {
-  res.status(404).json({
-    success: false,
-    message: `Route not found: ${req.method} ${req.originalUrl}`,
-  });
-});
+const MONGO_URI =
+  process.env.MONGO_URI ||
+  "mongodb+srv://zaha:zaha@cluster0.swpubmf.mongodb.net/Event";
 
 mongoose
   .connect(MONGO_URI)
   .then(() => {
-    console.log("MongoDB connected");
-    app.listen(PORT, () => {
-      console.log(`Server running on http://localhost:${PORT}`);
-    });
+    console.log("MongoDB Connected Successfully!");
   })
-  .catch((err) => {
-    console.error("MongoDB connection error:", err);
+  .catch((error) => {
+    console.log("MongoDB Error:", error.message);
   });
+
+// EXISTING ROUTES
+app.use("/feedback", feedbackRoutes);
+app.use("/register", registerRoutes);
+
+// NEW ROUTES
+app.use("/companyprofile", companyProfileRoutes);
+console.log("Company Profile Route Mounted");
+app.use("/documents", documentsRoutes);
+app.use("/analytics", analyticsRoutes);
+console.log("Analytics Route Mounted");
+
+app.use("/expos", expoRoutes);
+app.use("/pages", pageContentRoutes);
+app.use("/messages", messageRoutes);
+app.use("/booth", boothRoutes);
+app.use("/schedule", scheduleRoutes);
+app.use("/exhibitor-applications", exhibitorApplicationRoutes);
+app.use("/auth", googleAuthRoutes);
+
+// LOGIN & PASSWORD RESET ROUTES — keep after specific routes
+app.use("/", loginRoutes);
+app.use("/", passwordResetRoutes);
+
+module.exports = { app, AUTH_CONFIG };
+
+// SERVER
+const PORT = 5000;
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
