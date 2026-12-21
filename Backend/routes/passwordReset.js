@@ -11,14 +11,18 @@ function getAuthConfig() {
 }
 
 function createTransporter(config) {
+  const rawHost = String(config.SMTP_HOST || "smtp.gmail.com").trim();
+  const cleanHost = rawHost.replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+  const host = cleanHost === "gmail.com" ? "smtp.gmail.com" : cleanHost;
   const port = Number(config.SMTP_PORT || 587);
+
   return nodemailer.createTransport({
-    host: config.SMTP_HOST || "smtp.gmail.com",
+    host,
     port,
     secure: port === 465,
     auth: {
       user: config.SMTP_USER,
-      pass: config.SMTP_PASS,
+      pass: String(config.SMTP_PASS || "").replace(/\s+/g, ""),
     },
   });
 }
@@ -38,10 +42,28 @@ async function handleForgotPassword(req, res) {
     const user = await User.findOne({ email: normalizedEmail });
 
     if (!user) {
+      console.log("Forgot password: user not found for", normalizedEmail);
       return res.status(200).json({
         success: true,
         message: "If that email is registered, a reset link has been sent.",
       });
+    }
+
+    console.log("AUTH_CONFIG check:", {
+      host: config.SMTP_HOST || "smtp.gmail.com",
+      port: config.SMTP_PORT || 587,
+      hasUser: Boolean(config.SMTP_USER),
+      hasPass: Boolean(config.SMTP_PASS),
+      clientUrl: config.CLIENT_URL || "http://localhost:5173",
+    });
+
+    if (!config.SMTP_USER || !config.SMTP_PASS) {
+      console.error(
+        "Forgot password error: SMTP_USER or SMTP_PASS is missing in AUTH_CONFIG"
+      );
+      return res
+        .status(500)
+        .json({ success: false, message: "Email service is not configured" });
     }
 
     const rawToken = crypto.randomBytes(32).toString("hex");
@@ -52,7 +74,15 @@ async function handleForgotPassword(req, res) {
 
     user.resetPasswordToken = hashedToken;
     user.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000);
-    await user.save({ validateBeforeSave: false });
+
+    try {
+      await user.save({ validateBeforeSave: false });
+    } catch (saveErr) {
+      console.error("Forgot password DB save error:", saveErr);
+      return res
+        .status(500)
+        .json({ success: false, message: "Could not save reset token" });
+    }
 
     const clientUrl = (config.CLIENT_URL || "http://localhost:5173").replace(
       /\/+$/,
@@ -60,18 +90,33 @@ async function handleForgotPassword(req, res) {
     );
     const resetUrl = `${clientUrl}/reset-password/${rawToken}`;
 
-    const transporter = createTransporter(config);
-    await transporter.sendMail({
-      from: config.EMAIL_FROM || config.SMTP_USER,
-      to: user.email,
-      subject: "Reset Your Password",
-      text: `Reset your password (valid for 15 minutes): ${resetUrl}`,
-      html: `
-        <p>Hello ${user.name},</p>
-        <p>Click the link below to reset your password. This link expires in 15 minutes:</p>
-        <p><a href="${resetUrl}">${resetUrl}</a></p>
-      `,
-    });
+    try {
+      const transporter = createTransporter(config);
+      await transporter.verify();
+
+      await transporter.sendMail({
+        from: config.EMAIL_FROM || config.SMTP_USER,
+        to: user.email,
+        subject: "Reset Your Password",
+        text: `Reset your password (valid for 15 minutes): ${resetUrl}`,
+        html: `
+          <p>Hello ${user.name},</p>
+          <p>Click the link below to reset your password. This link expires in 15 minutes:</p>
+          <p><a href="${resetUrl}">${resetUrl}</a></p>
+        `,
+      });
+
+      console.log("Reset URL (dev only):", resetUrl);
+    } catch (mailErr) {
+      console.error("Forgot password SMTP error:", {
+        code: mailErr.code,
+        responseCode: mailErr.responseCode,
+        message: mailErr.message,
+      });
+      return res
+        .status(500)
+        .json({ success: false, message: "Could not send reset email" });
+    }
 
     return res.status(200).json({
       success: true,
