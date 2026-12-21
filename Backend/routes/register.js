@@ -47,12 +47,19 @@ router.get("/:id", async (req, res) => {
 // POST Register
 router.post("/", async (req, res) => {
   try {
-    const { name, email, password, role } = req.body;
+    const { name, email, password, role, isVerified } = req.body;
 
     if (!name || !email || !password) {
       return res.status(400).json({
         success: false,
         message: "Name, email, and password are required",
+      });
+    }
+
+    if (String(password).length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 8 characters",
       });
     }
 
@@ -64,7 +71,8 @@ router.post("/", async (req, res) => {
       });
     }
 
-    const existingUser = await User.findOne({ email: email.toLowerCase().trim() });
+    const normalizedEmail = String(email).toLowerCase().trim();
+    const existingUser = await User.findOne({ email: normalizedEmail });
     if (existingUser) {
       return res.status(409).json({
         success: false,
@@ -74,9 +82,10 @@ router.post("/", async (req, res) => {
 
     const user = await User.create({
       name: String(name).trim(),
-      email: String(email).toLowerCase().trim(),
+      email: normalizedEmail,
       password,
       role: normalizedRole,
+      isVerified: isVerified !== undefined ? Boolean(isVerified) : false,
     });
 
     const token = signToken(user);
@@ -104,11 +113,15 @@ router.post("/", async (req, res) => {
 router.put("/:id", async (req, res) => {
   try {
     const { name, email, password, role, isVerified } = req.body;
-    const updates = {};
+    const user = await User.findById(req.params.id).select("+password");
 
-    if (name !== undefined) updates.name = String(name).trim();
-    if (email !== undefined) updates.email = String(email).toLowerCase().trim();
-    if (isVerified !== undefined) updates.isVerified = Boolean(isVerified);
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    if (name !== undefined) user.name = String(name).trim();
+    if (email !== undefined) user.email = String(email).toLowerCase().trim();
+    if (isVerified !== undefined) user.isVerified = Boolean(isVerified);
     if (password !== undefined) {
       if (String(password).length < 8) {
         return res.status(400).json({
@@ -116,8 +129,7 @@ router.put("/:id", async (req, res) => {
           message: "Password must be at least 8 characters",
         });
       }
-      const salt = await bcrypt.genSalt(10);
-      updates.password = await bcrypt.hash(password, salt);
+      user.password = password;
     }
     if (role !== undefined) {
       const normalizedRole = String(role).toLowerCase().trim();
@@ -127,17 +139,10 @@ router.put("/:id", async (req, res) => {
           message: `Invalid role. Allowed roles: ${ALLOWED_ROLES.join(", ")}`,
         });
       }
-      updates.role = normalizedRole;
+      user.role = normalizedRole;
     }
 
-    const user = await User.findByIdAndUpdate(req.params.id, updates, {
-      new: true,
-      runValidators: true,
-    });
-
-    if (!user) {
-      return res.status(404).json({ success: false, message: "User not found" });
-    }
+    await user.save();
 
     return res.status(200).json({
       success: true,

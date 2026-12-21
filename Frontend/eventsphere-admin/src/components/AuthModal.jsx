@@ -1,6 +1,7 @@
 import { useAlert } from "../AlertContext";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { GoogleLogin } from "@react-oauth/google";
 import axios from "axios";
 import "./Auth.css";
 
@@ -8,7 +9,6 @@ const API_URL = "http://localhost:5000";
 
 function AuthModal({ onClose, initialMode = "login" }) {
   const navigate = useNavigate();
-
   const { showAlert } = useAlert();
 
   const [mode, setMode] = useState(initialMode);
@@ -31,6 +31,43 @@ function AuthModal({ onClose, initialMode = "login" }) {
   const isLogin = mode === "login";
   const isForgot = mode === "forgot";
 
+  const completeAuth = (data, successMessage) => {
+    const { token, user } = data;
+
+    localStorage.setItem("token", token);
+    localStorage.setItem("user", JSON.stringify(user));
+    window.dispatchEvent(new Event("storage"));
+
+    showAlert(successMessage, "success");
+    onClose();
+
+    if (user?.role === "admin" || user?.role === "exhibitor") {
+      navigate("/admin");
+    }
+  };
+
+  const handleGoogleSuccess = async (credentialResponse) => {
+    try {
+      clearAuthError();
+      setLoading(true);
+
+      const response = await axios.post(`${API_URL}/auth/google`, {
+        credential: credentialResponse.credential,
+        role: "attendee",
+      });
+
+      completeAuth(response.data, "Welcome! Logged in with Google.");
+    } catch (error) {
+      setMessage(
+        error.response?.data?.message ||
+          "Google sign-in failed. Please try again.",
+      );
+      setHasError(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     clearAuthError();
@@ -39,11 +76,9 @@ function AuthModal({ onClose, initialMode = "login" }) {
 
     if (!form.checkValidity()) {
       const invalidField = form.querySelector(":invalid");
-
       setMessage(
         invalidField?.validationMessage || "Please check your details.",
       );
-
       setHasError(true);
       return;
     }
@@ -51,11 +86,9 @@ function AuthModal({ onClose, initialMode = "login" }) {
     if (isForgot) {
       try {
         setLoading(true);
-
         const response = await axios.post(`${API_URL}/forgot-password`, {
           email,
         });
-
         setMessage(response.data.message);
       } catch (error) {
         setMessage(
@@ -66,7 +99,6 @@ function AuthModal({ onClose, initialMode = "login" }) {
       } finally {
         setLoading(false);
       }
-
       return;
     }
 
@@ -79,40 +111,21 @@ function AuthModal({ onClose, initialMode = "login" }) {
     try {
       setLoading(true);
 
-      let response;
+      const response = isLogin
+        ? await axios.post(`${API_URL}/login`, { email, password })
+        : await axios.post(`${API_URL}/register`, {
+            name,
+            email,
+            password,
+            role: accountType,
+          });
 
-      if (isLogin) {
-        response = await axios.post(`${API_URL}/login`, {
-          email,
-          password,
-        });
-      } else {
-        response = await axios.post(`${API_URL}/register/register`, {
-          name,
-          email,
-          password,
-          role: accountType,
-        });
-      }
-
-      const { token, user } = response.data;
-
-      localStorage.setItem("token", token);
-      localStorage.setItem("user", JSON.stringify(user));
-      window.dispatchEvent(new Event("storage"));
-
-      showAlert(
+      completeAuth(
+        response.data,
         isLogin
           ? "Welcome back! You're logged in."
           : "Your account has been created successfully!",
-        "success",
       );
-
-      onClose();
-
-      if (user?.role === "admin" || user?.role === "exhibitor") {
-        navigate("/admin");
-      }
     } catch (error) {
       setMessage(
         error.response?.data?.message ||
@@ -149,6 +162,12 @@ function AuthModal({ onClose, initialMode = "login" }) {
           </button>
 
           <div className="auth-content">
+            <img
+              src="/transparentBgLogo.png"
+              alt="EventSphere Logo"
+              className="auth-logo"
+            />
+
             <p className="auth-eyebrow">EVENTSPHERE</p>
 
             <h2>
@@ -279,6 +298,19 @@ function AuthModal({ onClose, initialMode = "login" }) {
                       : "Create Account"}
               </button>
             </form>
+
+            {!isForgot && accountType === "attendee" && (
+              <div className="google-auth-wrap">
+                <GoogleLogin
+                  text="continue_with"
+                  onSuccess={handleGoogleSuccess}
+                  onError={() => {
+                    setMessage("Google sign-in was cancelled or failed.");
+                    setHasError(true);
+                  }}
+                />
+              </div>
+            )}
 
             <p className="auth-switch">
               {isForgot

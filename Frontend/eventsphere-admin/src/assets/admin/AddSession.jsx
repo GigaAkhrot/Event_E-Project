@@ -77,7 +77,7 @@ export default function AddSession() {
     sessionDate: todayStr,
     startTime: "10:00",
     endTime: "11:30",
-    hallOrRoom: "Hall 1",
+    booth: "",
     venue: "Karachi Expo Centre",
     speakerName: "",
     speakerRoleOrTitle: "",
@@ -254,6 +254,10 @@ export default function AddSession() {
       setError("Please select an expo first.");
       return;
     }
+    if (!formData.booth.trim()) {
+      setError("Please enter a booth number or name.");
+      return;
+    }
     if (!formData.sessionDate || formData.sessionDate < todayStr) {
       setError("Past date cannot be selected. Please choose today or a future date.");
       return;
@@ -297,7 +301,8 @@ export default function AddSession() {
         endTime: formData.endTime,
       },
       location: {
-        hallOrRoom: formData.hallOrRoom.trim() || "Hall 1",
+        locationType: "Booth",
+        booth: formData.booth.trim(),
         venue: formData.venue.trim() || "Karachi Expo Centre",
       },
       speakers: speakersArray,
@@ -577,6 +582,7 @@ export default function AddSession() {
                 </div>
 
                 <div className="col-md-2">
+
                   <label className="form-label small fw-semibold">Hall / Room *</label>
                   <input
                     type="text"
@@ -587,6 +593,9 @@ export default function AddSession() {
                     onChange={handleChange}
                     required
                   />
+
+                  <label className="form-label small fw-semibold" style={labelStyle}>Booth *</label>
+                  <input type="text" name="booth" className="form-control form-control-sm" style={inputStyle} placeholder="e.g. Booth A-12" value={formData.booth} onChange={handleChange} required />
                 </div>
 
                 <div className="col-md-3">

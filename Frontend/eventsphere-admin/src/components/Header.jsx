@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Link, NavLink } from "react-router-dom";
 import AuthModal from "./AuthModal";
@@ -62,13 +61,17 @@ function Header() {
       <header className={`main-header ${scrolled ? "scrolled" : ""}`}>
         <div className="header-glow" aria-hidden="true"></div>
 
-        <Link
-          to="/"
-          className="brand-logo"
-          onClick={() => setMenuOpen(false)}
-        >
-          EVENT<span>SPHERE</span>
-          <small>WHERE CONNECTIONS HAPPEN</small>
+        <Link to="/" className="brand-logo" onClick={() => setMenuOpen(false)}>
+          <img
+            src="/transparentBgLogo.png"
+            alt="EventSphere Logo"
+            className="brand-image"
+          />
+
+          <div className="brand-text">
+            EVENT<span>SPHERE</span>
+            <small>WHERE CONNECTIONS HAPPEN</small>
+          </div>
         </Link>
 
         <nav className={`main-nav ${menuOpen ? "open" : ""}`}>
@@ -90,10 +93,7 @@ function Header() {
               Logout
             </button>
           ) : (
-            <button
-              className="mobile-login"
-              onClick={() => openAuth("login")}
-            >
+            <button className="mobile-login" onClick={() => openAuth("login")}>
               Login
             </button>
           )}
@@ -113,10 +113,7 @@ function Header() {
             </>
           ) : (
             <>
-              <button
-                className="login-link"
-                onClick={() => openAuth("login")}
-              >
+              <button className="login-link" onClick={() => openAuth("login")}>
                 Login
               </button>
 
@@ -143,10 +140,7 @@ function Header() {
       </header>
 
       {showAuth && (
-        <AuthModal
-          onClose={() => setShowAuth(false)}
-          initialMode={authMode}
-        />
+        <AuthModal onClose={() => setShowAuth(false)} initialMode={authMode} />
       )}
     </>
   );

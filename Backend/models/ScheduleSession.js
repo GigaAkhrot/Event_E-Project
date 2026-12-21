@@ -34,9 +34,20 @@ const scheduleSessionSchema = new mongoose.Schema(
       }
     },
     location: {
+      locationType: {
+        type: String,
+        enum: ["Booth", "Hall", "Room", "Other"],
+        default: "Booth",
+        trim: true
+      },
+      booth: {
+        type: String,
+        default: "",
+        trim: true
+      },
       hallOrRoom: {
         type: String,
-        required: [true, "Location/hall is required"],
+        default: "",
         trim: true
       },
       venue: {
