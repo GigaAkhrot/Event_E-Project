@@ -8,13 +8,12 @@ require("../models/Auth/register");
 const User = mongoose.models.User || mongoose.model("User");
 const { verifyToken, checkRole } = require("./authMiddleware");
 
-// SMTP transporter (index.js ke SMTP credentials ke mutabiq set karein)
 const transporter = nodemailer.createTransport({
   service: "gmail",
   auth: {
     user: "erum24085@gmail.com",
-    pass: "jnyg ezry cbih cjvb"
-  }
+    pass: "jnyg ezry cbih cjvb",
+  },
 });
 
 // 1. EXHIBITOR: List other booths / neighbours in the same expo
@@ -27,14 +26,14 @@ router.get("/neighbours/:expoId", verifyToken, checkRole(["exhibitor"]), async (
 
     const booths = await Booth.find({
       expoId,
-      exhibitorId: { $nin: [null, req.user.id] }
+      exhibitorId: { $nin: [null, req.user.id] },
     }).populate("exhibitorId", "name email companyName");
 
     const neighbours = booths.map((b) => ({
       boothId: b._id,
       boothNumber: b.boothNumber || b.title || b.name || "",
       zone: b.zone || "",
-      exhibitor: b.exhibitorId
+      exhibitor: b.exhibitorId,
     }));
 
     res.status(200).json({ count: neighbours.length, neighbours });
@@ -63,7 +62,7 @@ router.get("/admin/:expoId", verifyToken, async (req, res) => {
     const messages = await Message.find({
       expoId,
       chatType: "admin",
-      $or: [{ senderId: targetExhibitorId }, { receiverId: targetExhibitorId }]
+      $or: [{ senderId: targetExhibitorId }, { receiverId: targetExhibitorId }],
     }).sort({ createdAt: 1 });
 
     res.status(200).json({ count: messages.length, messages });
@@ -95,7 +94,7 @@ router.post("/admin/:expoId", verifyToken, async (req, res) => {
       chatType: "admin",
       receiverId: req.user.role === "admin" ? receiverId : null,
       senderBoothId: senderBoothId || null,
-      message: message.trim()
+      message: message.trim(),
     });
 
     await doc.save();
@@ -118,8 +117,8 @@ router.get("/neighbour/:expoId/:peerUserId", verifyToken, async (req, res) => {
       chatType: "neighbour",
       $or: [
         { senderId: req.user.id, receiverId: peerUserId },
-        { senderId: peerUserId, receiverId: req.user.id }
-      ]
+        { senderId: peerUserId, receiverId: req.user.id },
+      ],
     }).sort({ createdAt: 1 });
 
     res.status(200).json({ count: messages.length, messages });
@@ -149,7 +148,7 @@ router.post("/neighbour/:expoId/:peerUserId", verifyToken, async (req, res) => {
       receiverId: peerUserId,
       senderBoothId: senderBoothId || null,
       receiverBoothId: receiverBoothId || null,
-      message: message.trim()
+      message: message.trim(),
     });
 
     await doc.save();
@@ -169,14 +168,14 @@ router.get("/exhibitors/:expoId", verifyToken, checkRole(["attendee"]), async (r
 
     const booths = await Booth.find({
       expoId,
-      exhibitorId: { $ne: null }
+      exhibitorId: { $ne: null },
     }).populate("exhibitorId", "name email role");
 
     const exhibitors = booths.map((b) => ({
       boothId: b._id,
       boothNumber: b.boothNumber || b.title || b.name || "",
       zone: b.zone || "",
-      exhibitor: b.exhibitorId
+      exhibitor: b.exhibitorId,
     }));
 
     res.status(200).json({ count: exhibitors.length, exhibitors });
@@ -198,8 +197,8 @@ router.get("/attendee/:expoId/:peerUserId", verifyToken, async (req, res) => {
       chatType: "attendee",
       $or: [
         { senderId: req.user.id, receiverId: peerUserId },
-        { senderId: peerUserId, receiverId: req.user.id }
-      ]
+        { senderId: peerUserId, receiverId: req.user.id },
+      ],
     }).sort({ createdAt: 1 });
 
     res.status(200).json({ count: messages.length, messages });
@@ -230,7 +229,7 @@ router.post("/attendee/:expoId/:peerUserId", verifyToken, async (req, res) => {
       senderBoothId: senderBoothId || null,
       receiverBoothId: receiverBoothId || null,
       subject: subject ? subject.trim() : "",
-      message: message.trim()
+      message: message.trim(),
     });
 
     await doc.save();
@@ -239,7 +238,7 @@ router.post("/attendee/:expoId/:peerUserId", verifyToken, async (req, res) => {
     if (sendEmail && req.user.role === "attendee") {
       const [exhibitor, attendee] = await Promise.all([
         User.findById(peerUserId).select("name email"),
-        User.findById(req.user.id).select("name email")
+        User.findById(req.user.id).select("name email"),
       ]);
 
       if (exhibitor && exhibitor.email) {
@@ -248,7 +247,7 @@ router.post("/attendee/:expoId/:peerUserId", verifyToken, async (req, res) => {
           to: exhibitor.email,
           replyTo: attendee?.email || undefined,
           subject: subject?.trim() || `New Message from Attendee ${attendee?.name || ""}`.trim(),
-          text: `From: ${attendee?.name || "Attendee"} (${attendee?.email || "N/A"})\n\n${message.trim()}`
+          text: `From: ${attendee?.name || "Attendee"} (${attendee?.email || "N/A"})\n\n${message.trim()}`,
         });
         emailSent = true;
       }
@@ -257,14 +256,14 @@ router.post("/attendee/:expoId/:peerUserId", verifyToken, async (req, res) => {
     res.status(201).json({
       message: emailSent ? "Message sent via chat and email" : "Message sent",
       emailSent,
-      data: doc
+      data: doc,
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-// 9. ADMIN: Saari exhibitor <-> admin conversations ki list (Inbox)
+// 9. ADMIN: All exhibitor <-> admin conversations (Inbox)
 router.get("/admin-inbox", verifyToken, checkRole(["admin"]), async (req, res) => {
   try {
     const filter = { chatType: "admin" };
@@ -296,7 +295,7 @@ router.get("/admin-inbox", verifyToken, checkRole(["admin"]), async (req, res) =
           lastMessage: m.message,
           lastSenderRole: m.senderRole,
           lastMessageAt: m.createdAt,
-          totalMessages: 1
+          totalMessages: 1,
         });
       } else {
         map.get(key).totalMessages += 1;
@@ -313,4 +312,71 @@ router.get("/admin-inbox", verifyToken, checkRole(["admin"]), async (req, res) =
   }
 });
 
-module.exports = router;
+// 10. EXHIBITOR: All Admin, Attendee & Neighbour conversations (Inbox)
+router.get("/exhibitor-inbox", verifyToken, checkRole(["exhibitor"]), async (req, res) => {
+  try {
+    const exhibitorId = new mongoose.Types.ObjectId(req.user.id);
+    const filter = {
+      $or: [{ senderId: exhibitorId }, { receiverId: exhibitorId }],
+    };
+
+    if (req.query.expoId && mongoose.Types.ObjectId.isValid(req.query.expoId)) {
+      filter.expoId = new mongoose.Types.ObjectId(req.query.expoId);
+    }
+
+    const messages = await Message.find(filter)
+      .sort({ createdAt: -1 })
+      .populate("expoId", "title location")
+      .populate("senderId", "name email role")
+      .populate("receiverId", "name email role")
+      .lean();
+
+    const map = new Map();
+
+    for (const m of messages) {
+      if (!m.expoId) continue;
+
+      const expoId = String(m.expoId._id);
+      const expoTitle = m.expoId.title || "Exhibition";
+      const chatType = m.chatType || "admin";
+      const isMine = String(m.senderId?._id || m.senderId || "") === String(req.user.id);
+      const peer = isMine ? m.receiverId : m.senderId;
+      const peerId = String(peer?._id || peer || "");
+
+      const key =
+        chatType === "admin"
+          ? `admin-${expoId}`
+          : `${chatType}-${expoId}-${peerId}`;
+
+      if (!map.has(key)) {
+        map.set(key, {
+          key,
+          chatType,
+          expoId,
+          expoTitle,
+          peerId: chatType === "admin" ? "" : peerId,
+          peerName:
+            chatType === "admin"
+              ? "EventSphere Admin"
+              : peer?.name || (chatType === "attendee" ? "Attendee" : "Exhibitor"),
+          peerEmail:
+            chatType === "admin" ? "Organizer Support" : peer?.email || "",
+          lastMessage: m.message || "",
+          lastSenderRole: m.senderRole,
+          updatedAt: m.createdAt,
+          unreadCount: 0,
+        });
+      }
+    }
+
+    const threads = Array.from(map.values()).sort(
+      (a, b) => new Date(b.updatedAt) - new Date(a.updatedAt)
+    );
+
+    res.status(200).json({ count: threads.length, threads });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+module.exports = router;s

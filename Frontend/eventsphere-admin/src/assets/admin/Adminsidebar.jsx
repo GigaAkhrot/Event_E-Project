@@ -80,6 +80,7 @@ const EXHIBITOR_ITEMS = [
   { key: "company", label: "Company Profile", to: "/exhibitor/company-profile", icon: Briefcase },
   { key: "book-booths", label: "Book Booths", to: "/exhibitor/book-booths", icon: Grid },
   { key: "my-bookings", label: "My Bookings", to: "/exhibitor/my-bookings", icon: BookmarkCheck },
+  { key: "ex-messages", label: "Exhibitor Messages", to: "/exhibitor/messages", icon: MessageSquare },
 ];
 
 const USER_ITEMS = [

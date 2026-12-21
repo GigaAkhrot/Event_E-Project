@@ -38,6 +38,7 @@ import CompanyProfile from "./assets/admin/pages/exhibitor/CompanyProfile";
 import ExhibitorBookBooths from "./assets/admin/pages/exhibitor/BookBooths";
 import MyBookings from "./assets/admin/pages/exhibitor/MyBookings";
 import AdminMessages from "./assets/admin/AdminMessages";
+import ExhibitorMessages from "./assets/admin/pages/exhibitor/ExhibitorMessages";
 
 function App() {
   return (
@@ -91,6 +92,8 @@ function App() {
             <Route path="company-profile" element={<CompanyProfile />} />
             <Route path="book-booths" element={<ExhibitorBookBooths />} />
             <Route path="my-bookings" element={<MyBookings />} />
+
+            <Route path="messages" element={<ExhibitorMessages />} />
           </Route>
 
         </Routes>

@@ -33,8 +33,11 @@ const boothSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["available", "reserved", "booked", "blocked"],
+   status: {
+      type: String,
+      enum: ["available", "pending", "reserved", "booked", "blocked"],
       default: "available"
+    },
     },
     exhibitorId: {
       type: mongoose.Schema.Types.ObjectId,

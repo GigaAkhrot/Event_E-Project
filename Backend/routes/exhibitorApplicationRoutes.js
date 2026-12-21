@@ -36,6 +36,19 @@ router.post("/", verifyToken, checkRole(["exhibitor"]), async (req, res) => {
       return res.status(400).json({ message: "Invalid requestedBoothId" });
     }
 
+    // Check if the requested booth is still available
+    if (requestedBoothId) {
+      const targetBooth = await Booth.findOne({ _id: requestedBoothId, expoId });
+      if (!targetBooth) {
+        return res.status(404).json({ message: "Requested booth not found in this expo" });
+      }
+      if (targetBooth.status !== "available") {
+        return res.status(409).json({
+          message: `This booth is currently ${targetBooth.status} and cannot be requested`
+        });
+      }
+    }
+
     const application = new ExhibitorApplication({
       expoId,
       exhibitorId: req.user.id,
@@ -48,6 +61,13 @@ router.post("/", verifyToken, checkRole(["exhibitor"]), async (req, res) => {
     });
 
     await application.save();
+
+    // Mark the requested booth as "pending" until admin approves or rejects
+    if (requestedBoothId) {
+      await Booth.findByIdAndUpdate(requestedBoothId, {
+        $set: { status: "pending" }
+      });
+    }
 
     res.status(201).json({
       message: "Exhibitor application submitted successfully",
@@ -128,12 +148,12 @@ router.put("/:applicationId/approve", verifyToken, checkRole(["admin"]), async (
       return res.status(400).json({ message: "A valid boothId is required to approve" });
     }
 
-    // Atomically assign the booth to prevent double booking
+    // Atomically assign the booth (now allows "pending" as well)
     const booth = await Booth.findOneAndUpdate(
       {
         _id: targetBoothId,
         expoId: application.expoId,
-        status: { $in: ["available", "reserved"] }
+        status: { $in: ["available", "reserved", "pending"] }
       },
       {
         $set: {
@@ -150,6 +170,17 @@ router.put("/:applicationId/approve", verifyToken, checkRole(["admin"]), async (
       return res.status(409).json({
         message: "Selected booth either does not exist, belongs to another expo, or is already booked"
       });
+    }
+
+    // If admin approved a different booth than the one requested, free the requested pending booth
+    if (
+      application.requestedBoothId &&
+      application.requestedBoothId.toString() !== booth._id.toString()
+    ) {
+      await Booth.findOneAndUpdate(
+        { _id: application.requestedBoothId, status: "pending" },
+        { $set: { status: "available" } }
+      );
     }
 
     // Free the previous booth if another booth was already assigned
@@ -197,7 +228,7 @@ router.put("/:applicationId/reject", verifyToken, checkRole(["admin"]), async (r
       return res.status(404).json({ message: "Application not found" });
     }
 
-    // Free the booth upon rejection if one was previously assigned
+    // Free the assigned booth upon rejection if one was previously assigned
     if (application.assignedBoothId) {
       await Booth.findByIdAndUpdate(application.assignedBoothId, {
         $set: {
@@ -207,6 +238,21 @@ router.put("/:applicationId/reject", verifyToken, checkRole(["admin"]), async (r
           "boothDetails.description": ""
         }
       });
+    }
+
+    // Also free the requested booth if it is still marked as "pending"
+    if (application.requestedBoothId) {
+      await Booth.findOneAndUpdate(
+        { _id: application.requestedBoothId, status: "pending" },
+        {
+          $set: {
+            status: "available",
+            exhibitorId: null,
+            "boothDetails.companyName": "",
+            "boothDetails.description": ""
+          }
+        }
+      );
     }
 
     application.status = "rejected";
