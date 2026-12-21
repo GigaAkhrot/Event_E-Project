@@ -8,18 +8,31 @@ const SCHEDULE_API = "http://localhost:5000/schedule";
 const EXPOS_CACHE_KEY = "eventsphere-expos-cache";
 const LAST_EXPO_KEY = "eventsphere-last-expo-id";
 
-const CATEGORIES = ["Keynote", "Panel", "Workshop", "Book Launch", "Networking", "Other"];
+const CATEGORIES = [
+  "Keynote",
+  "Panel",
+  "Workshop",
+  "Book Launch",
+  "Networking",
+  "Other",
+];
+
 const STATUSES = ["Scheduled", "Ongoing", "Completed", "Cancelled"];
 
 function getTodayDateString() {
   const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 function normalizeDateInput(rawDate) {
   if (!rawDate) return "";
   const str = String(rawDate);
-  if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+    return str.slice(0, 10);
+  }
   const parsed = new Date(str);
   if (Number.isNaN(parsed.getTime())) return "";
   return parsed.toISOString().slice(0, 10);
@@ -31,8 +44,11 @@ function getAuthHeaders() {
     localStorage.getItem("adminToken") ||
     sessionStorage.getItem("token") ||
     "";
+
   const headers = { "Content-Type": "application/json" };
-  if (token) headers.Authorization = `Bearer ${token}`;
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
   return headers;
 }
 
@@ -77,6 +93,7 @@ export default function AddSession() {
     () => stateExpoId || sessionStorage.getItem(LAST_EXPO_KEY) || ""
   );
   const [formData, setFormData] = useState(emptyForm);
+
   const [loadingExpos, setLoadingExpos] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -88,7 +105,7 @@ export default function AddSession() {
   const cardBg = isDark ? "#0f172a" : "#ffffff";
   const borderCol = isDark ? "#334155" : "#e2e8f0";
   const textMain = isDark ? "#f8fafc" : "#0f172a";
-  const textSub = isDark ? "#e2e8f0" : "#64748b";
+  const textSub = isDark ? "#94a3b8" : "#64748b";
 
   const selectedExpo = expos.find((ex) => ex._id === selectedExpoId) || null;
   const expoStartStr = normalizeDateInput(selectedExpo?.startDate);
@@ -104,8 +121,7 @@ export default function AddSession() {
     const applyExposList = (list) => {
       setExpos(list);
       if (list.length > 0) {
-        const preferredId =
-          stateExpoId || sessionStorage.getItem(LAST_EXPO_KEY) || "";
+        const preferredId = stateExpoId || sessionStorage.getItem(LAST_EXPO_KEY) || "";
         const chosenExpo =
           list.find((ex) => ex._id === preferredId) ||
           list.find((ex) => ex._id === selectedExpoId) ||
@@ -139,7 +155,7 @@ export default function AddSession() {
         }
       }
     } catch {
-      // Ignore cache errors
+      // ignore cache parse errors
     }
 
     const loadExpos = async () => {
@@ -151,14 +167,16 @@ export default function AddSession() {
         try {
           sessionStorage.setItem(EXPOS_CACHE_KEY, JSON.stringify(list));
         } catch {
-          // Ignore storage errors
+          // ignore storage quota errors
         }
       } catch (err) {
         if (err?.name !== "AbortError") {
           setError((prev) => prev || "Unable to load expos list from server.");
         }
       } finally {
-        if (!controller.signal.aborted) setLoadingExpos(false);
+        if (!controller.signal.aborted) {
+          setLoadingExpos(false);
+        }
       }
     };
 
@@ -168,7 +186,9 @@ export default function AddSession() {
 
   const handleExpoChange = (nextExpoId) => {
     setSelectedExpoId(nextExpoId);
-    if (nextExpoId) sessionStorage.setItem(LAST_EXPO_KEY, nextExpoId);
+    if (nextExpoId) {
+      sessionStorage.setItem(LAST_EXPO_KEY, nextExpoId);
+    }
 
     const targetExpo = expos.find((ex) => ex._id === nextExpoId);
     if (!targetExpo) return;
@@ -186,7 +206,6 @@ export default function AddSession() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-
     if (name === "sessionDate" && value) {
       if (value < todayStr) {
         setError("Past date cannot be selected. Please choose today or a future date.");
@@ -201,7 +220,6 @@ export default function AddSession() {
         return;
       }
     }
-
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (error) setError("");
   };
@@ -232,7 +250,6 @@ export default function AddSession() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     if (!selectedExpoId) {
       setError("Please select an expo first.");
       return;
@@ -259,13 +276,15 @@ export default function AddSession() {
     setSuccess("");
 
     const speakersArray = formData.speakerName.trim()
-      ? [{
-          name: formData.speakerName.trim(),
-          roleOrTitle: formData.speakerRoleOrTitle.trim(),
-          organization: formData.speakerOrganization.trim(),
-          topic: formData.speakerTopic.trim(),
-          image: formData.speakerImage.trim(),
-        }]
+      ? [
+          {
+            name: formData.speakerName.trim(),
+            roleOrTitle: formData.speakerRoleOrTitle.trim(),
+            organization: formData.speakerOrganization.trim(),
+            topic: formData.speakerTopic.trim(),
+            image: formData.speakerImage.trim(),
+          },
+        ]
       : [];
 
     const payload = {
@@ -360,8 +379,6 @@ export default function AddSession() {
     borderColor: borderCol,
   };
 
-  const labelStyle = { color: textMain };
-
   return (
     <div
       className="min-vh-100 p-3 p-md-4"
@@ -372,6 +389,7 @@ export default function AddSession() {
       }}
     >
       <div className="container-fluid px-0">
+        {/* Header */}
         <div
           className="card border mb-4"
           style={{
@@ -428,7 +446,9 @@ export default function AddSession() {
                   </option>
                 ) : (
                   expos.map((ex) => (
-                    <option key={ex._id} value={ex._id}>{ex.title}</option>
+                    <option key={ex._id} value={ex._id}>
+                      {ex.title}
+                    </option>
                   ))
                 )}
               </select>
@@ -448,6 +468,7 @@ export default function AddSession() {
         {error && <div className="alert alert-danger py-2 small">{error}</div>}
         {success && <div className="alert alert-success py-2 small">{success}</div>}
 
+        {/* Add Form Card */}
         <div
           className="card border"
           style={{
@@ -467,76 +488,184 @@ export default function AddSession() {
             <form onSubmit={handleSubmit}>
               <div className="row g-3">
                 <div className="col-md-6">
-                  <label className="form-label small fw-semibold" style={labelStyle}>Session Title *</label>
-                  <input type="text" name="title" className="form-control form-control-sm" style={inputStyle} placeholder="e.g. Opening Keynote & Expo Vision" value={formData.title} onChange={handleChange} required />
+                  <label className="form-label small fw-semibold">Session Title *</label>
+                  <input
+                    type="text"
+                    name="title"
+                    className="form-control form-control-sm"
+                    style={inputStyle}
+                    placeholder="e.g. Opening Keynote & Expo Vision"
+                    value={formData.title}
+                    onChange={handleChange}
+                    required
+                  />
                 </div>
 
                 <div className="col-md-3">
-                  <label className="form-label small fw-semibold" style={labelStyle}>Category</label>
-                  <select name="category" className="form-select form-select-sm" style={inputStyle} value={formData.category} onChange={handleChange}>
-                    {CATEGORIES.map((cat) => <option key={cat} value={cat}>{cat}</option>)}
+                  <label className="form-label small fw-semibold">Category</label>
+                  <select
+                    name="category"
+                    className="form-select form-select-sm"
+                    style={inputStyle}
+                    value={formData.category}
+                    onChange={handleChange}
+                  >
+                    {CATEGORIES.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
                 <div className="col-md-3">
-                  <label className="form-label small fw-semibold" style={labelStyle}>Status</label>
-                  <select name="status" className="form-select form-select-sm" style={inputStyle} value={formData.status} onChange={handleChange}>
-                    {STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
+                  <label className="form-label small fw-semibold">Status</label>
+                  <select
+                    name="status"
+                    className="form-select form-select-sm"
+                    style={inputStyle}
+                    value={formData.status}
+                    onChange={handleChange}
+                  >
+                    {STATUSES.map((st) => (
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
                 <div className="col-md-3">
-                  <label className="form-label small fw-semibold" style={labelStyle}>Session Date *</label>
-                  <input type="date" name="sessionDate" min={minAllowedDate} max={maxAllowedDate || undefined} className="form-control form-control-sm" style={inputStyle} value={formData.sessionDate} onChange={handleChange} required />
+                  <label className="form-label small fw-semibold">Session Date *</label>
+                  <input
+                    type="date"
+                    name="sessionDate"
+                    min={minAllowedDate}
+                    max={maxAllowedDate || undefined}
+                    className="form-control form-control-sm"
+                    style={inputStyle}
+                    value={formData.sessionDate}
+                    onChange={handleChange}
+                    required
+                  />
                 </div>
 
                 <div className="col-md-2">
-                  <label className="form-label small fw-semibold" style={labelStyle}>Start Time *</label>
-                  <input type="time" name="startTime" className="form-control form-control-sm" style={inputStyle} value={formData.startTime} onChange={handleChange} required />
+                  <label className="form-label small fw-semibold">Start Time *</label>
+                  <input
+                    type="time"
+                    name="startTime"
+                    className="form-control form-control-sm"
+                    style={inputStyle}
+                    value={formData.startTime}
+                    onChange={handleChange}
+                    required
+                  />
                 </div>
 
                 <div className="col-md-2">
-                  <label className="form-label small fw-semibold" style={labelStyle}>End Time *</label>
-                  <input type="time" name="endTime" className="form-control form-control-sm" style={inputStyle} value={formData.endTime} onChange={handleChange} required />
+                  <label className="form-label small fw-semibold">End Time *</label>
+                  <input
+                    type="time"
+                    name="endTime"
+                    className="form-control form-control-sm"
+                    style={inputStyle}
+                    value={formData.endTime}
+                    onChange={handleChange}
+                    required
+                  />
                 </div>
 
                 <div className="col-md-2">
-                  <label className="form-label small fw-semibold" style={labelStyle}>Hall / Room *</label>
-                  <input type="text" name="hallOrRoom" className="form-control form-control-sm" style={inputStyle} value={formData.hallOrRoom} onChange={handleChange} required />
+                  <label className="form-label small fw-semibold">Hall / Room *</label>
+                  <input
+                    type="text"
+                    name="hallOrRoom"
+                    className="form-control form-control-sm"
+                    style={inputStyle}
+                    value={formData.hallOrRoom}
+                    onChange={handleChange}
+                    required
+                  />
                 </div>
 
                 <div className="col-md-3">
-                  <label className="form-label small fw-semibold" style={labelStyle}>Venue</label>
-                  <input type="text" name="venue" className="form-control form-control-sm" style={inputStyle} value={formData.venue} onChange={handleChange} />
+                  <label className="form-label small fw-semibold">Venue</label>
+                  <input
+                    type="text"
+                    name="venue"
+                    className="form-control form-control-sm"
+                    style={inputStyle}
+                    value={formData.venue}
+                    onChange={handleChange}
+                  />
                 </div>
 
                 <div className="col-md-4">
-                  <label className="form-label small fw-semibold" style={labelStyle}>Speaker Name</label>
-                  <input type="text" name="speakerName" className="form-control form-control-sm" style={inputStyle} placeholder="e.g. Ayesha Khan" value={formData.speakerName} onChange={handleChange} />
+                  <label className="form-label small fw-semibold">Speaker Name</label>
+                  <input
+                    type="text"
+                    name="speakerName"
+                    className="form-control form-control-sm"
+                    style={inputStyle}
+                    placeholder="e.g. Ayesha Khan"
+                    value={formData.speakerName}
+                    onChange={handleChange}
+                  />
                 </div>
 
                 <div className="col-md-4">
-                  <label className="form-label small fw-semibold" style={labelStyle}>Role / Title</label>
-                  <input type="text" name="speakerRoleOrTitle" className="form-control form-control-sm" style={inputStyle} placeholder="e.g. Chief AI Architect" value={formData.speakerRoleOrTitle} onChange={handleChange} />
+                  <label className="form-label small fw-semibold">Role / Title</label>
+                  <input
+                    type="text"
+                    name="speakerRoleOrTitle"
+                    className="form-control form-control-sm"
+                    style={inputStyle}
+                    placeholder="e.g. Chief AI Architect"
+                    value={formData.speakerRoleOrTitle}
+                    onChange={handleChange}
+                  />
                 </div>
 
                 <div className="col-md-4">
-                  <label className="form-label small fw-semibold" style={labelStyle}>Organization</label>
-                  <input type="text" name="speakerOrganization" className="form-control form-control-sm" style={inputStyle} placeholder="e.g. Nexus Labs" value={formData.speakerOrganization} onChange={handleChange} />
+                  <label className="form-label small fw-semibold">Organization</label>
+                  <input
+                    type="text"
+                    name="speakerOrganization"
+                    className="form-control form-control-sm"
+                    style={inputStyle}
+                    placeholder="e.g. Nexus Labs"
+                    value={formData.speakerOrganization}
+                    onChange={handleChange}
+                  />
                 </div>
 
                 <div className="col-md-6">
-                  <label className="form-label small fw-semibold" style={labelStyle}>Speaker Topic</label>
-                  <input type="text" name="speakerTopic" className="form-control form-control-sm" style={inputStyle} placeholder="e.g. Scaling Enterprise Agents" value={formData.speakerTopic} onChange={handleChange} />
+                  <label className="form-label small fw-semibold">Speaker Topic</label>
+                  <input
+                    type="text"
+                    name="speakerTopic"
+                    className="form-control form-control-sm"
+                    style={inputStyle}
+                    placeholder="e.g. Scaling Enterprise Agents"
+                    value={formData.speakerTopic}
+                    onChange={handleChange}
+                  />
                 </div>
 
                 <div className="col-md-6">
-                  <label className="form-label small fw-semibold d-flex align-items-center gap-1" style={labelStyle}>
+                  <label className="form-label small fw-semibold d-flex align-items-center gap-1">
                     <ImagePlus size={14} />
                     <span>Speaker Photo (Base64)</span>
                   </label>
                   <div className="d-flex align-items-center gap-2">
-                    <input type="file" accept="image/*" className="form-control form-control-sm" style={inputStyle} onChange={handleSpeakerImageChange} />
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="form-control form-control-sm"
+                      style={inputStyle}
+                      onChange={handleSpeakerImageChange}
+                    />
                     {formData.speakerImage && (
                       <img
                         src={formData.speakerImage}
@@ -555,8 +684,16 @@ export default function AddSession() {
                 </div>
 
                 <div className="col-12">
-                  <label className="form-label small fw-semibold" style={labelStyle}>Description</label>
-                  <textarea name="description" rows={2} className="form-control form-control-sm" style={inputStyle} placeholder="Session details and agenda..." value={formData.description} onChange={handleChange} />
+                  <label className="form-label small fw-semibold">Description</label>
+                  <textarea
+                    name="description"
+                    rows={2}
+                    className="form-control form-control-sm"
+                    style={inputStyle}
+                    placeholder="Session details and agenda..."
+                    value={formData.description}
+                    onChange={handleChange}
+                  />
                 </div>
               </div>
 

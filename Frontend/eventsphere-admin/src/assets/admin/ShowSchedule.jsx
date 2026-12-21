@@ -24,14 +24,18 @@ function getAuthHeaders() {
     "";
 
   const headers = { "Content-Type": "application/json" };
-  if (token) headers.Authorization = `Bearer ${token}`;
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
   return headers;
 }
 
 function normalizeDateInput(rawDate) {
   if (!rawDate) return "";
   const str = String(rawDate);
-  if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+    return str.slice(0, 10);
+  }
   const parsed = new Date(str);
   if (Number.isNaN(parsed.getTime())) return "";
   return parsed.toISOString().slice(0, 10);
@@ -50,7 +54,6 @@ const getAnimStyle = (baseStyle, isHovered, isActive, hoverShadow) => ({
 
 function formatSpeakersLabel(speakers) {
   if (!Array.isArray(speakers) || speakers.length === 0) return "TBA";
-
   return speakers
     .map((sp) => {
       if (typeof sp === "string") return sp;
@@ -95,27 +98,22 @@ export default function ShowSchedule() {
   const subtleBg = isDark ? "#1e293b" : "#f8fafc";
   const borderCol = isDark ? "#334155" : "#e2e8f0";
   const textMain = isDark ? "#f8fafc" : "#0f172a";
-  const textSub = isDark ? "#e2e8f0" : "#64748b";
+  const textSub = isDark ? "#94a3b8" : "#64748b";
 
   const selectedExpo =
     activeExpoInfo || expos.find((ex) => ex._id === selectedExpoId) || null;
-
   const expoStartStr = normalizeDateInput(selectedExpo?.startDate);
   const expoEndStr = normalizeDateInput(selectedExpo?.endDate);
 
   useEffect(() => {
     const controller = new AbortController();
-
     const loadExpos = async () => {
       setLoadingExpos(true);
-
       try {
         const res = await fetch(EXPOS_API, { signal: controller.signal });
         const data = await res.json();
         const list = Array.isArray(data) ? data : data.expos || data.data || [];
-
         setExpos(list);
-
         if (list.length > 0) {
           setSelectedExpoId((prev) => {
             const validPrev = list.some((item) => item._id === prev);
@@ -129,10 +127,11 @@ export default function ShowSchedule() {
           setError("Unable to load expos list from server.");
         }
       } finally {
-        if (!controller.signal.aborted) setLoadingExpos(false);
+        if (!controller.signal.aborted) {
+          setLoadingExpos(false);
+        }
       }
     };
-
     loadExpos();
     return () => controller.abort();
   }, []);
@@ -147,25 +146,20 @@ export default function ShowSchedule() {
     if (sessionsAbortRef.current) {
       sessionsAbortRef.current.abort();
     }
-
     const controller = new AbortController();
     sessionsAbortRef.current = controller;
 
     setLoadingSessions(true);
     setError("");
-
     try {
       const params = new URLSearchParams();
       if (dateFilter) params.set("date", dateFilter);
       if (hallFilter.trim()) params.set("hall", hallFilter.trim());
 
       const query = params.toString() ? `?${params.toString()}` : "";
-
-      const res = await fetch(
-        `${SCHEDULE_API}/expo/${expoId}${query}`,
-        { signal: controller.signal }
-      );
-
+      const res = await fetch(`${SCHEDULE_API}/expo/${expoId}${query}`, {
+        signal: controller.signal,
+      });
       const data = await res.json();
 
       if (controller.signal.aborted) return;
@@ -174,7 +168,9 @@ export default function ShowSchedule() {
         setError(data.message || data.error || "Unable to load schedule sessions.");
         setSessions([]);
       } else {
-        if (data.expo) setActiveExpoInfo(data.expo);
+        if (data.expo) {
+          setActiveExpoInfo(data.expo);
+        }
         setSessions(data.sessions || []);
       }
     } catch (err) {
@@ -182,18 +178,15 @@ export default function ShowSchedule() {
         setError("Unable to connect to server while fetching schedule.");
       }
     } finally {
-      if (!controller.signal.aborted) setLoadingSessions(false);
+      if (!controller.signal.aborted) {
+        setLoadingSessions(false);
+      }
     }
   };
 
-  // Filters change hone ke baad 350ms wait karke API call hogi.
   useEffect(() => {
-    const timer = setTimeout(() => {
-      fetchSessions(selectedExpoId);
-    }, 350);
-
+    fetchSessions(selectedExpoId);
     return () => {
-      clearTimeout(timer);
       if (sessionsAbortRef.current) {
         sessionsAbortRef.current.abort();
       }
@@ -202,11 +195,9 @@ export default function ShowSchedule() {
 
   const handleExpoSelect = (nextExpoId) => {
     setSelectedExpoId(nextExpoId);
-
     if (nextExpoId) {
       sessionStorage.setItem(LAST_EXPO_KEY, nextExpoId);
     }
-
     setActiveExpoInfo(null);
     setDateFilter("");
     setHallFilter("");
@@ -216,7 +207,6 @@ export default function ShowSchedule() {
 
   const handleDelete = async (sessionId) => {
     if (!sessionId || deletingId) return;
-
     setDeletingId(sessionId);
     setError("");
     setSuccess("");
@@ -226,7 +216,6 @@ export default function ShowSchedule() {
         method: "DELETE",
         headers: getAuthHeaders(),
       });
-
       const data = await res.json();
 
       if (!res.ok) {
@@ -289,9 +278,7 @@ export default function ShowSchedule() {
       : "linear-gradient(135deg, #ffe4e6 0%, #ffedd5 100%)",
     backgroundSize: "140% 140%",
     backgroundPosition: "0% 50%",
-    border: isDark
-      ? "1px solid rgba(251, 113, 133, 0.45)"
-      : "1px solid #fecdd3",
+    border: isDark ? "1px solid rgba(251, 113, 133, 0.45)" : "1px solid #fecdd3",
     color: isDark ? "#fecdd3" : "#9f1239",
     borderRadius: "8px",
     padding: "6px 11px",
@@ -319,6 +306,7 @@ export default function ShowSchedule() {
       }}
     >
       <div className="container-fluid px-0">
+        {/* Header */}
         <div
           className="card border mb-4"
           style={{
@@ -345,7 +333,6 @@ export default function ShowSchedule() {
               >
                 <CalendarClock size={21} />
               </div>
-
               <div>
                 <h4 className="fw-bold mb-0" style={{ color: textMain }}>
                   Expo Schedule & Sessions
@@ -376,7 +363,9 @@ export default function ShowSchedule() {
                   <option value="">No Expos Found</option>
                 ) : (
                   expos.map((ex) => (
-                    <option key={ex._id} value={ex._id}>{ex.title}</option>
+                    <option key={ex._id} value={ex._id}>
+                      {ex.title}
+                    </option>
                   ))
                 )}
               </select>
@@ -414,6 +403,7 @@ export default function ShowSchedule() {
         {error && <div className="alert alert-danger py-2 small">{error}</div>}
         {success && <div className="alert alert-success py-2 small">{success}</div>}
 
+        {/* Sessions List */}
         <div
           className="card border"
           style={{
@@ -487,10 +477,7 @@ export default function ShowSchedule() {
             ) : (
               <div className="row g-3">
                 {sessions.map((s) => {
-                  const firstSpeaker = Array.isArray(s.speakers)
-                    ? s.speakers[0]
-                    : null;
-
+                  const firstSpeaker = Array.isArray(s.speakers) ? s.speakers[0] : null;
                   return (
                     <div className="col-12" key={s._id}>
                       <div
@@ -521,7 +508,6 @@ export default function ShowSchedule() {
                               <h6 className="fw-bold mb-0" style={{ color: textMain }}>
                                 {s.title}
                               </h6>
-
                               <span
                                 className="badge rounded-pill"
                                 style={{
@@ -535,7 +521,6 @@ export default function ShowSchedule() {
                               >
                                 {s.category || "Other"}
                               </span>
-
                               <span
                                 className="badge rounded-pill text-uppercase"
                                 style={{
@@ -554,18 +539,15 @@ export default function ShowSchedule() {
                                 <Clock size={13} />
                                 {s.sessionDate
                                   ? String(s.sessionDate).slice(0, 10)
-                                  : ""}
-                                {" | "}
-                                {s.timeSlot?.startTime || "--:--"} –{" "}
+                                  : ""}{" "}
+                                | {s.timeSlot?.startTime || "--:--"} –{" "}
                                 {s.timeSlot?.endTime || "--:--"}
                               </span>
-
                               <span className="me-3 d-inline-flex align-items-center gap-1">
                                 <MapPin size={13} />
                                 {s.location?.hallOrRoom || "Hall 1"}
                                 {s.location?.venue ? ` (${s.location.venue})` : ""}
                               </span>
-
                               <span className="d-inline-flex align-items-center gap-1">
                                 <Mic size={13} />
                                 {formatSpeakersLabel(s.speakers)}
@@ -599,7 +581,6 @@ export default function ShowSchedule() {
                             <Pencil size={13} />
                             <span>Update</span>
                           </button>
-
                           <button
                             type="button"
                             disabled={deletingId === s._id}

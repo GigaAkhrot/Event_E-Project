@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { CalendarClock, Pencil, ImagePlus, ArrowLeft } from "lucide-react";
@@ -61,10 +60,7 @@ const emptyForm = {
 };
 
 function mapSessionToForm(session) {
-  const firstSpeaker = Array.isArray(session.speakers)
-    ? session.speakers[0]
-    : null;
-
+  const firstSpeaker = Array.isArray(session.speakers) ? session.speakers[0] : null;
   return {
     expoId: session.expoId?._id || session.expoId || "",
     title: session.title || "",
@@ -81,12 +77,8 @@ function mapSessionToForm(session) {
     speakerOrganization: firstSpeaker?.organization || "",
     speakerTopic: firstSpeaker?.topic || "",
     speakerImage: firstSpeaker?.image || "",
-    category: CATEGORIES.includes(session.category)
-      ? session.category
-      : "Other",
-    status: STATUSES.includes(session.status)
-      ? session.status
-      : "Scheduled",
+    category: CATEGORIES.includes(session.category) ? session.category : "Other",
+    status: STATUSES.includes(session.status) ? session.status : "Scheduled",
   };
 }
 
@@ -114,27 +106,14 @@ export default function UpdateSession() {
   const textMain = isDark ? "#f8fafc" : "#0f172a";
   const textSub = isDark ? "#94a3b8" : "#64748b";
 
-  // Consistent colors for labels and dropdown options
-  const labelStyle = {
-    color: textMain,
-  };
-
-  const optionStyle = {
-    backgroundColor: isDark ? "#1e293b" : "#ffffff",
-    color: textMain,
-  };
-
   useEffect(() => {
     if (passedSession || !sessionId) return;
-
     const loadSession = async () => {
       setLoadingSession(true);
-
       try {
         const res = await fetch(`${SCHEDULE_API}/${sessionId}`);
         const data = await res.json();
         const found = data.session || data;
-
         if (res.ok && found?._id) {
           setFormData(mapSessionToForm(found));
         } else {
@@ -146,7 +125,6 @@ export default function UpdateSession() {
         setLoadingSession(false);
       }
     };
-
     loadSession();
   }, [sessionId, passedSession]);
 
@@ -164,34 +142,28 @@ export default function UpdateSession() {
       setError("Please select a valid image file (PNG, JPG, WEBP, GIF).");
       return;
     }
-
     if (file.size > 3.5 * 1024 * 1024) {
       setError("Image size must be under 3.5MB.");
       return;
     }
 
     const reader = new FileReader();
-
     reader.onload = () => {
       setFormData((prev) => ({
         ...prev,
-        speakerImage:
-          typeof reader.result === "string" ? reader.result : "",
+        speakerImage: typeof reader.result === "string" ? reader.result : "",
       }));
       if (error) setError("");
     };
-
     reader.readAsDataURL(file);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     if (!sessionId) {
       setError("Missing session ID.");
       return;
     }
-
     if (formData.endTime <= formData.startTime) {
       setError("End time must be after start time.");
       return;
@@ -236,15 +208,12 @@ export default function UpdateSession() {
         headers: getAuthHeaders(),
         body: JSON.stringify(payload),
       });
-
       const data = await res.json();
 
       if (!res.ok) {
         setError(data.message || data.error || "Unable to update session.");
       } else {
-        setSuccess(
-          data.message || "Schedule session updated successfully!"
-        );
+        setSuccess(data.message || "Schedule session updated successfully!");
       }
     } catch {
       setError("Unable to connect to server while updating session.");
@@ -259,9 +228,7 @@ export default function UpdateSession() {
       : "linear-gradient(135deg, #a7f3d0 0%, #fed7aa 100%)",
     backgroundSize: "140% 140%",
     backgroundPosition: "0% 50%",
-    border: isDark
-      ? "1px solid rgba(167, 243, 208, 0.45)"
-      : "1px solid #99f6e4",
+    border: isDark ? "1px solid rgba(167, 243, 208, 0.45)" : "1px solid #99f6e4",
     color: isDark ? "#f8fafc" : "#1e293b",
     borderRadius: "8px",
     padding: "9px 18px",
@@ -271,8 +238,7 @@ export default function UpdateSession() {
     alignItems: "center",
     gap: "7px",
     cursor: "pointer",
-    transition:
-      "transform 0.2s ease, box-shadow 0.25s ease, background-position 0.3s ease",
+    transition: "transform 0.2s ease, box-shadow 0.25s ease, background-position 0.3s ease",
   };
 
   const secondaryBtnBase = {
@@ -297,7 +263,6 @@ export default function UpdateSession() {
     backgroundColor: isDark ? "#1e293b" : "#ffffff",
     color: textMain,
     borderColor: borderCol,
-    colorScheme: isDark ? "dark" : "light",
   };
 
   return (
@@ -319,7 +284,6 @@ export default function UpdateSession() {
               : "linear-gradient(135deg, #ffffff 0%, #f0fdf4 55%, #fff7ed 100%)",
             borderColor: borderCol,
             borderRadius: "14px",
-            color: textMain,
           }}
         >
           <div className="card-body p-4 d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
@@ -338,14 +302,12 @@ export default function UpdateSession() {
               >
                 <CalendarClock size={21} />
               </div>
-
               <div>
                 <h4 className="fw-bold mb-0" style={{ color: textMain }}>
                   Update Schedule Session
                 </h4>
                 <small style={{ color: textSub }}>
-                  EventSphere Admin — Modify session timing, hall, category,
-                  status & speaker
+                  EventSphere Admin — Modify session timing, hall, category, status & speaker
                 </small>
               </div>
             </div>
@@ -361,13 +323,8 @@ export default function UpdateSession() {
           </div>
         </div>
 
-        {error && (
-          <div className="alert alert-danger py-2 small">{error}</div>
-        )}
-
-        {success && (
-          <div className="alert alert-success py-2 small">{success}</div>
-        )}
+        {error && <div className="alert alert-danger py-2 small">{error}</div>}
+        {success && <div className="alert alert-success py-2 small">{success}</div>}
 
         <div
           className="card border"
@@ -376,17 +333,14 @@ export default function UpdateSession() {
             borderColor: borderCol,
             borderRadius: "14px",
             overflow: "hidden",
-            color: textMain,
           }}
         >
           <div
             style={{
               height: "4px",
-              backgroundImage:
-                "linear-gradient(90deg, #a7f3d0 0%, #fed7aa 100%)",
+              backgroundImage: "linear-gradient(90deg, #a7f3d0 0%, #fed7aa 100%)",
             }}
           />
-
           <div className="card-body p-4">
             {loadingSession ? (
               <div className="text-center py-5" style={{ color: textSub }}>
@@ -396,12 +350,7 @@ export default function UpdateSession() {
               <form onSubmit={handleSubmit}>
                 <div className="row g-3">
                   <div className="col-md-6">
-                    <label
-                      className="form-label small fw-semibold"
-                      style={labelStyle}
-                    >
-                      Session Title *
-                    </label>
+                    <label className="form-label small fw-semibold">Session Title *</label>
                     <input
                       type="text"
                       name="title"
@@ -414,9 +363,7 @@ export default function UpdateSession() {
                   </div>
 
                   <div className="col-md-3">
-                    <label className="form-label small fw-semibold" style={labelStyle}>
-                      Category
-                    </label>
+                    <label className="form-label small fw-semibold">Category</label>
                     <select
                       name="category"
                       className="form-select form-select-sm"
@@ -425,7 +372,7 @@ export default function UpdateSession() {
                       onChange={handleChange}
                     >
                       {CATEGORIES.map((cat) => (
-                        <option key={cat} value={cat} style={optionStyle}>
+                        <option key={cat} value={cat}>
                           {cat}
                         </option>
                       ))}
@@ -433,9 +380,7 @@ export default function UpdateSession() {
                   </div>
 
                   <div className="col-md-3">
-                    <label className="form-label small fw-semibold" style={labelStyle}>
-                      Status
-                    </label>
+                    <label className="form-label small fw-semibold">Status</label>
                     <select
                       name="status"
                       className="form-select form-select-sm"
@@ -444,7 +389,7 @@ export default function UpdateSession() {
                       onChange={handleChange}
                     >
                       {STATUSES.map((st) => (
-                        <option key={st} value={st} style={optionStyle}>
+                        <option key={st} value={st}>
                           {st}
                         </option>
                       ))}
@@ -452,9 +397,7 @@ export default function UpdateSession() {
                   </div>
 
                   <div className="col-md-3">
-                    <label className="form-label small fw-semibold" style={labelStyle}>
-                      Session Date *
-                    </label>
+                    <label className="form-label small fw-semibold">Session Date *</label>
                     <input
                       type="date"
                       name="sessionDate"
@@ -467,9 +410,7 @@ export default function UpdateSession() {
                   </div>
 
                   <div className="col-md-2">
-                    <label className="form-label small fw-semibold" style={labelStyle}>
-                      Start Time *
-                    </label>
+                    <label className="form-label small fw-semibold">Start Time *</label>
                     <input
                       type="time"
                       name="startTime"
@@ -482,9 +423,7 @@ export default function UpdateSession() {
                   </div>
 
                   <div className="col-md-2">
-                    <label className="form-label small fw-semibold" style={labelStyle}>
-                      End Time *
-                    </label>
+                    <label className="form-label small fw-semibold">End Time *</label>
                     <input
                       type="time"
                       name="endTime"
@@ -497,9 +436,7 @@ export default function UpdateSession() {
                   </div>
 
                   <div className="col-md-2">
-                    <label className="form-label small fw-semibold" style={labelStyle}>
-                      Hall / Room *
-                    </label>
+                    <label className="form-label small fw-semibold">Hall / Room *</label>
                     <input
                       type="text"
                       name="hallOrRoom"
@@ -512,9 +449,7 @@ export default function UpdateSession() {
                   </div>
 
                   <div className="col-md-3">
-                    <label className="form-label small fw-semibold" style={labelStyle}>
-                      Venue
-                    </label>
+                    <label className="form-label small fw-semibold">Venue</label>
                     <input
                       type="text"
                       name="venue"
@@ -526,9 +461,7 @@ export default function UpdateSession() {
                   </div>
 
                   <div className="col-md-4">
-                    <label className="form-label small fw-semibold" style={labelStyle}>
-                      Speaker Name
-                    </label>
+                    <label className="form-label small fw-semibold">Speaker Name</label>
                     <input
                       type="text"
                       name="speakerName"
@@ -540,9 +473,7 @@ export default function UpdateSession() {
                   </div>
 
                   <div className="col-md-4">
-                    <label className="form-label small fw-semibold" style={labelStyle}>
-                      Role / Title
-                    </label>
+                    <label className="form-label small fw-semibold">Role / Title</label>
                     <input
                       type="text"
                       name="speakerRoleOrTitle"
@@ -554,9 +485,7 @@ export default function UpdateSession() {
                   </div>
 
                   <div className="col-md-4">
-                    <label className="form-label small fw-semibold" style={labelStyle}>
-                      Organization
-                    </label>
+                    <label className="form-label small fw-semibold">Organization</label>
                     <input
                       type="text"
                       name="speakerOrganization"
@@ -568,9 +497,7 @@ export default function UpdateSession() {
                   </div>
 
                   <div className="col-md-6">
-                    <label className="form-label small fw-semibold" style={labelStyle}>
-                      Speaker Topic
-                    </label>
+                    <label className="form-label small fw-semibold">Speaker Topic</label>
                     <input
                       type="text"
                       name="speakerTopic"
@@ -582,14 +509,10 @@ export default function UpdateSession() {
                   </div>
 
                   <div className="col-md-6">
-                    <label
-                      className="form-label small fw-semibold d-flex align-items-center gap-1"
-                      style={labelStyle}
-                    >
+                    <label className="form-label small fw-semibold d-flex align-items-center gap-1">
                       <ImagePlus size={14} />
                       <span>Speaker Photo (Base64)</span>
                     </label>
-
                     <div className="d-flex align-items-center gap-2">
                       <input
                         type="file"
@@ -598,7 +521,6 @@ export default function UpdateSession() {
                         style={inputStyle}
                         onChange={handleSpeakerImageChange}
                       />
-
                       {formData.speakerImage && (
                         <img
                           src={formData.speakerImage}
@@ -617,9 +539,7 @@ export default function UpdateSession() {
                   </div>
 
                   <div className="col-12">
-                    <label className="form-label small fw-semibold" style={labelStyle}>
-                      Description
-                    </label>
+                    <label className="form-label small fw-semibold">Description</label>
                     <textarea
                       name="description"
                       rows={2}
@@ -639,7 +559,6 @@ export default function UpdateSession() {
                   >
                     Cancel
                   </button>
-
                   <button
                     type="submit"
                     disabled={saving}
