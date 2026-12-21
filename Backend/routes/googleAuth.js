@@ -1,24 +1,24 @@
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const { OAuth2Client } = require("google-auth-library");
-const { User, ALLOWED_ROLES } = require("../models/Auth/register");
 
 const router = express.Router();
 
 const GOOGLE_CLIENT_ID =
-  process.env.GOOGLE_CLIENT_ID || "YOUR_GOOGLE_WEB_CLIENT_ID.apps.googleusercontent.com";
-const JWT_SECRET = process.env.JWT_SECRET || "change-this-secret-in-env";
-const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "7d";
+  process.env.GOOGLE_CLIENT_ID ||
+  "843588612403-pobsl3p9klm5ojf9flio16hvmg7it8hc.apps.googleusercontent.com";
 
+const JWT_SECRET = process.env.JWT_SECRET || "change-this-secret";
 const client = new OAuth2Client(GOOGLE_CLIENT_ID);
 
-// POST /auth/google
+// Apne existing User model ka path yahan adjust karein (agar hai to)
+// const User = require("../models/User");
+
 router.post("/google", async (req, res) => {
   try {
-    const { credential, role } = req.body;
-
+    const { credential, role = "attendee" } = req.body;
     if (!credential) {
-      return res.status(400).json({ message: "Google credential token is required" });
+      return res.status(400).json({ message: "Google credential is required." });
     }
 
     const ticket = await client.verifyIdToken({
@@ -27,51 +27,27 @@ router.post("/google", async (req, res) => {
     });
 
     const payload = ticket.getPayload();
-    if (!payload || !payload.email) {
-      return res.status(401).json({ message: "Invalid Google token payload" });
+    if (!payload?.email || !payload.email_verified) {
+      return res.status(401).json({ message: "Google email is not verified." });
     }
 
-    const normalizedEmail = String(payload.email).toLowerCase().trim();
-    const googleName = (payload.name || normalizedEmail.split("@")[0]).trim();
-
-    // Admin role self-selection block karein taake koi public request se admin na ban sake
-    const requestedRole = role ? String(role).toLowerCase().trim() : "attendee";
-    const safeRole =
-      ALLOWED_ROLES.includes(requestedRole) && requestedRole !== "admin"
-        ? requestedRole
-        : "attendee";
-
-    let user = await User.findOne({ email: normalizedEmail });
-
-    if (!user) {
-      user = await User.create({
-        name: googleName,
-        email: normalizedEmail,
-        authProvider: "google",
-        googleId: payload.sub,
-        role: safeRole,
-        isVerified: Boolean(payload.email_verified),
-      });
-    } else if (!user.googleId) {
-      user.googleId = payload.sub;
-      if (payload.email_verified) user.isVerified = true;
-      await user.save();
-    }
+    // Yahan apne DB model se user find/create karein; abhi ke liye basic user object:
+    const user = {
+      id: payload.sub,
+      name: payload.name || payload.email.split("@")[0],
+      email: payload.email,
+      role: role === "exhibitor" ? "exhibitor" : "attendee",
+    };
 
     const token = jwt.sign(
-      { id: user._id, role: user.role },
+      { id: user.id, email: user.email, role: user.role },
       JWT_SECRET,
-      { expiresIn: JWT_EXPIRES_IN }
+      { expiresIn: "7d" },
     );
 
-    return res.status(200).json({
-      message: "Google login successful",
-      token,
-      user: user.toJSON(),
-    });
+    return res.json({ token, user });
   } catch (err) {
-    console.error("Google auth error:", err);
-    return res.status(401).json({ message: "Google authentication failed" });
+    return res.status(401).json({ message: "Invalid Google token." });
   }
 });
 
