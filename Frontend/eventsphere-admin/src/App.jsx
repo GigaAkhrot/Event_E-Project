@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import LogoLoader from "./components/LogoLoader";
@@ -121,63 +120,7 @@ function App() {
   return (
     <AlertProvider>
       <BrowserRouter>
-
-        <Routes>
-
-          {/* PUBLIC PAGES */}
-          <Route element={<Layout />}>
-            <Route index element={<Home />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/events" element={<Events />} />
-          </Route>
-
-          {/* LOGIN & PASSWORD RESET */}
-          <Route path="/login" element={<Login />} />
-          <Route path="/reset-password/:token" element={<ResetPassword />} />
-
-          {/* ADMIN PANEL */}
-          <Route path="/admin" element={<Adminlayout />}>
-            <Route index element={<AdminDashboard />} />
-
-            <Route path="adduser" element={<RegisterUser />} />
-            <Route path="showuser" element={<ShowUser />} />
-            <Route path="edituser/:id" element={<EditUser />} />
-            <Route path="update-profile" element={<UpdateProfile />} />
-            <Route path="page-editor" element={<PageEditor />} />
-
-            <Route path="addexpo" element={<Addexpo />} />
-            <Route path="showexpo" element={<ShowExpo />} />
-            <Route path="editexpo/:id" element={<EditExpo />} />
-
-            <Route path="showbooths" element={<ShowBooths />} />
-            <Route path="bookbooths" element={<ShowBooths />} />
-            <Route path="addbooth" element={<AddBooth />} />
-            <Route path="editbooth/:boothId" element={<EditBooth />} />
-
-            <Route path="exhibitor-requests" element={<ExhibitorRequests />} />
-
-            <Route path="schedule" element={<ShowSchedule />} />
-            <Route path="schedule/add" element={<AddSession />} />
-            <Route path="schedule/update/:sessionId" element={<UpdateSession />} />
-
-            <Route path="companies" element={<ShowCompanies />} />
-            <Route path="messages" element={<AdminMessages/>} />
-          </Route>
-
-          {/* EXHIBITOR PANEL */}
-          <Route path="/exhibitor" element={<ExhibitorLayout />}>
-            <Route index element={<ExhibitorDashboard />} />
-            <Route path="company-profile" element={<CompanyProfile />} />
-            <Route path="book-booths" element={<ExhibitorBookBooths />} />
-            <Route path="my-bookings" element={<MyBookings />} />
-
-            <Route path="messages" element={<ExhibitorMessages />} />
-          </Route>
-
-        </Routes>
-
         <AppRoutes />
-
       </BrowserRouter>
     </AlertProvider>
   );

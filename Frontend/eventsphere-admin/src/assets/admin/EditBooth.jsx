@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   SquarePen,
   ArrowLeft,
@@ -28,6 +28,18 @@ function getAuthHeaders() {
   return headers;
 }
 
+function mapBoothToForm(b) {
+  return {
+    boothNumber: b?.boothNumber || "",
+    zone: b?.zone || "Standard",
+    size: b?.size || "10x10 ft",
+    price: b?.price ?? 0,
+    row: b?.coordinates?.row ?? 0,
+    col: b?.coordinates?.col ?? 0,
+    status: b?.status || "available",
+  };
+}
+
 const getAnimStyle = (baseStyle, isHovered, isActive, hoverShadow) => ({
   ...baseStyle,
   backgroundPosition: isHovered ? "100% 50%" : "0% 50%",
@@ -42,19 +54,26 @@ const getAnimStyle = (baseStyle, isHovered, isActive, hoverShadow) => ({
 export default function EditBooth() {
   const { boothId } = useParams();
   const navigate = useNavigate();
+  const locationState = useLocation();
   const { isDark } = useThemeMode();
 
-  const [formData, setFormData] = useState({
-    boothNumber: "",
-    zone: "Standard",
-    size: "10x10 ft",
-    price: 0,
-    row: 0,
-    col: 0,
-    status: "available",
-  });
+  const passedBooth = locationState.state?.booth || null;
 
-  const [fetching, setFetching] = useState(true);
+  const [formData, setFormData] = useState(() =>
+    passedBooth
+      ? mapBoothToForm(passedBooth)
+      : {
+          boothNumber: "",
+          zone: "Standard",
+          size: "10x10 ft",
+          price: 0,
+          row: 0,
+          col: 0,
+          status: "available",
+        }
+  );
+
+  const [fetching, setFetching] = useState(!passedBooth);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -68,37 +87,58 @@ export default function EditBooth() {
   const textSub = isDark ? "#94a3b8" : "#64748b";
 
   useEffect(() => {
-    const fetchBooth = async () => {
-      if (!boothId) return;
-      setFetching(true);
-      setError("");
-      try {
-        const res = await fetch(`${BOOTHS_API}/single/${boothId}`);
-        const data = await res.json();
+    if (!boothId) {
+      setFetching(false);
+      setError("Missing booth ID.");
+      return;
+    }
 
-        if (!res.ok || !data.booth) {
-          setError(data.message || "Booth not found.");
-        } else {
-          const b = data.booth;
-          setFormData({
-            boothNumber: b.boothNumber || "",
-            zone: b.zone || "Standard",
-            size: b.size || "10x10 ft",
-            price: b.price ?? 0,
-            row: b.coordinates?.row ?? 0,
-            col: b.coordinates?.col ?? 0,
-            status: b.status || "available",
-          });
+    const controller = new AbortController();
+
+    const fetchBooth = async () => {
+      if (!passedBooth) setFetching(true);
+      setError("");
+
+      try {
+        const res = await fetch(`${BOOTHS_API}/${boothId}`, {
+          headers: getAuthHeaders(),
+          signal: controller.signal,
+        });
+
+        let data = {};
+        try {
+          data = await res.json();
+        } catch {
+          data = {};
         }
-      } catch {
-        setError("Unable to connect to server while loading booth.");
+
+        const b = data.booth || data.data || (data._id ? data : null);
+
+        if (!res.ok || !b) {
+          if (!passedBooth) {
+            setError(
+              data.message || data.error || `Booth not found (HTTP ${res.status}).`
+            );
+          }
+        } else {
+          setFormData(mapBoothToForm(b));
+        }
+      } catch (err) {
+        if (err?.name !== "AbortError" && !passedBooth) {
+          setError(
+            `Unable to connect to server while loading booth (${err?.message || "network error"}).`
+          );
+        }
       } finally {
-        setFetching(false);
+        if (!controller.signal.aborted) {
+          setFetching(false);
+        }
       }
     };
 
     fetchBooth();
-  }, [boothId]);
+    return () => controller.abort();
+  }, [boothId, passedBooth]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -136,10 +176,16 @@ export default function EditBooth() {
         headers: getAuthHeaders(),
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
+
+      let data = {};
+      try {
+        data = await res.json();
+      } catch {
+        data = {};
+      }
 
       if (!res.ok) {
-        setError(data.message || data.error || "Unable to update booth.");
+        setError(data.message || data.error || `Unable to update booth (HTTP ${res.status}).`);
       } else {
         setSuccess(data.message || "Booth updated successfully!");
         navigate("/admin/showbooths");
