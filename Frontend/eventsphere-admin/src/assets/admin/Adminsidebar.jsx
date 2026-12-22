@@ -3,11 +3,10 @@ import { NavLink, useNavigate } from "react-router-dom";
 import {
   Sparkles,
   LayoutDashboard,
-  UserPlus,
-  CalendarPlus,
+  Users,
+  CalendarDays,
   CalendarClock,
   Grid,
-  PlusSquare,
   FileEdit,
   Building2,
   Briefcase,
@@ -64,10 +63,9 @@ export function useThemeMode() {
 
 const ADMIN_ITEMS = [
   { key: "dashboard", label: "Dashboard", to: "/admin", end: true, icon: LayoutDashboard },
-  { key: "adduser", label: "Add User", to: "/admin/adduser", icon: UserPlus },
-  { key: "addexpo", label: "Add Expo", to: "/admin/addexpo", icon: CalendarPlus },
-  { key: "schedule", label: "Schedule", to: "/admin/schedule", icon: CalendarClock },
-  { key: "addbooth", label: "Add Booth", to: "/admin/addbooth", icon: PlusSquare },
+  { key: "showuser", label: "Show Users", to: "/admin/showuser", icon: Users },
+  { key: "showexpo", label: "Show Expos", to: "/admin/showexpo", icon: CalendarDays },
+  { key: "schedule", label: "Show Schedule", to: "/admin/schedule", icon: CalendarClock },
   { key: "showbooths", label: "Show Booths", to: "/admin/showbooths", icon: Grid },
   { key: "requests", label: "Exhibitor Requests", to: "/admin/exhibitor-requests", icon: Building2 },
   { key: "companies", label: "Show Companies", to: "/admin/companies", icon: Briefcase },

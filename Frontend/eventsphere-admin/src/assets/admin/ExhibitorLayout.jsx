@@ -1,4 +1,3 @@
-
 import { Outlet, useLocation } from "react-router-dom";
 import { Bell, UserRound } from "lucide-react";
 import ExhibitorSidebar from "./ExhibitorSidebar";
@@ -12,6 +11,7 @@ const pageTitles = {
   "/exhibitor/company-profile": "Company Profile",
   "/exhibitor/book-booths": "Book Booths",
   "/exhibitor/my-bookings": "My Bookings",
+  "/exhibitor/messages": "Exhibitor Messages",
 };
 
 export default function ExhibitorLayout() {

@@ -41,17 +41,6 @@ function normalizeDateInput(rawDate) {
   return parsed.toISOString().slice(0, 10);
 }
 
-const getAnimStyle = (baseStyle, isHovered, isActive, hoverShadow) => ({
-  ...baseStyle,
-  backgroundPosition: isHovered ? "100% 50%" : "0% 50%",
-  transform: isActive
-    ? "translateY(0px) scale(0.97)"
-    : isHovered
-    ? "translateY(-2px) scale(1.02)"
-    : "translateY(0px) scale(1)",
-  boxShadow: isHovered ? hoverShadow : baseStyle.boxShadow,
-});
-
 function formatSpeakersLabel(speakers) {
   if (!Array.isArray(speakers) || speakers.length === 0) return "TBA";
   return speakers
@@ -90,8 +79,6 @@ export default function ShowSchedule() {
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-  const [hoveredKey, setHoveredKey] = useState(null);
-  const [activeKey, setActiveKey] = useState(null);
 
   const pageBg = isDark ? "#0b1120" : "#ffffff";
   const cardBg = isDark ? "#0f172a" : "#ffffff";
@@ -231,39 +218,29 @@ export default function ShowSchedule() {
     }
   };
 
-  const primaryBtnBase = {
-    backgroundImage: isDark
-      ? "linear-gradient(135deg, #065f46 0%, #9a3412 100%)"
+  const addBtnStyle = {
+    background: isDark
+      ? "linear-gradient(135deg, rgba(167, 243, 208, 0.2) 0%, rgba(254, 215, 170, 0.2) 100%)"
       : "linear-gradient(135deg, #a7f3d0 0%, #fed7aa 100%)",
-    backgroundSize: "140% 140%",
-    backgroundPosition: "0% 50%",
-    border: isDark ? "1px solid #6ee7b7" : "1px solid #99f6e4",
-    color: isDark ? "#ffffff" : "#0f172a",
+    border: isDark ? "1px solid rgba(167, 243, 208, 0.45)" : "1px solid #99f6e4",
+    color: isDark ? "#a7f3d0" : "#0f766e",
     borderRadius: "8px",
-    padding: "8px 16px",
+    padding: "7px 14px",
     fontWeight: 600,
     fontSize: "0.84rem",
     display: "inline-flex",
     alignItems: "center",
     gap: "6px",
     cursor: "pointer",
-    boxShadow: isDark
-      ? "0 4px 12px rgba(0, 0, 0, 0.45)"
-      : "0 4px 12px rgba(167, 243, 208, 0.5)",
-    transition:
-      "transform 0.2s ease, box-shadow 0.25s ease, background-position 0.3s ease",
+    whiteSpace: "nowrap",
   };
 
-  const secondaryBtnBase = {
-    backgroundImage: isDark
-      ? "linear-gradient(135deg, #1e293b 0%, #334155 100%)"
-      : "linear-gradient(135deg, #f0fdf4 0%, #fff7ed 100%)",
-    backgroundSize: "140% 140%",
-    backgroundPosition: "0% 50%",
-    border: `1px solid ${isDark ? "#475569" : "#cbd5e1"}`,
+  const secondaryBtnStyle = {
+    backgroundColor: subtleBg,
+    border: `1px solid ${borderCol}`,
     color: textMain,
     borderRadius: "8px",
-    padding: "7px 13px",
+    padding: "7px 12px",
     fontWeight: 600,
     fontSize: "0.82rem",
     display: "inline-flex",
@@ -272,13 +249,9 @@ export default function ShowSchedule() {
     cursor: "pointer",
   };
 
-  const dangerBtnBase = {
-    backgroundImage: isDark
-      ? "linear-gradient(135deg, rgba(159, 18, 57, 0.32) 0%, rgba(154, 52, 18, 0.32) 100%)"
-      : "linear-gradient(135deg, #ffe4e6 0%, #ffedd5 100%)",
-    backgroundSize: "140% 140%",
-    backgroundPosition: "0% 50%",
-    border: isDark ? "1px solid rgba(251, 113, 133, 0.45)" : "1px solid #fecdd3",
+  const dangerBtnStyle = {
+    backgroundColor: isDark ? "rgba(159, 18, 57, 0.24)" : "#ffe4e6",
+    border: isDark ? "1px solid rgba(251, 113, 133, 0.4)" : "1px solid #fecdd3",
     color: isDark ? "#fecdd3" : "#9f1239",
     borderRadius: "8px",
     padding: "6px 11px",
@@ -310,9 +283,7 @@ export default function ShowSchedule() {
         <div
           className="card border mb-4"
           style={{
-            backgroundImage: isDark
-              ? "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)"
-              : "linear-gradient(135deg, #ffffff 0%, #f0fdf4 55%, #fff7ed 100%)",
+            backgroundColor: cardBg,
             borderColor: borderCol,
             borderRadius: "14px",
           }}
@@ -322,16 +293,16 @@ export default function ShowSchedule() {
               <div
                 className="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
                 style={{
-                  width: "46px",
-                  height: "46px",
-                  backgroundImage: isDark
-                    ? "linear-gradient(135deg, rgba(167, 243, 208, 0.24) 0%, rgba(254, 215, 170, 0.24) 100%)"
-                    : "linear-gradient(135deg, #d1fae5 0%, #ffedd5 100%)",
+                  width: "44px",
+                  height: "44px",
+                  backgroundColor: isDark
+                    ? "rgba(167, 243, 208, 0.14)"
+                    : "#d1fae5",
                   border: `1px solid ${borderCol}`,
                   color: isDark ? "#a7f3d0" : "#0f766e",
                 }}
               >
-                <CalendarClock size={21} />
+                <CalendarClock size={20} />
               </div>
               <div>
                 <h4 className="fw-bold mb-0" style={{ color: textMain }}>
@@ -377,23 +348,9 @@ export default function ShowSchedule() {
                     state: { expoId: selectedExpoId },
                   })
                 }
-                onMouseEnter={() => setHoveredKey("go-add")}
-                onMouseLeave={() => {
-                  setHoveredKey(null);
-                  setActiveKey(null);
-                }}
-                onMouseDown={() => setActiveKey("go-add")}
-                onMouseUp={() => setActiveKey(null)}
-                style={getAnimStyle(
-                  primaryBtnBase,
-                  hoveredKey === "go-add",
-                  activeKey === "go-add",
-                  isDark
-                    ? "0 6px 16px rgba(0, 0, 0, 0.55)"
-                    : "0 6px 16px rgba(254, 215, 170, 0.75)"
-                )}
+                style={addBtnStyle}
               >
-                <Plus size={15} color={isDark ? "#a7f3d0" : "#0f766e"} />
+                <Plus size={15} />
                 <span>Add Session</span>
               </button>
             </div>
@@ -442,7 +399,7 @@ export default function ShowSchedule() {
                       setDateFilter("");
                       setHallFilter("");
                     }}
-                    style={secondaryBtnBase}
+                    style={secondaryBtnStyle}
                   >
                     Clear
                   </button>
@@ -452,7 +409,7 @@ export default function ShowSchedule() {
               <button
                 type="button"
                 onClick={() => fetchSessions(selectedExpoId)}
-                style={secondaryBtnBase}
+                style={secondaryBtnStyle}
               >
                 <RefreshCw size={14} />
                 <span>Refresh</span>
@@ -576,7 +533,7 @@ export default function ShowSchedule() {
                                 state: { session: s },
                               })
                             }
-                            style={secondaryBtnBase}
+                            style={secondaryBtnStyle}
                           >
                             <Pencil size={13} />
                             <span>Update</span>
@@ -585,7 +542,7 @@ export default function ShowSchedule() {
                             type="button"
                             disabled={deletingId === s._id}
                             onClick={() => handleDelete(s._id)}
-                            style={dangerBtnBase}
+                            style={dangerBtnStyle}
                           >
                             <Trash2 size={13} />
                             <span>{deletingId === s._id ? "..." : "Delete"}</span>
