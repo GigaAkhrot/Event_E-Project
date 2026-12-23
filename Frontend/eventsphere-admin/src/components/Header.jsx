@@ -84,9 +84,9 @@ function Header() {
           <NavLink to="/about" onClick={() => setMenuOpen(false)}>
             About
           </NavLink>
-          <NavLink to="/contact" onClick={() => setMenuOpen(false)}>
+          {/* <NavLink to="/contact" onClick={() => setMenuOpen(false)}>
             Contact
-          </NavLink>
+          </NavLink> */}
 
           {user ? (
             <button className="mobile-login" onClick={handleLogout}>

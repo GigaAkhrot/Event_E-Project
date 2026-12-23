@@ -11,6 +11,7 @@ const boothRoutes = require("./routes/boothRoutes");
 const exhibitorApplicationRoutes = require("./routes/exhibitorApplicationRoutes");
 const scheduleRoutes = require("./routes/scheduleRoutes");
 const feedbackRoutes = require("./routes/feedback");
+const entryRegistrationRoutes = require("./routes/entryRegistration");
 
 // NEW ROUTES
 const companyProfileRoutes = require("./routes/companyProfile");
@@ -59,7 +60,7 @@ console.log("Company Profile Route Mounted");
 app.use("/documents", documentsRoutes);
 app.use("/analytics", analyticsRoutes);
 console.log("Analytics Route Mounted");
-
+app.use("/entry-registration", entryRegistrationRoutes);
 app.use("/expos", expoRoutes);
 app.use("/pages", pageContentRoutes);
 app.use("/messages", messageRoutes);

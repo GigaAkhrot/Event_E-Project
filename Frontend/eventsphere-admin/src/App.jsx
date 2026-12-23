@@ -42,6 +42,8 @@ import ExhibitorBookBooths from "./assets/admin/pages/exhibitor/BookBooths";
 import MyBookings from "./assets/admin/pages/exhibitor/MyBookings";
 import ExhibitorMessages from "./assets/admin/ExhibitorMessages";
 import AdminMessages from "./assets/admin/AdminMessages";
+import EntryRegistration from "./pages/EntryPass";
+import ExhibitionSchedule from "./pages/ExhibitionSchedule";
 
 function AppRoutes() {
   const location = useLocation();
@@ -68,6 +70,10 @@ function AppRoutes() {
           <Route path="/about" element={<About />} />
           <Route path="/events" element={<Events />} />
           <Route path="/events/:expoId" element={<ExhibitionExplore />} />
+          <Route path="/events/:expoId/register" element={<EntryRegistration />} /><Route
+    path="/events/:expoId/schedule"
+    element={<ExhibitionSchedule />}
+/>
         </Route>
 
         {/* LOGIN & PASSWORD RESET */}

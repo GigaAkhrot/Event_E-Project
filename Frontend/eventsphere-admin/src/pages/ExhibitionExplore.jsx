@@ -11,6 +11,7 @@ import {
   Globe,
   Building2,
   Sparkles,
+  Clock,
 } from "lucide-react";
 import "./ExhibitionExplore.css";
 
@@ -246,7 +247,8 @@ function ExhibitionExplore() {
           <h1>{expo.title}</h1>
 
           <p className="explore-description">
-            {expo.description || "Explore this exhibition and discover its exhibitors."}
+            {expo.description ||
+              "Explore this exhibition and discover its exhibitors."}
           </p>
 
           <div className="explore-event-info">
@@ -271,7 +273,9 @@ function ExhibitionExplore() {
           {expo.location && (
             <a
               className="explore-map-link"
-              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(expo.location)}`}
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                expo.location
+              )}`}
               target="_blank"
               rel="noreferrer"
             >
@@ -279,18 +283,29 @@ function ExhibitionExplore() {
             </a>
           )}
 
-          <button
-            className="entry-pass-button"
-            disabled={!expo.registrationOpen}
-            onClick={() =>
-              alert("Entry pass registration will be connected to the backend next.")
-            }
-          >
-            <Ticket size={18} />
-            {expo.registrationOpen
-              ? "Get Free Entry Pass"
-              : "Registration Closed"}
-          </button>
+          {/* ENTRY PASS + EXHIBITION SCHEDULE */}
+          <div className="explore-hero-buttons">
+            <button
+              className="entry-pass-button"
+              disabled={!expo.registrationOpen}
+              onClick={() => navigate(`/events/${expo._id}/register`)}
+            >
+              <Ticket size={18} />
+              {expo.registrationOpen
+                ? "Get Free Entry Pass"
+                : "Registration Closed"}
+            </button>
+
+            <button
+             className="entry-pass-button"
+              onClick={() =>
+                navigate(`/events/${expo._id}/schedule`)
+              }
+            >
+              <Clock size={18} />
+              View Exhibition Schedule
+            </button>
+          </div>
 
         </div>
       </section>
@@ -345,7 +360,9 @@ function ExhibitionExplore() {
           <div className="explore-empty">
             <Building2 size={35} />
             <h3>No booked booths yet</h3>
-            <p>Approved exhibitors will appear here once their booths are booked.</p>
+            <p>
+              Approved exhibitors will appear here once their booths are booked.
+            </p>
           </div>
         ) : filteredBooths.length === 0 ? (
           <div className="explore-empty">
@@ -533,7 +550,9 @@ function ExhibitionExplore() {
                             alt={product.name || "Product"}
                           />
                         )}
-                        <span>{product.name || product.title || "Product"}</span>
+                        <span>
+                          {product.name || product.title || "Product"}
+                        </span>
                       </div>
                     ))}
                   </div>
